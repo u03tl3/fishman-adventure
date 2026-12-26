@@ -14,3 +14,6 @@
 #areaNotice small{display:block;font-size:.48em;color:white;text-align:center}.weaponHelp{font-size:14px!important;color:#c7e9ef}.remapPrompt{text-align:center;font-size:24px;padding:30px 12px}.remapPrompt b{color:#ffdc55}.levelNumber{color:#a7f9ff;font-size:.78em}
 @media(max-width:640px){.gearGrid{grid-template-columns:1fr}.deck .loadout{padding:5px;font-size:10px;bottom:calc(var(--pad) + 3.7 * var(--unit))}.deck .loadout small{font-size:9px}#areaNotice{top:29%;font-size:17px}}
 @media(max-height:500px){#touch{--unit:min(5.2vw,7.3vh)}.deck .loadout{max-width:190px;font-size:10px;padding:4px 8px}#areaNotice{top:25%;font-size:18px}.touch #prompt{bottom:42%}}
+
+.deck+.deck .loadout{left:auto;width:290px;max-width:calc(100% - 2 * var(--pad))}
+@media(max-height:500px){.deck+.deck .loadout{width:190px}}

@@ -314,7 +314,7 @@ function action(id){
  if(id==='go')game.track(game.s.tracked,true);
  if(id==='go'||id==='play'){resume();return}
  if(['swap','partner','quality','touch','rumble','glass'].includes(id)){
-  if(id==='swap'){ports.switch();store(slot+'.swap',ports.swap)}
+  if(id==='swap'){ports.switch();store(slot+'.swap',ports.swap);store(slot+'.padcfg',ports.config)}
   if(id==='partner'){partner=partner%3+1;store(slot+'.mate',partner);game?.setPartner(partner);menuUI();if(game)save()}
   if(id==='quality'){quality=(quality+1)%3;store(slot+'.graphics',quality);view?.qualityMode(quality)}
   if(id==='touch'){touchMode=(touchMode+1)%3;store(slot+'.touch',touchMode);applyTouch()}

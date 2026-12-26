@@ -15,7 +15,7 @@ class TwinPads{
  }
  switch(){
   this.swap=!this.swap;
-  this.slots.reverse()
+  this.slots.reverse();this.config.reverse()
  }
  read(pads){
   const found=Array.from(pads||[]).filter(p=>p&&p.connected!==false&&p.axes?.length>=2&&p.buttons?.length>=4);
