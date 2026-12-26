@@ -17,3 +17,5 @@
 
 .deck+.deck .loadout{left:auto;width:290px;max-width:calc(100% - 2 * var(--pad))}
 @media(max-height:500px){.deck+.deck .loadout{width:190px}}
+
+#panel.gear{width:min(95vw,960px);font-size:clamp(15px,2.1vmin,19px)}

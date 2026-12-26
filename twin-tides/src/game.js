@@ -113,7 +113,7 @@ const btn=(str,id,style='blue')=>'<button class="'+style+'" data-do="'+id+'">'+s
 const row=s=>'<div class="row">'+s+'</div>';
 function show(m,title,html,close=true){
  clearInput();mode=m;pick=-1;overlay.hidden=false;overlay.className=m==='story'?'story':'';
- panel.className=m==='chart'?'map':m==='crew'?'duos':m==='help'?'manual':'';
+ panel.className=m==='gear'?'gear':m==='chart'?'map':m==='crew'?'duos':m==='help'?'manual':'';
  panel.innerHTML=(close?'<button class="circle close" data-do="back" aria-label="Close">'+icon('close')+'</button>':'')+(title?'<h2 id="heading">'+title+'</h2>':'')+html;
  panel.scrollTop=0;hud.hidden=true;$('#tools').hidden=true;
  if(usingPad&&m!=='help')select(0)

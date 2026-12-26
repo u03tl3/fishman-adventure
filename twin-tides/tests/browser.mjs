@@ -8,10 +8,10 @@ const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('GA
 await page.addInitScript(()=>{window.mockPads=[];Object.defineProperty(navigator,'getGamepads',{value:()=>window.mockPads});});
 await page.goto((process.env.GAME_URL||'http://127.0.0.1:8765/twin-tides/')+'?qa=1',{waitUntil:'networkidle'});
 await page.waitForFunction(()=>window.fishQA);
-await page.screenshot({path:out+'/01-title.png'});
+await page.screenshot({animations:'disabled',path:out+'/01-title.png'});
 await page.evaluate(async()=>{await fishQA.start(true);fishQA.game.modal=null;fishQA.resume()});
 await page.waitForFunction(()=>fishQA.game.time>.3,{timeout:60000});
-await page.screenshot({path:out+'/02-start.png'});
+await page.screenshot({animations:'disabled',path:out+'/02-start.png'});
 assert.equal(await page.locator('.stick').first().isVisible(),true);
 assert.equal(await page.locator('.stick').count(),2);
 assert.equal(await page.locator('[data-act="skill"]').count(),2);
@@ -24,22 +24,22 @@ await page.keyboard.up('KeyW');await page.keyboard.up('ArrowRight');
 const after=await page.evaluate(()=>fishQA.game.party.map(p=>({x:p.x,z:p.z})));
 console.log('MOVEMENT',JSON.stringify({before,after,mode:await page.evaluate(()=>fishQA.mode)}));
 assert(after[0].z<before[0].z-2);assert(after[1].x>before[1].x+2);
-await page.screenshot({path:out+'/02-open-world.png'});
+await page.screenshot({animations:'disabled',path:out+'/02-open-world.png'});
 await page.evaluate(()=>{fishQA.action('gear')});
 assert.equal(await page.locator('.gearCard').count(),2);
-await page.screenshot({path:out+'/03-gear.png'});
+await page.screenshot({animations:'disabled',path:out+'/03-gear.png'});
 await page.evaluate(()=>fishQA.action('play'));
 await page.evaluate(()=>{const g=fishQA.game,c=modules.combat.champions[0],e=g.enemies.find(e=>e.id===c.id);g.hurt(e,1000);g.teleport(c.x,c.z);g.party[0].x=c.x-1.7;g.party[1].x=c.x+8;g.party.forEach(p=>p.y=modules.ocean.surface(p.x,p.z));g.modal=null;});
 await page.waitForFunction(()=>fishQA.game.s.drops[0]?.got[0],null,{timeout:60000});
 const drops=await page.evaluate(()=>({got:fishQA.game.s.drops[0].got,a:fishQA.game.s.armory,first:fishQA.view.actors.get('lootchamp-rapid0')?.visible,second:fishQA.view.actors.get('lootchamp-rapid1')?.visible}));
 assert.deepEqual(drops.got,[true,false]);assert(drops.a[0].owned.includes('rapid'));assert(!drops.a[1].owned.includes('rapid'));assert(!drops.first);assert(drops.second);
-await page.screenshot({path:out+'/04-p2-reward.png'});
+await page.screenshot({animations:'disabled',path:out+'/04-p2-reward.png'});
 await page.evaluate(()=>{const g=fishQA.game,c=modules.combat.champions[0];g.party[1].x=c.x+1.7;g.party[1].z=c.z;g.party[1].y=modules.ocean.surface(c.x,c.z)});
 await page.waitForFunction(()=>fishQA.game.s.armory[1].owned.includes('rapid'),null,{timeout:60000});
 await page.evaluate(()=>{const g=fishQA.game;g.teleport(60,12);g.setPartner(2);for(const a of g.s.armory){a.owned=[...modules.combat.weapons];a.levels=Object.fromEntries(a.owned.map(w=>[w,5]))}g.s.armory[0].weapon='electric';g.s.armory[1].weapon='charge';g.modal=null;g.immune=120;});
 await page.keyboard.press('KeyH');await page.keyboard.press('Semicolon');await page.waitForFunction(()=>fishQA.game.party.every(p=>p.skillCd>0),null,{timeout:60000});
 assert(await page.evaluate(()=>fishQA.game.party.every(p=>p.skillCd>0)));
-await page.screenshot({path:out+'/05-city-powers.png'});
+await page.screenshot({animations:'disabled',path:out+'/05-city-powers.png'});
 // Synthetic gamepad events test device assignment and live routing, not physical hardware.
 await page.evaluate(()=>{const pad=(index)=>({index,id:'Xbox test '+index,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))});window.mockPads=[pad(4),pad(11)]});
 await page.waitForFunction(()=>fishQA.ports.slots[0]===4&&fishQA.ports.slots[1]===11,null,{timeout:60000});
@@ -51,12 +51,12 @@ for(const [name,width,height] of [['tablet',1024,768],['landscape',844,390],['po
  await page.setViewportSize({width,height});await page.waitForTimeout(250);
  const bounds=await page.locator('.stick,#touch .tc,#touch .skills button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom}}));
  for(const r of bounds){assert(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,JSON.stringify({name,r}))}
- await page.screenshot({path:out+'/06-'+name+'.png'});
+ await page.screenshot({animations:'disabled',path:out+'/06-'+name+'.png'});
 }
 await page.setViewportSize({width:1280,height:800});
-await page.evaluate(()=>fishQA.action('crew'));await page.screenshot({path:out+'/07-controllers.png'});
+await page.evaluate(()=>fishQA.action('crew'));await page.screenshot({animations:'disabled',path:out+'/07-controllers.png'});
 assert.equal(errors.length,0,errors.join('\n'));
-await fs.writeFile(out+'/result.json',JSON.stringify({passed:true,errors,checks:['rendered 3D','two-player keyboard movement','transparent controls','independent drops and visual removal','gear menu','skills','synthetic Xbox routing','3 responsive layouts'],renderer:await page.evaluate(()=>fishQA.view.renderer.software?'software fallback':'WebGL')},null,2));
+
 // The downloadable HTML must also run directly from disk, with all assets embedded.
 await page.goto('file:///tmp/twin-offline/Fishman_Twin_Tides_Open_Adventure.html?qa=1',{waitUntil:'load'});
 await page.waitForFunction(()=>window.fishQA,null,{timeout:60000});
@@ -64,6 +64,7 @@ await page.evaluate(async()=>{await fishQA.start(true);fishQA.game.modal=null;fi
 await page.waitForFunction(()=>fishQA.game.time>.3,null,{timeout:60000});
 assert.equal(await page.locator('.stick').first().isVisible(),true);
 assert.equal(await page.evaluate(()=>fishQA.game.s.armory.length),2);
-await page.screenshot({path:out+'/08-offline.png'});
+await page.screenshot({animations:'disabled',path:out+'/08-offline.png'});
 assert.equal(errors.length,0,errors.join('\n'));
+await fs.writeFile(out+'/result.json',JSON.stringify({passed:true,errors,checks:['rendered 3D','two-player keyboard movement','transparent controls','independent drops and visual removal','gear menu','skills','synthetic Xbox routing','3 responsive layouts'],renderer:await page.evaluate(()=>fishQA.view.renderer.software?'software fallback':'WebGL')},null,2));
 await browser.close();console.log('Browser gameplay checks passed. Screenshots:',out);
