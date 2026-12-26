@@ -81,6 +81,8 @@ try{
  for(const size of [{width:844,height:390},{width:390,height:844}]){
   await page.setViewportSize(size);await page.waitForTimeout(300);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  const padsFit=await page.locator('#localControllerBoard').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2);
+  assert.ok(padsFit,'All four control panels must fit on screen');
   await page.screenshot({path:`/tmp/fishman-v36/mobile-${size.width}.png`});
  }
  assert.deepEqual(errors,[]);

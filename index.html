@@ -3771,7 +3771,7 @@ window.FishmanV16Adapter={
  get scene(){return scene;}
 };
 window.Fishman3D?.attach({
- state(){return {g,scene,level,particles,stars:progress.stars,players:g?([g,...(net()?.connected?(g.coopP2?[g.coopP2]:[]):localCount>1?localTeam.slice(1):[])]).filter(Boolean):[],online:!!net()?.connected,terrain:terrainAt,pickupVisible:pickupIsVisible,gate:g?worldGate():null,gateReady:g?gateReady():false,bossMax:BOSS_MAX,toast:toastLife>0?toast:''};},
+ state(){if(g)cameraX=g.challenge||level===4?0:clamp((net()?.role==='guest'&&g.coopP2?g.coopP2.x:g.x)-390,0,Math.max(0,(g.runLength||W)-W));return {g,scene,level,particles,stars:progress.stars,players:g?([g,...(net()?.connected?(g.coopP2?[g.coopP2]:[]):localCount>1?localTeam.slice(1):[])]).filter(Boolean):[],online:!!net()?.connected,terrain:terrainAt,pickupVisible:pickupIsVisible,gate:g?worldGate():null,gateReady:g?gateReady():false,bossMax:BOSS_MAX,toast:toastLife>0?toast:''};},
  aim(x,y){aim.manual=true;aim.point={x,y};const actor=net()?.role==='guest'&&g.coopP2?g.coopP2:g,dx=x-actor.x,dy=y-actor.y,d=Math.hypot(dx,dy)||1;aim.vx=dx/d;aim.vy=dy/d;},attack,notify:say,
  skyReward(slot){const p=slot===0?g:localTeam[slot];if(!p)return;const award=()=>{skillLevelUp(g.hero,'SKY CRYSTAL');g.hp=Math.min(g.maxHp,g.hp+1);};if(slot===0)award();else localWith(p,award);}
 });
