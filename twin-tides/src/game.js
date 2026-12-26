@@ -11,7 +11,7 @@ const slot='fishman.twintides.duo.3',store=(k,v)=>{try{localStorage.setItem(k,JS
 let game,view,saved=load(slot)||load('fishman.twintides.duo.2'),partner=load(slot+'.mate')||saved?.partner||1,mode='menu',from='menu',pick=-1,usingPad=false,muted=!!load(slot+'.mute'),lastSave=0,saving=true;
 const overlay=$('#overlay'),panel=$('#panel'),canvas=$('#ocean'),hud=$('#hud');
 const ports=new TwinPads(!!load(slot+'.swap'),load(slot+'.padcfg')||[]);
-let remap=null,glass=load(slot+'.glass')??.20;
+let remap=null,remapUntil=0,glass=load(slot+'.glass')??.20;
 document.documentElement.style.setProperty('--glass',glass);
 let pair=[null,null],quality=load(slot+'.graphics')||0,rumble=load(slot+'.feedback')!==false,touchMode=load(slot+'.touch')??1;
 const tracks=['tide','storm'].map((title,i)=>{const a=new Audio(assets[title]);a.loop=true;a.preload='auto';a.volume=i?.303:.264;return a});
@@ -217,7 +217,7 @@ function chart(){
  const list=arr=>arr.map(i=>'<button data-do="track'+i+'" class="'+(i===j?'sel':'')+'"><b>'+(q[i]===3?'✓':portSymbols[i])+'</b><span>'+places[i].name+'<small>'+(q[i]===3&&i!==5?'Complete':goals[i])+' · '+Math.round(distance(game.lead,places[i]))+' m</small></span></button>').join('');
  show('chart','Sea chart','<div class="chart"><div><canvas id="chart" width="960" height="960" aria-label="Map of both seas"></canvas><p class="small">'+
  (game.defence?'The windmill needs you. Travel is paused.':active?'Track another port to leave the race.':game.finished?'The seas are safe. Gold dots mark hidden shells.':'Choose either story. Follow the gold marker to your next goal.')+
- '</p></div><div class="list"><h3>The Stolen Tide <small>'+game.clues+'/3 calls</small></h3>'+list([1,2,3,4])+'<h3>Song of the Storm <small>'+game.keys+'/3 beacons</small></h3>'+list([6,7,8,9])+'<h3>Free sailing</h3>'+list([5,0])+'<p class="small">Purple diamonds: optional weapon champions. Choose Gear & champions from Pause to track one.</p>'+'</div></div>'+row(btn(icon('pin')+'Track '+places[j].name,'go','gold')+(travel?btn('Fast travel','travel'):'')+btn('Back','back')));
+ '</p></div><div class="list"><h3>The Stolen Tide <small>'+game.clues+'/3 calls</small></h3>'+list([1,2,3,4])+'<h3>Song of the Storm <small>'+game.keys+'/3 beacons</small></h3>'+list([6,7,8,9])+'<h3>Free sailing</h3>'+list([5,0])+'<p class="small">Purple markers: optional weapon champions. Choose Gear & champions from Pause to track one.</p>'+'</div></div>'+row(btn(icon('pin')+'Track '+places[j].name,'go','gold')+(travel?btn('Fast travel','travel'):'')+btn('Back','back')));
  board($('#chart'));
  $('#chart').onclick=e=>{
   const r=e.currentTarget.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*384,z=((e.clientY-r.top)/r.height-.5)*384;
@@ -264,7 +264,7 @@ function captureRemap(raw){
  if(remapActions.slice(0,remap.at).some(a=>remap.map[a]===button))return;
  remap.map[action]=button;remap.armed=false;remap.at++;
  if(remap.at===remapActions.length){
-  ports.config[remap.seat].map=remap.map;ports.previous.clear();store(slot+'.padcfg',ports.config);remap=null;partyMenu()
+  ports.config[remap.seat].map=remap.map;ports.previous.clear();store(slot+'.padcfg',ports.config);remap=null;remapUntil=performance.now()+400;partyMenu()
  }else drawRemap()
 }
 
@@ -552,7 +552,7 @@ function controllers(){
  padUI();return pair
 }
 function gamepadUI(pads){
- if(remap)return;
+ if(remap||performance.now()<remapUntil)return;
  for(const pad of pads){
   if(!pad||pad.newDevice&&mode==='crew')continue;
   const {hit,dir}=pad;

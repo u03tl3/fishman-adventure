@@ -35,7 +35,8 @@ class TwinPads{
    if(index===null)return null;
    const g=found.find(p=>p.index===index),old=this.previous.get(index)||{};
    const raw=Array.from(g.buttons,b=>!!b?.pressed||(b?.value||0)>.54),config=this.config[seat];
-   const down=Array.from({length:16},(_,i)=>!!raw[config.map[i]??i]),hit=down.map((b,i)=>b&&!old.down?.[i]);
+   const claimed=new Set(Object.values(config.map));
+   const down=Array.from({length:16},(_,i)=>config.map[i]!==undefined?!!raw[config.map[i]]:claimed.has(i)?false:!!raw[i]),hit=down.map((b,i)=>b&&!old.down?.[i]);
    let [x,z]=zone(g.axes[0],g.axes[1]);
    if(config.profile===1)[x,z]=[-z,x];
    if(config.profile===2)[x,z]=[z,-x];
