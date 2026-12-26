@@ -13,6 +13,15 @@ as P2. The keyboard and translucent on-screen controls stay available.
 The controls default to 20% background opacity, including when gamepads connect.
 Controllers lets you change opacity or turn the touch controls off.
 
+STAY TOGETHER
+Beyond 25 metres, the crew automatically regroups near the player moving ahead.
+Both players keep moving. Press RB (P1: T / P2: N) to rejoin sooner, from over
+9 metres away. Rejoining checks nearby buildings and hazards, clears a charging
+attack and gives the returning hero a short protective shield. Weapons, upgrades
+and mission progress stay with each player. The camera follows both heroes.
+iPad controls sit above the home indicator and release cleanly when touch is
+cancelled or the screen rotates. Both transparent control sets remain on by default.
+
 Action             Xbox                  P1 keys           P2 keys
 Move               Left stick            WASD              Arrows
 Shoot              X / RT                J or F            K
@@ -67,6 +76,7 @@ SOURCE AND VALIDATION
 The modular source is in the repository's twin-tides directory. Build an offline
 HTML with: python twin-tides/tools/build.py --out /absolute/output/path
 Tests: node twin-tides/tests/gameplay.cjs
+Co-op regression checks: node twin-tides/tests/coop.cjs
 Rendered UI/gamepad simulation tests: twin-tides/tests/browser.mjs
 The original Twin Tides art, music and sound assets are retained from the user's
 supplied game. Three.js and Nunito licences remain embedded in the HTML.

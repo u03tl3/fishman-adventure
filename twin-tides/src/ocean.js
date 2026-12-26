@@ -53,6 +53,7 @@ const landmarks={cage:point(-57,10),mum:point(-78,10),bomb:point(69,4),speaker:p
 const names=['Fishman','Kai','Roxy','Humpty'];
 const heroColors=['#45f8ff','#b3acff','#ffae5f','#ffe86e'];
 const maxParty=2;
+const teamRange=25;
 const fresh=()=>({version:2,partner:1,hp:6,progress:[1,0,0,0,0,0,0,0,0,0],visited:[true,false,false,false,false,false,false,false,false,false],shells:[],defeated:[],tracked:1,pos:[0,27],best:0,choice:0,flags:{},pup:null});
 const live=(x,z,hp)=>({x,z,hp,max:hp,hit:0,t:0});
 class Adventure{
@@ -64,8 +65,10 @@ class Adventure{
   this.s.hp=clamp(this.s.hp,1,this.maxHP);
   this.immune=valid?3:0;this.entered=-1;if(!valid)this.s.hp=this.maxHP;this.heal=0;this.pup=this.s.pup||{...landmarks.cage};
   this.seedEnemies();this.seedFrontier();this.initCombat();
-  if(valid&&this.party[1]&&this.s.other&&distance(point(...this.s.other),this.lead)<29){
-   const b=this.party[1];[b.x,b.z]=this.s.other;b.y=surface(b.x,b.z)
+  if(valid&&this.party[1]&&this.s.other){
+   if(distance(point(...this.s.other),this.lead)<=teamRange){
+    const b=this.party[1];[b.x,b.z]=this.s.other;b.y=surface(b.x,b.z)
+   }else this.regroup(1)
   }
   if(!valid)this.talk('kai','Kai','Finn! The tide just ran out. The festival boats are stuck in the trees. Three crews called for help. Then I heard a song coming from the storm.',[
    ['fish','Fishman','We can help Pip, Roxy and Humpty in the bay, or sail to the Outer Sea and find out who’s singing. Which way first?']
@@ -91,6 +94,32 @@ class Adventure{
   this.party.forEach((p,i)=>{
    p.x=x+xy[i][0];p.z=z+xy[i][1];p.y=surface(p.x,p.z);p.vx=p.vz=p.vy=p.dash=0;p.ground=true;p.angle=0
   });this.immune=2;this.bullets=[];this.hazards=[];this.effect('focus',x,z)
+ }
+ // RB and automatic regroup share the same collision-aware landing rules.
+ regroup(i){
+  const p=this.party[i],anchor=this.party[1-i];
+  if(!p||!anchor)return;
+  const ground=surface(anchor.x,anchor.z,anchor.y);
+  let best=Infinity,spot;
+  for(const radius of [2.4,1.35]){
+   for(let j=0;j<12;j++){
+    const angle=j*TAU/12+(i?PI:0);
+    const x=anchor.x+radius*Math.cos(angle),z=anchor.z+radius*Math.sin(angle);
+    if(Math.abs(x)>177||Math.abs(z)>165)continue;
+    const y=surface(x,z);
+    if(y>ground+.45||blocks.some(([a,b,w,d,h,k])=>k!=='pier'&&h>y+.45&&Math.abs(x-a)<w*.5+.62&&Math.abs(z-b)<d*.5+.62))continue;
+    const exposed=this.hazards.some(h=>h.kind==='blast'?Math.hypot(x-h.x,z-h.z)<h.r+.3:
+     Math.abs(Math.hypot(x-h.x,z-h.z)-h.r*(1-h.life/h.max))<1.2)||
+     this.enemies.some(e=>e.hp>0&&Math.hypot(x-e.x,z-e.z)<1.6*e.size+.65)||
+     this.bullets.some(b=>b.evil&&Math.hypot(x-b.x,z-b.z)<1.65);
+    const score=Math.abs(y-ground)+(exposed?20:0)+(2.4-radius)*.3;
+    if(score<best){best=score;spot={x,y,z}}
+   }
+   if(!best)break;
+  }
+  this.effect('pop',p.x,p.z);
+  Object.assign(p,spot||{x:anchor.x,y:ground,z:anchor.z},{vx:0,vy:0,vz:0,dash:0,ground:true,double:false,charge:0,shellDash:0,dashHits:null,guard:Math.max(p.guard||0,.85)});
+  this.effect('pop',p.x,p.z)
  }
  saveData(){
   this.s.pos=[this.lead.x,this.lead.z];this.s.meter=this.meter??100;this.s.other=this.party[1]?[this.party[1].x,this.party[1].z]:null;
@@ -493,18 +522,18 @@ class Adventure{
   this.time+=dt;this.immune-=dt;this.heal+=dt;
   if(this.heal>=13&&!this.boss){this.s.hp=Math.min(this.maxHP,this.s.hp+1);this.heal=0}
   this.twin(dt,inputs);
-  for(const [i,p] of this.party.entries()){
-   const input=inputs[i]||{x:0,z:0},partner=this.party[1-i];
-   if(Math.hypot(input.x,input.z)>.17||input.jump||input.fire||input.use||input.dash||input.link)p.activeAt=this.time;
-   const ox=p.x,oz=p.z;
-   this.move(p,input,dt);
-   if(partner&&distance(p,partner)>25&&distance(p,partner)>distance({x:ox,z:oz},partner)){
-    if(this.time-(partner.activeAt||0)>2.7){
-     partner.x=p.x+(i?2.45:-2.45);partner.z=p.z+1;partner.y=surface(partner.x,partner.z);partner.vx=partner.vz=partner.vy=partner.dash=0;partner.ground=true;this.effect('pop',partner.x,partner.z);
-    }else{
-     p.x=ox;p.z=oz;p.vx=p.vz=0;
-     if(!this.lastRange||this.time-this.lastRange>5){this.notice('Stay together · RB brings you to your partner');this.lastRange=this.time}
-    }
+  // Resolve separation only after both moves. Compare the distance each
+  // hero gained along the line between them, including dashes and walls.
+  const [a,b]=this.party,ax=a.x,az=a.z,bx=b?.x,bz=b?.z;
+  for(const [i,p] of this.party.entries())this.move(p,inputs[i]||{x:0,z:0},dt);
+  if(b&&distance(a,b)>teamRange){
+   const dx=a.x-b.x,dz=a.z-b.z;
+   const gainA=(a.x-ax)*dx+(a.z-az)*dz,gainB=(bx-b.x)*dx+(bz-b.z)*dz;
+   const follower=gainB>gainA+1e-6?0:1;
+   this.regroup(follower);
+   if(this.time>=(this.nextRegroupNotice||0)){
+    this.notice('P'+(follower+1)+' caught up with P'+(2-follower));
+    this.nextRegroupNotice=this.time+10
    }
   }
   this.combatStep(dt);this.fight(dt);if(this.modal)return;

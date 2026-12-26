@@ -151,7 +151,7 @@ class World{
  resize(){
   const view=this.renderer.domElement,w=view.clientWidth||innerWidth,h=view.clientHeight||innerHeight;
   this.camera.aspect=w/h;this.camera.fov=w<h?64:53;this.camera.updateProjectionMatrix();
-  this.renderer.setPixelRatio(Math.min((window.devicePixelRatio||1)*(this.quality===1?1.32:1),2,Math.sqrt([3981312,8294400,1105920][this.quality]/(w*h)))*(this.detail||1));this.renderer.setSize(w,h,false);
+  this.renderer.setPixelRatio(Math.min((window.devicePixelRatio||1)*(this.quality===1?1.32:1),2,Math.sqrt([window.navigator?.maxTouchPoints>0?2250000:3981312,8294400,1105920][this.quality]/(w*h)))*(this.detail||1));this.renderer.setSize(w,h,false);
  }
  // Reuse temporary objects for wakes, projectiles, and warning zones.
  thing(k,fn){let o=this.actors.get(k);if(!o){o=fn();this.actors.set(k,o)}o.visible=true;return o}
@@ -173,17 +173,24 @@ class World{
   const p=game.party;let x=0,z=0;
   for(let o of p){x+=o.x;z+=o.z}
   x/=p.length;z/=p.length;
-  const focus=new T.Vector3(x,Math.min(9,Math.max(...p.map(o=>surface(o.x,o.z,o.y)))*.74+.26*surface(x,z,game.lead.y)),z);
-  const breadth=Math.max(...p.map(o=>distance(o,{x,z})));
+  const floors=p.map(o=>surface(o.x,o.z,o.y));
+  const focus=new T.Vector3(x,Math.min(9,Math.max(...floors)*.58+Math.min(...floors)*.42),z);
+  if(this.snap)center.copy(focus);
+  center.lerp(focus,1-Math.exp(-dt*9));
+  // Fit both heroes around the actual camera target, including the few
+  // frames when the target is still travelling after a dash or reunion.
+  const radius=Math.max(...p.map(o=>distance(o,center)));
+  const breadth=this.frameRadius=this.snap?radius:max(radius,(this.frameRadius??radius)-dt*7);
   const fight=game.boss;
-  const spread=clamp((breadth-3)/10,0,1);
+  const spread=clamp((breadth-2.25)/9,0,1);
   const widthFit=(breadth+2.25)/(Math.tan(this.camera.fov*PI/360)*this.camera.aspect*.8);
   const desired=clamp(max(12.1+max(0,breadth-1)*1.58+(fight?3.5:0),p.length>1?widthFit:0),11,82);
-  if(this.snap){center.copy(focus);this.dist=desired;this.snap=false}
-  center.lerp(focus,1-Math.exp(-dt*9));this.dist+=(desired-this.dist)*(1-Math.exp(-dt*4));
+  if(this.snap){this.dist=desired;this.snap=false}
+  this.dist+=(desired-this.dist)*(1-Math.exp(-dt*(desired>this.dist?9:4)));
+  if(p.length>1)this.dist=max(this.dist,radius*2.42,widthFit*.94);
   const dist=this.dist,cs=cos(this.yaw),sn=sin(this.yaw),elev=.528+this.pitch+(fight?.29:0)+(p.length-1)*.063;
   this.camera.position.set(center.x+sn*dist,center.y+dist*elev,center.z+cs*dist);
-  this.camera.lookAt(center.x,center.y+dist*((fight?.208:.277)-spread*.189),center.z);
+  this.camera.lookAt(center.x,center.y+dist*((fight?.19:.246)-spread*.23),center.z);
   this.camera.updateMatrixWorld();
   for(const entry of this.land.palms){
    const {o,u,v}=entry;

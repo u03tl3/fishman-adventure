@@ -19,3 +19,19 @@
 @media(max-height:500px){.deck+.deck .loadout{width:190px}}
 
 #panel.gear{width:min(95vw,960px);font-size:clamp(15px,2.1vmin,19px)}
+
+/* Keep both transparent decks above the iPad home indicator. */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#stage,#hud,#ocean,#title img{-webkit-touch-callout:none}
+#touch{--control-bottom:max(var(--pad),calc(env(safe-area-inset-bottom,0px) + 10px))}
+#touch .stick,#touch .cross{bottom:var(--control-bottom)}
+#touch .stick{left:max(var(--pad),env(safe-area-inset-left,0px))}
+#touch .cross{right:max(var(--pad),env(safe-area-inset-right,0px))}
+#touch .skills{bottom:calc(var(--control-bottom) + 2.95 * var(--unit))}
+#touch .loadout{bottom:calc(var(--control-bottom) + 3.9 * var(--unit))}
+#touch button{touch-action:none;-webkit-touch-callout:none}
+@supports(height:100dvh){html,body,#stage{height:100dvh}}
+@media (min-width:740px) and (min-height:600px) and (orientation:landscape){
+ .touch #touch{--unit:clamp(44px,min(5.4vw,8dvh),64px)}
+ #touch .tcLB,#touch .tcRB{min-height:44px}
+}

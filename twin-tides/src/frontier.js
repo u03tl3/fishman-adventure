@@ -124,10 +124,7 @@ const quests={
   if(this.call<=0)this.calls=0;
   this.chargeWave(dt*1.8);
   inputs.forEach((v,i)=>{
-   if(v.recall&&dst(this.lead,this.party[1])>9){
-    const p=this.party[i],b=this.party[1-i];p.x=b.x+(i?-2.3:2.3);p.z=b.z;
-    p.y=surface(p.x,p.z);p.vx=p.vy=p.vz=0;p.ground=true;p.dash=0;this.effect('pop',p.x,p.z);
-   }
+   if(v.recall&&dst(this.lead,this.party[1])>9)this.regroup(i);
    if(!v.link)return;
    if(this.meter<100){this.notice('Twin Tide is charging. Land shots to fill it.');return}
    this.calls|=1<<i;this.call=4;
@@ -156,7 +153,7 @@ const quests={
    this.vent=(this.vent||0)-dt;
    if(this.vent<=0){
     this.vent=3.55;
-    const p=this.party.find(b=>dst(b,portal(7))<21);
+    const p=this.nearest(portal(7),this.party);
     this.hazard('blast',p.x,p.z,2.9,1.95)
    }
   }

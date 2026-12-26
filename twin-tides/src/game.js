@@ -144,7 +144,7 @@ function how(){
  ];
  show('help','Field guide','<p>Play on one screen. Rescue the three crews in the bay and answer the storm song in the Outer Sea. Pick either story on your chart.</p>'+
  '<table><tr><th>Action</th><th>Xbox</th><th>P1</th><th>P2</th></tr>'+rows.map(([t,b,p,q])=>'<tr><td>'+t+'</td><td>'+(b.length<3?padButton(b):b)+'</td><td>'+p+'</td><td>'+q+'</td></tr>').join('')+'</table>'+
- '<h3>Fight together</h3>Hold X or RT to fire at the nearest enemy. Hold and release to charge the Charge Cannon. Press LT for your hero’s special power. Press LS or D-pad left/right to switch weapons. Hit enemies to charge Twin Tide. When full, both press LB within four seconds to heal, shield and fire faster. RB brings you back to your partner if you stray over 9 m away.'+
+ '<h3>Fight together</h3>Hold X or RT to fire at the nearest enemy. Hold and release to charge the Charge Cannon. Press LT for your hero’s special power. Press LS or D-pad left/right to switch weapons. Hit enemies to charge Twin Tide. When full, both press LB within four seconds to heal, shield and fire faster. RB brings you back to your partner if you stray over 9 m away. Beyond 25 m, your crew automatically catches up without stopping movement.'+
  '<h3>Explore</h3>Defeat the five optional champions to unlock v35 weapons. Each player gets a separate weapon drop. Pick up your own P1 or P2 reward. Replay a champion for upgrades up to Lv.5. Every five shells improve both equipped weapons. Every seven give you a heart. Visit the red buoy at Beacon Cay to heal. Unlock fast travel by visiting an island. Either hero can interact.'+
  '<h3>Controller tips</h3>Connect two Xbox controllers to the computer and press a button on each. Use the D-pad or left stick to select, A to confirm and B to go back. Press the right stick to centre the camera.'+
  '<h3>Touch</h3>Each half of a wide touch screen has its own stick and action buttons. Drag the sea to look around. The portraits and controller settings identify your partner.'+
@@ -351,7 +351,7 @@ async function start(fresh){
 
 let toastUntil=0,miniAt=0,lastInput='',tapFire=false,drag=null;
 const keys=new Set(),press=new Set();
-let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1040;
+let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const useTouch=()=>touchMode===1||!touchMode&&touch;
 const applyTouch=()=>document.body.classList.toggle('touch',useTouch());
 applyTouch();
@@ -478,7 +478,8 @@ const fingers=Array.from({length:2},()=>({x:0,z:0,pointer:null,hold:false,taps:{
 function clearInput(){
  keys.clear();press.clear();tapFire=false;drag=null;
  game?.party.forEach(p=>p.charge=0);
- fingers.forEach((v,i)=>{Object.assign(v,{x:0,z:0,pointer:null,hold:false,taps:{}});const o=$('#joy'+i+' i');if(o)o.style.transform=''})
+ fingers.forEach((v,i)=>{Object.assign(v,{x:0,z:0,pointer:null,hold:false,taps:{}});const o=$('#joy'+i+' i');if(o)o.style.transform=''});
+ document.querySelectorAll('[data-act]').forEach(b=>b._pointerId=null);
 }
 function makeTouch(){
  $('#touch').innerHTML=fingers.map((v,i)=>'<div class="deck"><div class="stick" id="joy'+i+'"><i>P'+(i+1)+'</i></div><div class="cross">'+['jump','dash','fire','use','link','recall'].map((a,k)=>'<button data-seat="'+i+'" data-act="'+a+'" class="tc tc'+label[k]+'" aria-label="P'+(i+1)+' '+a+'">'+label[k]+'</button>').join('')+'</div><div class="skills"><button data-seat="'+i+'" data-act="skill" aria-label="P'+(i+1)+' special skill">S</button><button data-seat="'+i+'" data-act="cycle" aria-label="P'+(i+1)+' change weapon">W</button></div><div class="loadout" role="button" tabindex="0" id="loadout'+i+'" aria-label="Open gear"></div></div>').join('');
@@ -490,14 +491,19 @@ function makeTouch(){
    $('#joy'+i+' i').style.transform='translate('+v.x*size+'px,'+v.z*size+'px)'
   };
   const b=$('#joy'+i);
-  b.onpointerdown=e=>{v.pointer=e.pointerId;b.setPointerCapture(v.pointer);move(e)};
+  b.onpointerdown=e=>{if(v.pointer!==null)return;v.pointer=e.pointerId;b.setPointerCapture(v.pointer);move(e)};
   b.onpointermove=move;
-  b.onlostpointercapture=e=>{if(v.pointer===e.pointerId){v.x=v.z=0;v.pointer=null;b.firstChild.style.transform=''}}
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(v.pointer===e.pointerId){v.x=v.z=0;v.pointer=null;b.firstChild.style.transform=''}}
  });
  for(const b of document.querySelectorAll('[data-act]')){
   const finger=fingers[+b.dataset.seat],key=b.dataset.act;
-  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);finger.taps[key]=true;if(key==='fire')finger.hold=true};
-  b.onlostpointercapture=()=>{if(key==='fire')finger.hold=false}
+  b._pointerId=null;
+  b.onpointerdown=e=>{if(b._pointerId!==null)return;b._pointerId=e.pointerId;b.setPointerCapture(e.pointerId);finger.taps[key]=true;if(key==='fire')finger.hold=true};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+   if(b._pointerId!==e.pointerId)return;b._pointerId=null;
+   if(key==='fire')finger.hold=false;
+   if(e.type!=='pointerup'){delete finger.taps[key];if(key==='fire'&&game)game.party[+b.dataset.seat].charge=0}
+  }
  }
  document.querySelectorAll('.loadout').forEach(b=>{b.onclick=()=>{if(mode==='play')gearMenu()};b.onkeydown=e=>{if(e.key==='Enter')gearMenu()}});
  $('#prompt').onclick=()=>fingers[game.prompt(game.lead)?0:1].taps.use=true
@@ -524,7 +530,10 @@ window.addEventListener('keyup',e=>keys.delete(e.code));
 function onBlur(){clearInput();if(mode==='play')pause();if(document.hidden)music.pause()}
 window.addEventListener('blur',onBlur);document.addEventListener('visibilitychange',()=>{if(document.hidden)onBlur()});
 window.addEventListener('pagehide',save);
-window.addEventListener('resize',()=>{view?.resize()});
+window.addEventListener('resize',()=>{clearInput();view?.resize()});
+window.visualViewport?.addEventListener('resize',()=>{clearInput();view?.resize()});
+document.addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
+document.addEventListener('gesturestart',e=>{if(mode==='play')e.preventDefault()},{passive:false});
 document.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')touch=true;
  usingPad=false;applyTouch();pick=-1;document.querySelectorAll('.picked').forEach(b=>b.classList.remove('picked'));
