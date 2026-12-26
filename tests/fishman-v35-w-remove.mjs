@@ -39,10 +39,10 @@ for(const [name, engine] of [['Chromium',chromium],['WebKit',webkit]]){
    };
    try{
     await frame();
-    const visible=draws>0;
+    const visible=window.Fishman3D?.active?Fishman3D.isPickupRendered(drop):draws>0;
     draws=0;p4.x=drop.x;p4.y=drop.y;
     await frame();
-    const hidden=draws===0;
+    const hidden=window.Fishman3D?.active?!Fishman3D.isPickupRendered(drop):draws===0;
     g.x=drop.x;g.y=drop.y;
     await frame();await frame();
     return {visible,hidden,kept:p4.weaponsOwned.includes('rapid')&&p4.weapon==='rapid',

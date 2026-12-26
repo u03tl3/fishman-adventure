@@ -27,7 +27,9 @@ async function suite(browser,label,name,fn){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  try{
-  await page.goto('http://127.0.0.1:8765/?test=1',{waitUntil:'domcontentloaded',timeout:35000});
+  // This suite verifies the retained approved illustrations. WebGL models are
+  // covered separately by fishman-3d-v36.mjs.
+  await page.goto('http://127.0.0.1:8765/?test=1&view=classic',{waitUntil:'domcontentloaded',timeout:35000});
   await page.waitForFunction(()=>!!window.fishmanTest&&!!window.FishmanMultiplayerBridge,{timeout:15000});
   await fn(page);
   assert.deepEqual(errors,[],'browser exceptions');

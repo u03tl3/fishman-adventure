@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'world-v36.*'
       - 'weapon-effects-v31.js'
       - 'city-mission-v32.js'
       - 'encounters-v32.js'
@@ -21,6 +22,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'world-v36.*'
       - 'v16-4p/**'
       - 'adventure-v33.js'
       - 'tests/**'
