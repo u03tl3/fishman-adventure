@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 fs.mkdirSync('/tmp/fishman-v36',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error'&&/Fishman 3D/.test(m.text()))errors.push(m.text());});
@@ -29,6 +29,13 @@ try{
  await page.evaluate(()=>fishmanTest.steer(0,0));
  await page.waitForFunction(()=>Math.abs(Fishman3D.inspect().players[0].height-.7)<.02);
  console.log('PASS solid crystal platform collision and landing');
+ await page.evaluate(()=>{Fishman3D.jump(0);fishmanTest.steer(1,0);});
+ await page.waitForFunction(()=>Object.keys(FishmanMultiplayerBridge.getG().skyCollected||{}).length===1);
+ await page.evaluate(()=>fishmanTest.steer(0,0));
+ const skyLevel=await page.evaluate(()=>fishmanTest.get().skillUpgrades.fish);
+ await page.waitForTimeout(300);
+ assert.equal(await page.evaluate(()=>fishmanTest.get().skillUpgrades.fish),skyLevel);
+ console.log('PASS climbing to a sky crystal grants one persistent skill upgrade');
  // Collected reward disappears while the player's upgrade remains.
  await page.evaluate(()=>{const g=FishmanMultiplayerBridge.getG();fishmanTest.teleport(700,400);g.weaponPickups=[{key:'test-v36',x:700,y:400,type:'rapid'}];});
  await page.waitForFunction(()=>FishmanMultiplayerBridge.getG().weapon==='rapid');
@@ -55,6 +62,13 @@ try{
  await page.screenshot({path:'/tmp/fishman-v36/four-player.png'});
  console.log('PASS ten chapters, hero switching and four independent players');
  // Pause freezes the 3D simulation too; renderer toggles leave story state intact.
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>fishmanTest.get().scene==='paused');
+ const pausedHeight=await page.evaluate(()=>Fishman3D.inspect().players[3].height);
+ await page.waitForTimeout(250);
+ assert.equal(await page.evaluate(()=>Fishman3D.inspect().players[3].height),pausedHeight);
+ await page.getByRole('button',{name:'Resume',exact:true}).click();
+ await page.waitForFunction(()=>fishmanTest.get().scene==='playing');
  const before=await page.evaluate(()=>fishmanTest.get().level);
  await page.locator('#world3d-switch').click();assert.equal(await page.evaluate(()=>Fishman3D.active),false);
  await page.locator('#world3d-switch').click();assert.equal(await page.evaluate(()=>Fishman3D.active),true);
