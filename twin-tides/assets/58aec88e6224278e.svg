@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 287">
+<defs>
+<linearGradient id="face" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".39" stop-color="#efffff"/><stop offset=".40" stop-color="#9bf9ff"/><stop offset=".86" stop-color="#1ac9fc"/><stop offset="1" stop-color="#028af2"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffffcf"/><stop offset=".49" stop-color="#ffe778"/><stop offset=".50" stop-color="#ffc438"/><stop offset="1" stop-color="#ff9512"/></linearGradient>
+<g id="title" stroke-linejoin="round" fill-rule="evenodd">
+<path transform="translate(49 79) rotate(-12)" d="M0 0H107L100 35H43L42 52H87L82 83H42L40 133L0 139Z"/>
+<path transform="translate(157 59) rotate(-8)" d="M0 0L45 1L41 127H2Z"/>
+<path transform="translate(207 46) rotate(-6)" d="M98 11L87 41Q43 19 42 38C43 48 104 48 101 91Q98 142 6 123L4 88Q68 110 58 89C53 81 -2 79 1 39Q8 -16 98 11Z"/>
+<path transform="translate(316 37) rotate(-2)" d="M1 0H41V45L64 43L63 1H105L102 126H64V80H40L38 126H0Z"/>
+<path transform="translate(435 35) rotate(4)" d="M2 0L43 1L64 49L84 1L123 2L128 130L89 128L87 68L64 106L39 66L38 128L0 127Z"/>
+<path transform="translate(569 45) rotate(8)" d="M-5 126L18 1L72 -1L104 131L64 129L59 105H34L30 127ZM39 78L54 77L45 34Z"/>
+<path transform="translate(662 62) rotate(12) scale(.8 1)" d="M0 0H40L73 60V-2H109L108 137L68 130L36 68V128H0Z"/>
+</g>
+<path id="star" d="M0 -21 Q3 -3 18 0 Q3 3 0 21 Q-3 3 -18 0 Q-3 -3 0 -21" fill="white"/>
+</defs>
+<g transform="translate(-12 0) scale(.98 1)">
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#title" stroke="#03487b" stroke-width="31" y="12"/>
+<use href="#title" stroke="#082958" stroke-width="28" y="7"/>
+<use href="#title" stroke="#008fd6" stroke-width="12" y="7"/>
+<use href="#title" stroke="#036aae" stroke-width="11" y="4"/>
+<use href="#title" stroke="#fff" stroke-width="7" fill="url(#face)"/>
+</g>
+<use href="#star" x="202" y="29"/><use href="#star" x="111" y="59" transform="translate(-3 -2)"/><use href="#star" x="609" y="66"/>
+<g fill="#98f6ff" stroke="#fff" stroke-width="3"><circle cx="142" cy="33" r="7"/><circle cx="171" cy="16" r="4"/><circle cx="659" cy="35" r="9"/><circle cx="688" cy="48" r="5"/></g>
+</g>
+<path d="M20 206Q74 207 105 228Q314 137 666 226Q690 212 740 208L711 230L733 259L653 250Q369 200 102 254L25 263L49 236Z" fill="#06649e" stroke="#092755" stroke-linejoin="round" stroke-width="9"/>
+<path d="M66 207Q375 139 691 207L676 277Q375 212 79 277Z" fill="#063769" stroke="#0a2b56" stroke-width="12" stroke-linejoin="round"/>
+<path id="wave" d="M78 262Q375 200 678 262" fill="none"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" letter-spacing="3" font-size="55" font-weight="1000" stroke-linejoin="round">
+<text stroke="#ad4816" stroke-width="5" transform="translate(0 4)"><textPath href="#wave" textLength="463" lengthAdjust="spacingAndGlyphs" startOffset="50%" text-anchor="middle">TWIN TIDES</textPath></text>
+<text fill="url(#gold)" stroke="#ffdc68" stroke-width="1.8"><textPath href="#wave" textLength="463" lengthAdjust="spacingAndGlyphs" startOffset="50%" text-anchor="middle">TWIN TIDES</textPath></text></g>
+</svg>

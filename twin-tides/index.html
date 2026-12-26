@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#063766"><title>Fishman 3D · Twin Tides — Open Adventure</title>
+<link rel="icon" href="assets/8ed11398de7d3a39.webp"><style>@font-face{font-family:Bay;src:url(assets/ad443e47990c5fc4.bin);font-weight:100 1000;font-display:swap}
+:root{--ink:#072959;--panel:#07396a;--sand:#ffda4e;--surf:#74fbff;--pad:clamp(12px,2.4vmin,30px);--edge:max(var(--pad),env(safe-area-inset-left));--ui:clamp(44px,6.9vmin,60px);font:700 16px/1.26 Bay,"Trebuchet MS",system-ui,sans-serif;color:white;background:#0266ab}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body,#stage,#title,.sea,#ocean,#hud,#overlay,#fade,#twinkles{inset:0;position:absolute;margin:0;width:100%;height:100%;overflow:hidden;touch-action:none}
+[hidden]{display:none!important}
+button{color:inherit;font:inherit;outline:0;cursor:pointer;background:none;display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:0;border:none;transition:filter .15s,transform .15s;touch-action:manipulation}
+button:focus-visible,button.picked{outline:3px solid white;outline-offset:4px}
+@media(hover:hover){button:hover{filter:brightness(1.13);transform:scale(1.035)}}
+button:active{transform:translateY(3px) scale(.98);filter:brightness(.94)}
+svg{width:1.32em;height:1.32em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;pointer-events:none}
+#title{background:#0280c6}
+.sea{background:url(assets/accb503cb109d744.png) 49% 45%/cover}
+#twinkles{pointer-events:none}
+#twinkles i{position:absolute;width:15px;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,58% 38%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:sparkle 4s infinite}
+@keyframes sparkle{0%,55%,100%{opacity:0;transform:scale(.3) rotate(-35deg)}75%{opacity:.9;transform:scale(1.25) rotate(25deg)}}
+.menu{position:absolute;left:22%;top:51%;transform:translate(-50%,-50%);width:min(42vw,76vh);display:flex;align-items:center;flex-direction:column;gap:clamp(16px,5vh,60px);font-size:min(1.63vw,3vh)}
+h1{width:100%;margin:0;line-height:0;filter:drop-shadow(0 .3em .16em #082d5966);transform:rotate(-4deg);animation:bob 5s ease-in-out infinite}
+h1 img{width:100%}
+@keyframes bob{50%{transform:rotate(-3.5deg) translateY(-2%)}}
+.actions,.stack{width:100%;display:flex;flex-direction:column;align-items:center;gap:.86em}
+.gold,.blue,.cream{border-radius:100px;border:.115em solid #fff;line-height:1.12;padding:.68em 1.15em;letter-spacing:.002em;-webkit-text-stroke:.035em;position:relative}
+.gold{background:linear-gradient(180deg,#fff08c,#ffdc45 45%,#ffb127);box-shadow:inset 0 .11em #fff7b5,inset 0 -.16em #f39021,0 .16em #ab571a,0 0 0 .15em #093062,0 .29em 0 .045em #092d54,0 .55em .6em #06285545;color:#092e58}
+.blue,.circle{background:linear-gradient(180deg,#1279bc,#035699 52%,#03437c);border-color:#b1f5ff;box-shadow:inset 0 .12em #83eaff4d,inset 0 -.13em #002d68a1,0 .13em #052d59,0 0 0 .12em #083363,0 .25em .5em #04275956;text-shadow:0 2px #00244f}
+.menu .gold{font-size:1.19em;width:69%;margin-bottom:.24em;white-space:nowrap}
+.menu .blue{width:57%;font-size:.92em;padding:.57em 1em}
+.menu .blue svg{color:#aff9ff}.menu .gold svg{width:1em}
+#tools{display:flex;position:absolute;top:max(env(safe-area-inset-top),var(--pad));right:max(env(safe-area-inset-right),var(--pad));gap:calc(var(--ui)*.28);z-index:4}
+.circle,#touch button{width:var(--ui);height:var(--ui);font-size:calc(var(--ui)*.4);border:2px solid #fff;border-radius:50%}
+#hud{pointer-events:none;text-shadow:0 2px 3px #001c3a99}
+#hud button,#joy{pointer-events:auto}
+#ocean{display:block;outline:none}
+.stats{position:absolute;top:var(--pad);left:var(--edge);display:flex;align-items:center;padding:0 .9em 0 0;gap:.7em;border-radius:4em;background:linear-gradient(100deg,#003d77ed,#062c57e0);font-size:clamp(14px,2.1vmin,20px);border:2px solid #bcf6ff;box-shadow:0 .2em .5em #00315966}
+.face{width:4.2em;height:4.2em;border-radius:50%;border:3px solid #ffde69;background:#19bacc center 15%/contain no-repeat;flex-shrink:0;box-shadow:0 .16em 0 #043669}
+.stats .face{margin:-.2em}
+.fish{background:#32c5ed url(assets/8ed11398de7d3a39.webp) 95% 0/235% no-repeat}
+.kai{background:#53d9ed url(assets/2887a20ebc38e97e.webp) center top /90% no-repeat}
+.roxy{background:#ffd972 url(assets/e7b76c2c7046dddd.png) 87% top /148% no-repeat}
+.humpty{background:#84e4ff url(assets/25d92910539bd942.png) center 25%/115% no-repeat}
+#hearts{display:flex;gap:.13em;align-items:center;min-height:1.6em}
+#hearts i{height:1.35em;width:1.38em;clip-path:path('M0 0H30V30H0Z');background-color:transparent;position:relative}
+#hearts i svg{width:100%;height:100%;fill:#ff5860;stroke:#fff1cf;stroke-width:1.6;filter:drop-shadow(0 2px #ad2658)}
+#hearts .empty svg{fill:#315477;stroke:#698daf;filter:none}
+.loot{display:flex;align-items:center;gap:.24em;color:#ffe480;font-size:.95em}
+#skill{color:#b4faff;margin-left:.4em;font-size:.86em}
+#mini{position:absolute;width:clamp(106px,18vmin,176px);aspect-ratio:1;right:var(--pad);top:calc(var(--pad) + var(--ui)*1.3);border:3px solid white;border-radius:50%;box-shadow:0 0 0 3px #094275,0 6px 12px #03345266}
+#miniCanvas{width:100%;height:100%;border-radius:50%}
+#mini span{position:absolute;left:-.4em;bottom:-.2em;background:#073963;padding:.42em;border:2px solid #fff;border-radius:50%;line-height:0}
+#feet{position:absolute;left:var(--edge);bottom:max(var(--pad),env(safe-area-inset-bottom));right:var(--pad);display:flex;justify-content:space-between;align-items:end;gap:10px}
+#objective{background:linear-gradient(108deg,#032f63f5,#052950da);border:1.8px solid #b2ffff;border-radius:1.25em;padding:.7em 1.2em;box-shadow:0 4px 8px #00376447;display:block;text-align:left;max-width:min(36vw,410px);font-size:clamp(14px,2.1vmin,21px)}
+#questTitle{color:var(--sand);font-size:.86em;margin-bottom:.16em}
+#guide{display:flex;gap:.75em;flex-wrap:wrap;justify-content:center;padding:.7em 1em;background:#04284bd4;border-radius:1.5em;font-size:clamp(14px,1.8vmin,17px)}
+#guide span{white-space:nowrap}
+kbd{font:inherit;font-size:.9em;padding:.06em .42em;border-radius:.42em;background:#ffffff;color:var(--ink);box-shadow:0 2px #93bfd2;text-shadow:none;margin-right:.16em}
+#prompt{position:absolute;bottom:22%;left:50%;translate:-50% 0;text-shadow:none;font-size:clamp(16px,2.4vmin,23px);white-space:nowrap;z-index:2}
+#toast,#boss{position:absolute;left:50%;transform:translateX(-50%);text-align:center;z-index:2;background:#04254de6;padding:.6em 1.3em;border:2px solid white;border-radius:1.5em;font-size:clamp(16px,2.25vmin,22px)}
+#toast{top:18%;max-width:80%;width:max-content;animation:appear .24s ease-out}
+#boss{top:var(--pad);width:32%;border-color:#ffdb97}
+#boss div{height:.6em;background:#112448;border-radius:.45em;overflow:hidden;margin-top:.25em}
+#boss i{display:block;height:100%;background:linear-gradient(90deg,#ff4e70,#ffb33a)}
+.marker{position:absolute;translate:-50% -50%;width:max-content;max-width:44vw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;filter:drop-shadow(0 2px 3px #0046667f);font-size:clamp(14px,2vmin,18px)}
+.marker b{padding:.25em .68em;background:#073257d9;color:#fff4b0;border-radius:2em;border:1px solid #ffeda3}
+.marker i{display:grid;place-items:center;background:var(--sand);color:var(--ink);width:1.8em;height:1.8em;border:2px solid white;text-shadow:none;border-radius:50% 50% 50% 12%;translate:0 0;rotate:-45deg;box-shadow:0 0 0 2px #04305b;font-style:normal}
+.marker i span{rotate:45deg;font-size:1.3em;line-height:1}
+.marker.edge{flex-direction:row;gap:8px}.marker.edge i{order:-1}
+.marker.actor b{font-size:.85em;color:white;border:2px solid currentColor}
+#overlay{background:#001f46a1;display:grid;place-items:center;z-index:6;backdrop-filter:blur(6px);padding:var(--pad);touch-action:pan-y}
+#overlay.story{background:linear-gradient(transparent 25%,#00254d6e);backdrop-filter:none;align-items:end}
+#panel{position:relative;padding:clamp(18px,3.8vmin,42px);border:3px solid #cefeff;box-shadow:0 0 0 4px #08325e,0 10px 0 4px #032649,0 18px 70px #04234083,inset 0 4px #49b3d988;background:linear-gradient(145deg,#065b95,#043368 65%,#032850);border-radius:2em;max-height:calc(100dvh - var(--pad)*2 - 16px);width:min(94vw,560px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;animation:appear .21s ease-out;font-size:clamp(16px,2.18vmin,21px)}
+@keyframes appear{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+h2{font-size:1.67em;margin:0 0 .55em;line-height:1.15;-webkit-text-stroke:.025em;letter-spacing:-.02em;color:#ffe06a;padding-right:1.2em}
+h3{margin:.65em 0 .3em;color:var(--surf)}
+p{line-height:1.44;margin:.7em 0}
+#panel .close{position:absolute;right:1em;top:1em;width:2em;height:2em;font-size:1em}
+#panel .close svg{width:1em}
+.stack{gap:1em;margin:.9em auto .55em}
+.stack button{width:min(100%,20em)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-top:1.15em}
+.row button{flex:1}
+.cream{background:#dffaff;color:var(--ink);box-shadow:0 .2em #89c6d9}
+small,.small{font-size:.83em;color:#b9f4ff;line-height:1.36;display:block}
+.story #panel{width:min(94vw,790px);margin-bottom:4vh;padding:1.2em 1.45em}
+.story h2{margin-bottom:.2em;font-size:1.3em}
+.talk{display:flex;gap:1em;align-items:center}
+.talk .face{width:5.6em;height:5.6em}
+.talk p{margin:0}.story .row{justify-content:end;margin-top:.8em}.story .row button{flex:none;padding:.46em 1.2em;min-width:6em}
+#panel.map{width:min(97vw,1000px)}
+.chart{display:grid;grid-template-columns:1.15fr 1fr;gap:1em;align-items:center}
+#chart{width:100%;aspect-ratio:1;border:2px solid #68eaff;border-radius:1em;cursor:crosshair}
+.list{display:grid;gap:.45em}
+.list button{justify-content:start;padding:.55em .8em;border-radius:.8em;background:#012854ad;text-align:left;border:2px solid #3aa2ce;font-size:.92em}
+.list b{font-size:1.2em;color:var(--sand);width:1.28em}
+.list .sel{background:#15598c;border-color:var(--sand)}
+.list small{display:block}
+.list .row button{justify-content:center}
+#touch{display:none}
+#joy,#touch button{position:absolute;border-radius:50%;background:#06356799;box-shadow:0 3px 4px #00264744,inset 0 1px 5px #fff5;border:2px solid #fff9}
+#joy{width:clamp(92px,23vmin,162px);aspect-ratio:1;bottom:calc(var(--pad) + 2.5%);left:calc(var(--edge) + 1%);display:grid;place-items:center}
+#joy i{width:47%;aspect-ratio:1;background:#fff9;border:2px solid white;border-radius:50%;box-shadow:0 3px 5px #002f5277}
+#touch{--btn:clamp(52px,12vmin,88px)}
+#touch button{width:var(--btn);height:var(--btn);font-size:calc(var(--btn)*.44);border:2px solid white;right:var(--pad);bottom:var(--pad)}
+#touch #shoot{background:#0584c7da;width:calc(var(--btn)*1.28);height:calc(var(--btn)*1.28);font-size:calc(var(--btn)*.55)}
+#touch #jump{bottom:calc(var(--pad) + var(--btn)*1.43);right:calc(var(--pad) + var(--btn)*.17)}
+#touch #dash{right:calc(var(--pad) + var(--btn)*1.48)}
+#fade{z-index:8;background:#004476;display:grid;place-items:center;font-size:1.3em}
+.touch #touch{display:block}.touch #guide{display:none}
+.touch #feet{bottom:auto;top:calc(var(--pad) + 5.2em);font-size:clamp(14px,2.1vmin,20px)}
+.touch #objective{font-size:clamp(14px,1.8vmin,18px);max-width:34vw;padding:.5em .8em}
+.touch #prompt{bottom:12%}
+@media(max-aspect-ratio:1/1){
+.sea{background-position:76% 0;background-size:auto 78%;background-repeat:no-repeat}
+.sea:after{content:"";position:absolute;inset:49% 0 0;background:linear-gradient(transparent,#015792 49%,#032e65)}
+.menu{left:50%;top:auto;bottom:max(5%,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:min(4.5vw,2.3vh);gap:2.2vh;width:min(87vw,48vh)}
+.menu .gold{width:80%}.menu .blue{width:66%}
+#feet{flex-direction:column;align-items:start}
+#guide{display:none}
+#objective,.touch #objective{max-width:60vw}
+#mini{width:22vw}
+#tools{gap:8px}
+#hud:not([hidden])~#tools #full{display:none}
+.stats{font-size:13px}
+#boss{width:58%;top:28%}
+#toast{top:37%}
+.chart{grid-template-columns:1fr}
+#chart{max-height:34vh;width:auto;margin:auto}
+#prompt,.touch #prompt{bottom:32%;font-size:15px}
+.talk .face{width:3.7em;height:3.7em}
+}
+@media(max-height:540px) and (orientation:landscape){
+:root{--pad:10px;--ui:38px}
+.menu{font-size:min(1.95vw,3.5vh);gap:4vh}
+#panel{padding:1em 1.3em;border-radius:1.3em}
+.story #panel{margin-bottom:0}
+#mini{width:20vmin}#mini span{font-size:12px}
+.stats{font-size:12px}
+#guide{display:none}.touch #feet{top:69px}.touch #objective{max-width:30vw}
+#questTitle{font-size:13px}
+#toast{top:21%;padding:.4em .8em;max-width:52vw}
+#boss{font-size:14px;padding:.4em .8em}
+#prompt{bottom:10%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:1/1) and (max-height:840px){
+ #panel.map{width:min(95vw,110vh);padding:2.8vh}
+ .map h2{margin-bottom:1vh}
+ .map .list{gap:.65vh}.map .list button{padding:.51vh .75em;min-height:6.7vh}
+ .map .row{margin-top:1.55vh}.map p{margin-bottom:0}
+}
+@media(min-aspect-ratio:1/1) and (max-height:545px){
+ #panel.map{width:93vw;padding:13px 15px}
+ .map .chart{grid-template-columns:37% auto;gap:.8em}
+ .map .chart>div:first-child{display:grid;justify-items:center}
+ .map #chart{height:55vh;width:55vh;max-width:100%;max-height:unset}
+ .map h2{font-size:1.32em}
+ .map .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .map .list button{padding:.35em;gap:.14em;font-size:14px}
+ .map .list small{font-size:12px}
+ .map .small{font-size:12px;line-height:1.1;margin:.32em 0}
+ .map .row{margin-top:1vh}
+ .map .row button{padding:.44em 1em;font-size:14px}
+}
+@media(max-aspect-ratio:1/1){
+ #panel.map{padding:1em .9em}
+ .map #chart{height:min(32dvh,68vw);width:min(32dvh,68vw)}
+ .map .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.34em}
+ .map .list button{font-size:14px;padding:.44em;gap:.32em}
+ .map .list small{font-size:12px}.map .list b{flex-shrink:0;width:.9em}
+ .map .chart{gap:.3em}.map .row button{font-size:14px;padding:.6em}
+ .map p{margin:.48em 0}.map h2{font-size:1.3em}
+ #hearts{flex-wrap:wrap;max-width:9.1em}
+}
+/* Twin Tides · local co-op */
+.menu{top:50%;gap:min(3.65vh,2.4vw)}
+#seats{display:flex;align-items:center;justify-content:center;gap:1.75em;font-size:.81em;background:#002a51cb;border:1.5px solid #a5eaff;border-radius:4em;box-shadow:0 .24em .2em #002d5288;padding:.35em 1.27em .35em .5em}
+#seats>div,.pilot{display:flex;align-items:center;gap:.56em}
+#seats .face{width:3.1em;height:3.1em;border-width:2px}
+#seats>div+div .face,.port+.port .face,#mate{border-color:#d6b3ff}
+#seats small{display:flex;align-items:center;gap:.42em}
+#seats small svg{width:1.4em}
+#seats b{white-space:nowrap}
+.portraits{display:flex;align-items:center}
+.portraits .face{width:3.68em;height:3.68em}
+#mate{margin-left:-.29em;width:3.3em;height:3.3em}
+#hearts{flex-wrap:wrap;max-width:13.6em}
+#hearts i{width:1.13em;height:1.14em}
+.stats{font-size:clamp(14px,1.93vmin,20px)}
+#duoGauge{position:absolute;top:calc(var(--pad) + 4.65em);left:var(--edge);font-size:clamp(14px,1.83vmin,19px);padding:.38em 1em .53em;width:15em;border-radius:1.16em;background:#072749ca;border:1.5px solid #7cc0fe}
+#duoGauge div{display:flex;justify-content:space-between}
+#duoGauge span{color:#affaff}
+#duoGauge i{display:block;height:.45em;width:100%;margin-top:.22em;background:#02193f;border-radius:.9em;overflow:hidden}
+#duoGauge em{display:block;background:linear-gradient(90deg,#33dff3,#c079fd);height:100%;transition:width .15s}
+#duoGauge.ready{border-color:#fff67c}
+#duoGauge.ready span{color:#fff587}
+#duoGauge.ready em{background:linear-gradient(90deg,#fda342,#ffed80,#a9fff5)}
+/* Console controls */
+#panel.duos,#panel.manual{width:min(94vw,800px);font-size:clamp(15px,2.06vmin,20px)}
+.ports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.port{border:2px solid #4f9abe;border-radius:1.32em;padding:.79em;background:#022247a3;display:flex;flex-direction:column;align-items:center;gap:.42em}
+.pilot{text-align:left}
+.pilot span{color:#62fdfa}.port+.port .pilot span{color:#d7baff}
+.pilot .face{width:3.48em;height:3.48em}
+.padDiagram{width:auto;height:clamp(95px,17vh,170px);max-width:90%;stroke-width:1;opacity:.72}
+.padDiagram text{font:800 11.6px Bay,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle;stroke:none}
+.padDiagram>text{fill:#fff}
+.padDiagram .pushed circle{fill:#cff6f6;stroke:white}
+.padDiagram .pushed text{fill:#043469}
+.port.connected{border-color:#51fcc3}
+.connected .padDiagram{opacity:1}
+.port.connected>small{color:#63ffd6}
+#panel.duos p{text-align:center}
+.padlegend{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;font-size:.9em;gap:.48em}
+.padlegend span,#guide span{display:inline-flex;align-items:center;gap:.43em}
+.xp{display:inline-flex;align-items:center;justify-content:center;font-style:normal;background:#172b4b;box-shadow:inset 0 -.16em #0003,0 1px 3px #0005;border:1px solid #ffffffe8;font:bold .96em/1 Bay,Arial,sans-serif;min-height:1.68em;min-width:1.68em;padding:.18em;border-radius:.5em;color:#ffffff;text-shadow:0 1px 2px #1117;vertical-align:middle}
+.xpA,.xpB,.xpX,.xpY{border-radius:50%;font-weight:900}
+.xpA{background:#21843d}.xpB{background:#c73838}.xpX{background:#116ee5}.xpY{background:#ffd948;color:#432908;text-shadow:none}
+.config{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.97em;margin:1.3em 0 1em}
+.config button{font-size:.91em;padding:.65em .5em}
+.description{text-align:center}
+#panel.manual table{border-collapse:collapse;width:100%;background:#063060;border-radius:1em}
+.manual td,.manual th{text-align:left;padding:.34em .92em}
+.manual th{color:#8bfaff}
+.manual tr+tr{border-top:1px solid #70eeff38}
+#guide{font-size:clamp(12.5px,1.71vmin,17px)}
+#guide b{color:#6efff3}#guide span+span b{color:#dabdff}
+#panel.map{width:min(96vw,128vh,1100px);font-size:clamp(15px,2.08vmin,21px);padding:clamp(16px,3.2vmin,35px)}
+.map .chart{grid-template-columns:1fr 1.21fr;align-items:start}
+.map .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.56em}
+.map .list h3{display:flex;grid-column:span 2;align-items:center;justify-content:space-between;font-size:1.04em;margin:.27em 0 .11em}
+.map .list button{gap:.44em;font-size:.91em;min-height:3.88em;padding:.5em .52em}
+.map .list button.sel{background:#185f8d;box-shadow:inset 0 0 0 .05em #ffe071}
+.map .list b{flex:none;text-align:center}
+.map .list small{font-size:.83em}
+.map .row button:first-child{flex:2}
+.map .row button{padding:.67em .5em}
+.map .row{margin-top:.92em}
+.map .small{margin:.65em .2em 0}
+/* Two sets of transparent controls. The halves never intercept the world drag. */
+#touch{position:absolute;inset:auto 0 0;height:0;pointer-events:none;--unit:clamp(33px,min(5.77vw,9.3vh),73px)}
+.touch #touch{display:flex}
+.deck{position:relative;width:50%}
+.stick,.cross{position:absolute;bottom:var(--pad);width:calc(2.61 * var(--unit));height:calc(2.61 * var(--unit))}
+.stick{display:grid;place-items:center;left:var(--pad);border:2px solid #ffffff8f;border-radius:50%;background:#00285842;pointer-events:auto;touch-action:none}
+.stick i{background:#0565bc69;color:white;font-style:normal;font-size:calc(var(--unit)*.32);border:2px solid #ffffffe8;display:grid;place-items:center;border-radius:50%;width:46%;height:46%}
+.deck+.deck .stick i{background:#602eac85}
+.cross{right:var(--pad)}
+#touch .tc{right:auto;bottom:auto;width:var(--unit);height:var(--unit);touch-action:none;font-size:calc(var(--unit)*.41);background:#002d5966;border:2px solid #fff9;text-shadow:0 1px 2px #000;color:white}
+#touch .tc:active{opacity:1;background:#174474}
+#touch .tcA{left:31%;bottom:0;background:#06834677}
+#touch .tcB{right:0;top:31%;background:#bc292d85}
+#touch .tcX{left:0;top:31%;background:#0b69d28a}
+#touch .tcY{left:31%;top:0;background:#c87d0085}
+#touch .tcLB,#touch .tcRB{width:calc(var(--unit)*1.12);height:calc(var(--unit)*.7);border-radius:.48em;top:-35%;font-size:calc(var(--unit)*.32)}
+#touch .tcLB{left:0}#touch .tcRB{right:0}
+.touch #feet{top:calc(var(--pad) + 8.87em);font-size:clamp(14px,1.8vmin,19px)}
+.touch #prompt{bottom:42%}
+@media(min-aspect-ratio:1/1) and (max-height:720px){
+ #panel.map{width:min(95vw,146vh);padding:2.32vh}
+ .map .list button{font-size:clamp(12px,2.21vh,17px);min-height:3.55em}
+ .map .list h3{font-size:1em}
+ #panel.duos{font-size:clamp(14px,2.44vh,18px)}
+ .map .chart{grid-template-columns:.94fr 1.24fr}
+ #guide{max-width:54vw;font-size:12px}
+ #boss{width:30%;font-size:14px}
+ .menu{font-size:min(1.9vw,3.21vh)}
+}
+@media(max-aspect-ratio:1/1){
+ .menu{top:auto;bottom:4%;gap:2.23vh;font-size:min(4.05vw,2.07vh)}
+ .map .chart{grid-template-columns:1fr}
+ .map .list{gap:.32em}
+ .map .list button{padding:.34em;font-size:13px;min-height:3.32em}
+ .map .list h3{font-size:.92em}
+ .map #chart{height:min(24vh,65vw);width:min(24vh,65vw)}
+ .map .small{font-size:.77em}
+ .ports{gap:.37em}.port{padding:.45em}.port .face{display:none}
+ .config{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel.duos,#panel.manual{padding:.97em;font-size:14px}
+ .manual td,.manual th{padding:.38em}
+ .stats{font-size:11px}.portraits .face{width:3em;height:3em}
+ #duoGauge{font-size:12px}
+ .touch #feet{top:118px}
+ #touch{--unit:min(7vw,5.9vh)}
+ .cross{right:1vw}.stick{left:1vw}
+ .touch #prompt{bottom:22%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .map .chart{grid-template-columns:.94fr 1.47fr}
+ .map .list{gap:.19em}
+ .map .list button{font-size:12px;min-height:2.84em;padding:.19em .32em}
+ .map .list h3{font-size:.84em;margin:.05em}
+ #panel.map{width:94vw}
+ .map .small{font-size:11px}
+ .map .row button{font-size:14px;padding:.37em}
+ .map h2{font-size:1.15em}
+ .stats{font-size:11px}#duoGauge{font-size:11px}
+ .touch #feet{top:103px}.touch #objective{font-size:12px;max-width:29vw}
+ .touch #prompt{bottom:47%}
+}
+</style>
+<!--
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<link rel="stylesheet" href="update.css">
+</head><body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-small" viewBox="0 0 24 24"><path d="M4 9H9V4m11 5h-5V4M9 20v-5H4m16 0h-5v5"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M8 6C3 5 2 11 1.5 16Q2 22 8 16h8q6 6 6.5 0C22 11 21 5 16 6Q12 7 8 6Z"/><path d="M6 11.5h4M8 9.5v4m7-1h.1m2.8-2h.1"/></symbol>
+<symbol id="i-crew" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20q0-6 7-6t7 6M16 4q6 3.5 0 7m2 3q4 1 4 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m-14 0L19 5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6-12v15"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></symbol>
+<symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7M4 21h16"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z" fill="currentColor"/></symbol>
+<symbol id="i-shot" viewBox="0 0 24 24"><circle cx="9" cy="14" r="7"/><path d="M5 14q0-3 3-3"/><circle cx="18" cy="6" r="4"/></symbol>
+<symbol id="i-shell" viewBox="0 0 24 24"><path fill="#ffb238" stroke="#fff4c4" d="M8 19 2 11Q0 6 6 6Q8 1 12 4Q16 1 18 6Q24 6 22 11L16 19l1 2H7Z"/><path stroke-width="1.5" stroke="#fff3a9" d="m7 8 3 8m2-10v10m5-8-3 8"/></symbol>
+</defs></svg>
+<main id="stage">
+<canvas id="ocean" tabindex="0" aria-label="Fishman 3D adventure"></canvas>
+<section id="title">
+<div class="sea"></div><div id="twinkles"></div>
+<div class="menu"><h1><img src="assets/58aec88e6224278e.svg" alt="Fishman · Twin Tides"></h1>
+<div class="actions">
+<button class="gold" id="start"><svg><use href="#i-play"/></svg><span>Play together</span></button>
+<button id="crew" class="blue"><svg><use href="#i-crew"/></svg><span>Controllers</span></button>
+<button id="help" class="blue"><svg><use href="#i-game"/></svg>Field guide</button>
+</div><div id="seats"></div></div>
+</section>
+<div id="hud" hidden>
+<div class="stats"><div class="portraits"><div class="face fish"></div><div class="face kai" id="mate"></div></div><div><div id="hearts"></div><div class="loot"><svg><use href="#i-shell"/></svg><span id="shells"></span><span id="skill"></span></div></div></div>
+<div id="duoGauge"><div><b>Twin Tide</b><span id="level"></span></div><i><em></em></i></div><button id="mini" aria-label="Open sea chart"><canvas id="miniCanvas" width="320" height="320"></canvas><span><svg><use href="#i-map"/></svg></span></button>
+<div id="boss" hidden><label></label><div><i></i></div></div>
+<div id="markers"></div><div id="toast" role="status" hidden></div>
+<div id="feet"><button id="objective"><div id="questTitle"></div><div id="questGoal"></div></button><div id="guide"></div></div>
+<button id="prompt" class="gold" hidden></button>
+<div id="touch"></div>
+</div>
+<nav id="tools"><button id="sound" aria-label="Sound" class="circle"></button><button id="full" aria-label="Full screen" class="circle"><svg><use href="#i-full"/></svg></button><button id="pause" aria-label="Pause" class="circle" hidden><svg><use href="#i-pause"/></svg></button></nav>
+<section id="overlay" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></article></section>
+<div id="fade" hidden></div>
+</main>
+<script src="src/three.js"></script>
+<script src="src/sfx.js"></script>
+<script src="src/bootstrap.js"></script>
+<script src="src/saves.js"></script>
+<script src="src/frontier.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/ocean.js"></script>
+<script src="src/models.js"></script>
+<script src="src/raster.js"></script>
+<script src="src/scenery.js"></script>
+<script src="src/isleart.js"></script>
+<script src="src/world.js"></script>
+<script src="src/pads.js"></script>
+<script src="src/game.js"></script>
+</body></html>

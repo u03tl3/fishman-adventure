@@ -1,0 +1,16 @@
+/* Glass controls stay visible with gamepads. Only the backgrounds change opacity. */
+:root{--glass:.20;--rim:.50}
+#touch{--unit:clamp(29px,min(5.3vw,8.1vh),66px)}
+.stick,#touch .tc,#touch .skills button{background:rgba(5,35,65,var(--glass))!important;border-color:rgba(230,250,255,var(--rim));box-shadow:none!important}
+.stick i,.deck+.deck .stick i{background:rgba(90,220,239,var(--glass));border-color:#e4ffff99}
+#touch .tc:active,#touch .skills button:active{background:#75dfea66!important}
+#touch .skills{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 2.95 * var(--unit));display:flex;gap:calc(.3 * var(--unit));pointer-events:auto}
+#touch .skills button{position:static;width:calc(1.15 * var(--unit));height:calc(.68 * var(--unit));border-radius:.5em;font-size:calc(.30 * var(--unit));color:#d7fbff}
+.deck .loadout{position:absolute;bottom:calc(var(--pad) + 3.9 * var(--unit));left:var(--pad);right:var(--pad);background:#02244c65;border:1px solid #9deffb55;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;pointer-events:auto;gap:2px;max-width:290px;font-size:clamp(11px,1.7vmin,16px)}
+.deck .loadout b{color:#afffff}.deck+.deck .loadout b{color:#e1c4ff}.deck .loadout small{opacity:.9;font-size:.8em}
+#championTip{font-size:.82em;color:#a8e8f4}.gearGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gearCard{padding:18px;background:#082e56;border:1px solid #83c8d4;border-radius:18px}.gearCard h3{margin:0 0 12px}.weaponList{display:grid;gap:8px;text-align:left}.weaponList button{padding:10px;border:1px solid #7fd8df55;border-radius:12px;justify-content:space-between;font-size:16px;background:#134b72}.weaponList .equipped{outline:2px solid #ffe17c}.weaponList .locked{opacity:.5}.gearCard small{display:block;color:#a7e2eb;margin-top:12px}
+.challengeList{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.challengeList button{border:1px solid #84d9e3;border-radius:15px;padding:9px 13px;background:#123d66;font-size:14px}
+#areaNotice{position:absolute;left:50%;top:24%;transform:translateX(-50%);padding:10px 24px;color:#ffe395;background:#052646b5;border-radius:20px;font-size:clamp(18px,3vw,30px);pointer-events:none;white-space:nowrap;transition:opacity .5s}
+#areaNotice small{display:block;font-size:.48em;color:white;text-align:center}.weaponHelp{font-size:14px!important;color:#c7e9ef}.remapPrompt{text-align:center;font-size:24px;padding:30px 12px}.remapPrompt b{color:#ffdc55}.levelNumber{color:#a7f9ff;font-size:.78em}
+@media(max-width:640px){.gearGrid{grid-template-columns:1fr}.deck .loadout{padding:5px;font-size:10px;bottom:calc(var(--pad) + 3.7 * var(--unit))}.deck .loadout small{font-size:9px}#areaNotice{top:29%;font-size:17px}}
+@media(max-height:500px){#touch{--unit:min(5.2vw,7.3vh)}.deck .loadout{max-width:190px;font-size:10px;padding:4px 8px}#areaNotice{top:25%;font-size:18px}.touch #prompt{bottom:42%}}
