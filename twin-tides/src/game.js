@@ -1,14 +1,16 @@
 modules.game=(()=>{
+const {wild}=modules.wild;
+const {combat}=modules.combat;
 const {readSave}=modules.saves;
-const {TwinPads,label,padButton,caps,vibrate,padDiagram,translatePad}=modules.pads;
+const {touchSeats,TwinPads,label,padButton,caps,vibrate,padDiagram,translatePad}=modules.pads;
 const {Adventure,places,islands,contour,distance,TAU,shells,surface,clamp,names,heroColors}=modules.ocean;
 const {World}=modules.world;
 const $=s=>document.querySelector(s),byId=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,hypot}=Math;
 
 const icon=(name)=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
-const slot='fishman.twintides.duo.3',store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-let game,view,saved=load(slot)||load('fishman.twintides.duo.2'),partner=load(slot+'.mate')||saved?.partner||1,mode='menu',from='menu',pick=-1,usingPad=false,muted=!!load(slot+'.mute'),lastSave=0,saving=true;
+const slot='fishman.twintides.duo.4',store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},load=k=>{try{return JSON.parse(localStorage.getItem(k)??localStorage.getItem(k.replace('duo.4.','duo.3.'))??localStorage.getItem(k.replace('duo.4.','duo.2.')))}catch{return null}};
+let game,view,saved=load(slot)||load('fishman.twintides.duo.3')||load('fishman.twintides.duo.2'),partner=load(slot+'.mate')||saved?.partner||1,mode='menu',from='menu',pick=-1,usingPad=false,muted=!!load(slot+'.mute'),lastSave=0,saving=true;
 const overlay=$('#overlay'),panel=$('#panel'),canvas=$('#ocean'),hud=$('#hud');
 const ports=new TwinPads(!!load(slot+'.swap'),load(slot+'.padcfg')||[]);
 let remap=null,remapUntil=0,glass=load(slot+'.glass')??.20;
@@ -33,9 +35,7 @@ function sound(){
  if(!soundEngine){
   try{
    soundEngine=new AudioContext();
-   const bin=atob(soundData);
-   const wave=Uint8Array.from(bin,c=>c.charCodeAt(0));
-   soundEngine.decodeAudioData(wave.buffer).then(o=>clip=o).catch(()=>{})
+   soundEngine.decodeAudioData(Uint8Array.from(atob(soundData),c=>c.charCodeAt(0)).buffer).then(o=>clip=o).catch(()=>{})
   }catch{return}
  }
  if(soundEngine.state==='suspended')soundEngine.resume().catch(()=>{})
@@ -73,7 +73,7 @@ function save(){
 }
 const portraits=['fish','kai','roxy','humpty'];
 const titles=['Auto','High','Performance'];
-const portSymbols=['⚓','1','2','3','4','★','5','6','7','8'];
+const portSymbols=['⚓','1','2','3','4','★','5','6','7','8','P','C','A','M','K','D','S','F'];
 function menuUI(){
  $('#crew span').textContent='Controllers';
  $('#start span').textContent=saved?'Continue together':'Play together';
@@ -133,20 +133,21 @@ function back(){
 function pause(lostPad=false){
  if(!game||game.modal)return;
  save();show('pause',lostPad===true?'Pad disconnected':'Adventure paused',
- (lostPad===true?'<p>Reconnect and press a button, or use the keyboard. Check Controllers to see both players.</p>':'')+'<small>'+game.clues+'/3 calls · '+game.keys+'/3 beacons · '+game.s.shells.length+' / 42 shells</small><div class="stack">'+
- btn('Resume','play','gold')+btn(icon('map')+'Sea chart','chart')+btn(icon('game')+'Controllers','crew')+btn(icon('map')+'Field guide','help')+btn('Gear & champions','gear')+
+ (lostPad===true?'<p>Reconnect and press a button, or use the keyboard. Check Controllers to see both players.</p>':'')+'<small>'+game.clues+'/3 calls · '+game.keys+'/3 beacons · '+game.s.shells.length+' / 74 shells</small><div class="stack">'+
+ btn('Resume','play','gold')+btn(icon('map')+'Sea chart','chart')+btn(icon('game')+'Controllers','crew')+btn(icon('map')+'Field guide','help')+btn('Skills & gear','gear')+btn('Expeditions & reactions','voyages')+
  btn('Save files','backup')+btn('Title screen','menu')+btn('Restart story','restart','cream')+'</div><small style="text-align:center">'+(saving?'Progress saved on this device.':'Storage unavailable. Progress lasts until you quit.')+'</small>')
 }
 function how(){
  from=mode;
  const rows=[
- ['Move','Left stick','WASD','Arrows'],['Jump','A','Space','L'],['Dash','B','Shift','O'],['Shoot','X / RT','J','K'],['Hero skill','LT','H',';'],['Weapon','LS / D-pad','G',']'],['Use','Y','E','P'],['Twin Tide','LB','U','I'],['Rejoin','RB','T','N'],['Look','Right stick','Q / R','Drag'],['Map','View','M','M'],['Pause','Menu','Esc','Esc']
+ ['Move','Left stick','WASD','Arrows'],['Jump','A','Space','L'],['Dash','B','Shift','O'],['Shoot','X / RT','J','K'],['Hero skill','LT','H',';'],['Weapon','LS or ← →','G',']'],['Skills & gear','D-pad ↓','V','V'],['Use','Y','E','P'],['Twin Tide','LB','U','I'],['Rejoin','RB','T','N'],['Look','Right stick','Q / R','Drag'],['Map','View','M','M'],['Pause','Menu','Esc','Esc']
  ];
- show('help','Field guide','<p>Play on one screen. Rescue the three crews in the bay and answer the storm song in the Outer Sea. Pick either story on your chart.</p>'+
+ show('help','Field guide','<p>Explore 68 islands. Open the chart and choose Prism Sea to ride a current straight to any guardian. Tap the map to set your own course.</p>'+
  '<table><tr><th>Action</th><th>Xbox</th><th>P1</th><th>P2</th></tr>'+rows.map(([t,b,p,q])=>'<tr><td>'+t+'</td><td>'+(b.length<3?padButton(b):b)+'</td><td>'+p+'</td><td>'+q+'</td></tr>').join('')+'</table>'+
+ '<h3>Flying & skill upgrades</h3>Hold jump to glide. Ride white wind spirals to climb higher. Swim in open water to pick up speed. Open Skills & gear to spend stars on each hero and choose a specialisation at level 3. Defeat bosses to earn a relic for both players.'+
  '<h3>Fight together</h3>Hold X or RT to fire at the nearest enemy. Hold and release to charge the Charge Cannon. Press LT for your hero’s special power. Press LS or D-pad left/right to switch weapons. Hit enemies to charge Twin Tide. When full, both press LB within four seconds to heal, shield and fire faster. RB brings you back to your partner if you stray over 9 m away. Beyond 25 m, your crew automatically catches up without stopping movement.'+
- '<h3>Explore</h3>Defeat the five optional champions to unlock v35 weapons. Each player gets a separate weapon drop. Pick up your own P1 or P2 reward. Replay a champion for upgrades up to Lv.5. Every five shells improve both equipped weapons. Every seven give you a heart. Visit the red buoy at Beacon Cay to heal. Unlock fast travel by visiting an island. Either hero can interact.'+
- '<h3>Controller tips</h3>Connect two Xbox controllers to the computer and press a button on each. Use the D-pad or left stick to select, A to confirm and B to go back. Press the right stick to centre the camera.'+
+ '<h3>Explore</h3>Defeat champions to earn weapons. Each player gets a separate weapon drop. Pick up your own P1 or P2 reward. Replay a champion for upgrades up to Lv.5. Every five shells improve both equipped weapons. Every seven give you a heart. Visit the red buoy at Beacon Cay to heal. Unlock fast travel by visiting an island. Either hero can interact.'+
+ '<h3>Controller tips</h3>Connect one or two Xbox controllers to your device and press a button on each. Use the D-pad or left stick to select, A to confirm and B to go back. Press the right stick to centre the camera.'+
  '<h3>Touch</h3>Each half of a wide touch screen has its own stick and action buttons. Drag the sea to look around. The portraits and controller settings identify your partner.'+
  row(btn('Back','back','gold')))
 }
@@ -174,26 +175,27 @@ function decision(){
 }
 function board(canvas,mini=false){
  const c=canvas.getContext('2d'),n=canvas.width,sz=n/256,z0=mini?game.lead.z:0,x0=mini?game.lead.x:0;
- const scale=mini?1.76:2/3,angle=mini?view.yaw:0;
+ const scale=mini?1.6:.4,angle=mini?view.yaw:0;
  c.setTransform(sz,0,0,sz,0,0);const sea=c.createLinearGradient(0,0,0,256);
  sea.addColorStop(0,'#00639e');sea.addColorStop(1,'#0799b3');c.fillStyle=sea;c.fillRect(0,0,256,256);
  c.save();c.translate(128,128);c.rotate(angle);c.scale(scale,scale);c.translate(-x0,-z0);
  const circle=(x,z,r,fill,border='#083456',lw=1)=>{c.beginPath();c.arc(x,z,r,0,TAU);c.fillStyle=fill;c.fill();if(border){c.lineWidth=lw;c.strokeStyle=border;c.stroke()}};
  c.lineWidth=.44;c.strokeStyle='#ccfbff38';
- for(let i=-192;i<=192;i+=24){c.beginPath();c.moveTo(i,-192);c.lineTo(i,192);c.moveTo(-192,i);c.lineTo(192,i);c.stroke()}
+ for(let i=-320;i<=320;i+=24){c.beginPath();c.moveTo(i,-320);c.lineTo(i,320);c.moveTo(-320,i);c.lineTo(320,i);c.stroke()}
  for(const [x,z,w,d,h,k] of islands){
   c.beginPath();for(let i=0;i<=58;i++){const a=i/58*TAU,f=contour(a,x);c.lineTo(x+w*cos(a)*f,z+d*sin(a)*f)}
   c.closePath();c.strokeStyle='#7becdb80';c.lineWidth=8;c.stroke();c.strokeStyle='#ffde88';c.lineWidth=3.4;c.stroke();
-  c.fillStyle=({city:'#ffad72',fort:'#ba79ba',storm:'#8272d8',meadow:'#b2de4a',ice:'#a6f2ff',ember:'#ea6542'})[k]||'#64c176';c.fill()
+  c.fillStyle=({bloom:'#f887ab',sky:'#9ef4f2',moon:'#ab84ee',brass:'#fc8d49',city:'#ffad72',fort:'#ba79ba',storm:'#8272d8',meadow:'#b2de4a',ice:'#a6f2ff',ember:'#ea6542'})[k]||'#64c176';c.fill()
  }
- for(const ch of modules.combat.champions){circle(ch.x,ch.z,mini?2.8:5.4,game.s.medals.includes(ch.id)?'#90efae':'#dc97ff','#f4e3ff',.7)}
+ for(const ch of combat.champions){circle(ch.x,ch.z,mini?2.8:5.4,game.s.medals.includes(ch.id)?'#90efae':'#dc97ff','#f4e3ff',.7)}
+ for(const r of modules.expeditions.routes){c.save();c.translate(r.x,r.z);c.rotate(.785);c.fillStyle='#ffbc68';c.fillRect(-4,-4,8,8);c.restore()}
  const q=game.s.progress,job=game.objective();
  c.setLineDash([2.24,2.77]);c.strokeStyle='#ffe057';c.lineWidth=1.44;
  c.beginPath();c.moveTo(game.lead.x,game.lead.z);c.lineTo(job.x,job.z);c.stroke();c.setLineDash([]);
  for(let i=0;i<shells.length;i++)if(!game.s.shells.includes(i)&&(mini||game.won))circle(...shells[i],1.78,'#ffe062','#fff1ac',.52);
  for(let [i,p] of places.entries()){
   const here=game.s.tracked===i;
-  const r=mini?6.55:11.85;
+  const r=mini?6.55:15.5;
   circle(p.x,p.z,r,here?'#ffdf55':q[i]===3?'#98ffd0':'#123e69',here?'#fff':'#fff7dd',here?1.88:1);
   c.save();c.translate(p.x,p.z);c.rotate(-angle);c.textAlign='center';c.textBaseline='middle';
   c.font='900 '+(r*1.44)+'px Bay, sans-serif';c.fillStyle=here||q[i]===3?'#0c3156':'#fff';c.fillText(q[i]===3?'✓':portSymbols[i],0,.6);c.restore()
@@ -202,6 +204,7 @@ function board(canvas,mini=false){
   for(const e of game.enemies)if(e.hp>0)circle(e.x,e.z,e.boss?4.6:2.22,'#ff496b','#641738',.65);
   circle(job.x,job.z,3.54,'#ffdc35','#fff',1.2)
  }
+ if(game.s.waypoint){const a=game.s.waypoint;c.save();c.translate(a.x,a.z);c.rotate(.785);c.fillStyle='#56eaff';c.strokeStyle='#fff';c.lineWidth=2;c.fillRect(-6,-6,12,12);c.strokeRect(-6,-6,12,12);c.restore()}
  for(const p of game.party.slice().reverse()){
   c.save();c.translate(p.x,p.z);c.rotate(-p.angle);c.beginPath();c.moveTo(0,6);c.lineTo(4,-4.75);c.lineTo(0,-2.8);c.lineTo(-4,-4.75);c.closePath();
   c.fillStyle=p.id?heroColors[p.id]:'#ffffff';c.fill();c.strokeStyle='#00345c';c.lineWidth=1.15;c.stroke();c.restore()
@@ -210,40 +213,88 @@ function board(canvas,mini=false){
  const ax=mini?128+sin(angle)*108:23,az=mini?128-cos(angle)*108:21;
  c.strokeStyle='#033456';c.lineWidth=3;c.strokeText('N',ax,az);c.fillStyle='white';c.fillText('N',ax,az)
 }
-function chart(){
+let mapPage=0;
+function chart(page){
  if(!game||game.modal)return;
- const q=game.s.progress,j=game.s.tracked,active=game.race,travel=game.s.visited[j]&&!game.boss&&!active&&!game.defence;
- const goals=['Restore hearts','Rescue Pip','Save the city','Ring the bells',game.clues<3?'Answer 3 calls':'Save Barky',game.s.best?'Best '+game.s.best.toFixed(1)+' s':'Ring race','Pair the lights','Climb the peak','Guard the mill',game.keys<3?'Restore 3 beacons':'Free the ray'];
- const list=arr=>arr.map(i=>'<button data-do="track'+i+'" class="'+(i===j?'sel':'')+'"><b>'+(q[i]===3?'✓':portSymbols[i])+'</b><span>'+places[i].name+'<small>'+(q[i]===3&&i!==5?'Complete':goals[i])+' · '+Math.round(distance(game.lead,places[i]))+' m</small></span></button>').join('');
- show('chart','Sea chart','<div class="chart"><div><canvas id="chart" width="960" height="960" aria-label="Map of both seas"></canvas><p class="small">'+
- (game.defence?'The windmill needs you. Travel is paused.':active?'Track another port to leave the race.':game.finished?'The seas are safe. Gold dots mark hidden shells.':'Choose either story. Follow the gold marker to your next goal.')+
- '</p></div><div class="list"><h3>The Stolen Tide <small>'+game.clues+'/3 calls</small></h3>'+list([1,2,3,4])+'<h3>Song of the Storm <small>'+game.keys+'/3 beacons</small></h3>'+list([6,7,8,9])+'<h3>Free sailing</h3>'+list([5,0])+'<p class="small">Purple markers: optional weapon champions. Choose Gear & champions from Pause to track one.</p>'+'</div></div>'+row(btn(icon('pin')+'Track '+places[j].name,'go','gold')+(travel?btn('Fast travel','travel'):'')+btn('Back','back')));
+ if(typeof page!=='number')page=Number(game.s.tracked>=10);
+ mapPage=page;
+ const q=game.s.progress,j=game.s.tracked,active=game.race,selected=(page===1)===(j>=10)&&!game.s.waypoint&&!game.hunt;
+ const travel=selected&&(game.s.visited[j]||j>=10&&j<14)&&!game.boss&&!active&&!game.defence;
+ const goals=['Restore hearts','Rescue Pip','Save the city','Ring the bells',game.clues<3?'Answer 3 calls':'Save Barky',game.s.best?'Best '+game.s.best.toFixed(1)+' s':'Ring race','Pair the lights','Climb the peak','Guard the mill',game.keys<3?'Restore 3 beacons':'Free the ray',
+  'Lotus Fan','Gale Cutter','Solar Mortar','Lunar Swarm','Glide to the altar','Surf the gates','Play the crystals','Find the fireflies'];
+ const list=arr=>arr.map(i=>'<button data-do="track'+i+'" class="'+(selected&&i===j?'sel':'')+'"><b>'+(q[i]===3?'✓':portSymbols[i])+'</b><span>'+places[i].name+'<small>'+(q[i]===3&&i!==5?'Restored':goals[i])+' · '+Math.round(distance(game.lead,places[i]))+' m</small></span></button>').join('');
+ const caption=game.boss?'Leave the battle area to travel.':game.defence?'Finish guarding the mill to travel.':active?'Track another port to leave the race.':game.s.waypoint?'Blue diamond placed. Choose Sail to follow it.':'Tap open water to drop a pin. Purple dots mark weapon champions.';
+ const selection=page?'<h3>Guardians <small>'+q.slice(10,14).filter(v=>v===3).length+'/4 colours</small></h3>'+list([10,11,12,13])+
+ '<h3>Island trials <small>'+q.slice(14,18).filter(v=>v===3).length+'/4</small></h3>'+list([14,15,16,17])+'<p class="small">Ride a current to any guardian, even on your first trip.</p>':
+ '<h3>The Stolen Tide <small>'+game.clues+'/3 calls</small></h3>'+list([1,2,3,4])+'<h3>Song of the Storm <small>'+game.keys+'/3 beacons</small></h3>'+list([6,7,8,9])+'<h3>Free sailing</h3>'+list([5,0]);
+ show('chart','Sea chart','<div class="chart"><div><canvas id="chart" width="960" height="960" aria-label="Map of all three seas"></canvas><p class="small">'+caption+'</p></div><div class="list"><div class="switcher"><button class="'+(!page?'on':'')+'" data-do="seas0">Bay & Outer Sea</button><button class="'+(page?'on':'')+'" data-do="seas1">Prism Sea</button></div>'+selection+'</div></div>'+
+ row((travel?btn(j>=10&&j<14?'Ride current':'Fast travel','travel','gold'):'')+btn(icon('pin')+(game.s.waypoint?'Sail to pin':selected?'Track '+places[j].name:'Set sail'),'go',travel?'blue':'gold')+btn(game.s.waypoint?'Remove pin':'Back',game.s.waypoint?'unpin':'back')));
  board($('#chart'));
  $('#chart').onclick=e=>{
-  const r=e.currentTarget.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*384,z=((e.clientY-r.top)/r.height-.5)*384;
-  const p=game.nearest({x,z},places);if(distance(p,{x,z})<29)action('track'+places.indexOf(p))
+  const r=e.currentTarget.getBoundingClientRect(),a={x:clamp(((e.clientX-r.left)/r.width-.5)*640,-300,300),z:clamp(((e.clientY-r.top)/r.height-.5)*640,-300,300)};
+  const route=game.nearest(a,modules.expeditions.routes);if(distance(a,route)<10){action('voyage:'+modules.expeditions.routes.indexOf(route));return}
+  const p=game.nearest(a,places),ch=game.nearest(a,combat.champions);
+  if(distance(a,ch)<9){action('hunt:'+ch.id);return}
+  if(distance(p,a)<22)action('track'+places.indexOf(p));
+  else{game.hunt=null;game.s.waypoint=a;game.s.pin=null;save();chart(page)}
  }
 }
-
-function gearMenu(){
+function voyagesMenu(){
  if(!game)return;
- const {weapons,labels,skills,passives,champions}=modules.combat;
- const info={basic:'Bubbles split at Lv.3; splash at Lv.5.',rapid:'Fast twin pulses; triple at Lv.3; piercing at Lv.5.',spread:'Five wide pellets; seven at Lv.3; nine at Lv.5.',charge:'Hold fire, then release a growing splash blast.',homing:'Guided rockets chase enemies; extra rockets at Lv.3 and 5.',electric:'Lightning jumps between nearby enemies.'};
- const cards=game.party.map(p=>{const a=game.armory(p);return '<section class="gearCard"><h3>P'+(p.id+1)+' · '+names[p.kind]+'</h3><div class="weaponList">'+weapons.map(w=>'<button data-do="equip:'+p.id+':'+w+'" class="'+(a.weapon===w?'equipped':a.owned.includes(w)?'':'locked')+'" '+(a.owned.includes(w)?'':'disabled')+'><span>'+labels[w]+'</span><b>'+(a.owned.includes(w)?'Lv.'+a.levels[w]:'LOCKED')+'</b></button>').join('')+'</div><small>'+info[a.weapon]+'</small><small><b>'+skills[p.kind]+' Lv.'+a.skill+'</b><br>'+passives[p.kind]+'</small></section>'}).join('');
- show('gear','Gear & champions','<p>Explore freely. Each island keeps its own story level. Defeat optional champions for weapons, then replay them to upgrade. Each player collects their own reward.</p><div class="gearGrid">'+cards+'</div><h3>Track a weapon champion</h3><div class="challengeList">'+champions.map(c=>btn((game.s.medals.includes(c.id)?'✓ ':'')+c.name+' · '+labels[c.weapon],'hunt:'+c.id)).join('')+'</div>'+row(btn('Back to adventure','play','gold')))
+ const cards=modules.expeditions.routes.map((r,i)=>{const a=game.s.voyages[i];return '<section class="voyageCard"><small>'+r.kind+'</small><h3>'+r.name+'</h3><p>'+r.tip+'</p><div class="medal">'+['○ ○ ○','● ○ ○','● ● ○','● ● ●'][a.medal]+' '+['Uncharted','Bronze','Silver','Gold'][a.medal]+'</div><small>'+(a.best?'Best '+a.best.toFixed(1)+' s · ':'')+'Gold target '+r.par+' s</small>'+btn('Plot a course','voyage:'+i,'gold')+'</section>'}).join('');
+ show('voyages','Expeditions & reactions','<p>New adventures inside the open world. Reach a compass and press Use to begin. Better medals award each hero skill stars; the first finish upgrades both equipped weapons. Active runs restart when you leave or reload.</p><div class="voyageGrid">'+cards+'</div><h3>Combine your powers</h3><div class="reactionGrid">'+[
+ ['Storm Surge','Fishman’s dome soaks enemies. Hit them with Electric Arc to release a lightning burst.'],
+ ['Icebreak','Freeze enemies with Kai’s Time Flask, then hit them with Charge, Fuse or Solar Mortar.'],
+ ['Fire Spiral','Shoot Gale Cutter through Roxy’s Ember Trail or a burning pool to leave a fiery vortex.']
+ ].map(([n,t],i)=>'<section><b>'+(game.s.reactions.includes(['storm','shatter','spiral'][i])?'✓ ':'')+n+'</b><p>'+t+'</p></section>').join('')+'</div>'+row((game.voyage?btn('Leave current expedition','leave-voyage'):'')+btn('Back to adventure','play','gold')))
+}
+let gearPage=0;
+const weaponNotes={basic:'Bubble shots split at Lv.3 and explode at Lv.5.',rapid:'Twin pulses split at Lv.3 and pierce at Lv.5.',spread:'A wide volley of five, seven or nine shots.',charge:'Hold fire and release to launch an explosive shot.',homing:'Rockets chase nearby foes.',electric:'Lightning jumps between enemies.'};
+for(const [id,title,tint,tip] of Object.values(combat.relics))weaponNotes[id]=tip;
+function gearMenu(page=0,focus){
+ if(!game)return;
+ gearPage=page;
+ const {weapons,labels,skills,passives,champions,ranks,prices,paths,relics}=combat;
+ const nav='<div class="switcher gearTabs">'+['Hero skills','Weapons','Boss rewards'].map((name,i)=>'<button data-do="gear'+i+'" class="'+(page===i?'on':'')+'">'+name+'</button>').join('')+'</div>';
+ const cards=game.party.map(p=>{
+  const a=game.armory(p),k=p.kind,m=game.s.mastery[k],lv=m.level,cost=prices[lv];
+  const head='<section class="skillcard"><header><i class="face '+portraits[k]+'"></i><div><h3>P'+(p.id+1)+' · '+names[k]+'</h3><span>'+(page===0?'★ '+m.stars+(m.stars===1?' star':' stars'):a.owned.length+' / '+weapons.length+' weapons')+'</span></div></header>';
+  if(page===1){
+   return head+'<div class="weaponList">'+a.owned.map(w=>'<button data-do="equip:'+p.id+':'+w+'" class="'+(a.weapon===w?'equipped':'')+'"><span><i style="background:#'+combat.colors[w].toString(16).padStart(6,'0')+'"></i>'+labels[w]+'</span><b>Lv.'+a.levels[w]+'</b></button>').join('')+'</div><small>'+weaponNotes[a.weapon]+'</small></section>'
+  }
+  return head+'<div class="skillname">'+skills[k]+' <b>Lv.'+lv+'</b></div><div class="rankDots">'+[1,2,3,4,5].map(i=>'<i class="'+(lv>=i?'lit':'')+'"></i>').join('')+'</div>'+
+  '<p>'+ranks[k][0]+'</p><small>'+passives[k]+'</small>'+
+  (lv>=3?'<div class="paths">'+paths[k].map((s,i)=>'<button class="'+(m.path===i?'on':'')+'" data-do="path'+k+i+'">'+s+'</button>').join('')+'</div><small>'+ranks[k][2]+'</small>':'')+
+  '<p class="nextRank"><b>'+(lv<5?'Next · Lv.'+(lv+1):'Mastered')+'</b> '+ranks[k][Math.min(4,lv)]+'</p>'+
+  (lv===5?'':m.stars>=cost?btn('Upgrade · '+cost+' ★','level'+k,'gold'):'<small class="needed">Earn '+(cost-m.stars)+' more ★ to upgrade</small>')+
+  '<details><summary>All five levels</summary>'+ranks[k].map((r,i)=>'<small>'+(i<lv?'✓ ':'')+(i+1)+' · '+r+'</small>').join('')+'</details></section>'
+ }).join('');
+ const bosses=[['Clockwork Bomb Bot',2,'bot'],['Root Titan',4,'titan'],['Tempest Ray',9,'ray'],...wild.guardians.map((a,i)=>[a[3],10+i,a[4]])];
+ const hunts='<h3>Boss relics</h3><div class="bounties">'+bosses.map(([title,i,id])=>{
+  const [w,name,,desc]=relics[id],has=game.s.armory[0].owned.includes(w);
+  return '<button data-do="boss'+i+'" class="'+(has?'owned':'')+'"><strong>'+(has?'✓ ':'')+name+'</strong><span>'+title+'</span><small>'+desc+'</small></button>'
+ }).join('')+'</div><h3>Weapon champions</h3><div class="bounties">'+champions.map(c=>'<button data-do="hunt:'+c.id+'"><strong>'+(game.s.medals.includes(c.id)?'✓ ':'')+labels[c.weapon]+'</strong>'+c.name+'</button>').join('')+'</div>';
+ const guide=['Stars from shells, discoveries and battles go to each hero. Pick a specialisation at Lv.3 and switch it here for free.',
+  'Choose a weapon for each player. Every five shells raise both equipped weapons by one level, up to Lv.5.',
+  'Select a boss to plot a route. Boss weapons go straight to both players. Pick up each champion drop and replay to upgrade.'][page];
+ show('gear','Skills & gear',nav+'<p class="gearTip">'+guide+'</p>'+(page===2?hunts:'<div class="gearGrid">'+cards+'</div>')+row(btn('Back to adventure','play','gold')+btn('Change partner','mate')));
+ if(focus&&usingPad){
+  const n=buttons().findIndex(el=>el.dataset.do===focus);select(n<0?page:n)
+ }
 }
 function updateGearHud(){
- if(!game)return;
  for(const p of game.party){
-  const a=game.armory(p),el=$('#loadout'+p.id);if(!el)continue;
-  const skill=modules.combat.skills[p.kind],cd=p.skillCd>0?Math.ceil(p.skillCd)+'s':'READY';
-  const content='<b>P'+(p.id+1)+' · '+modules.combat.labels[a.weapon]+' Lv.'+a.levels[a.weapon]+'</b><small>'+skill+' · '+cd+' &nbsp; W / LS: weapon</small>';
-  if(el.innerHTML!==content)el.innerHTML=content;
+  const a=game.armory(p),el=$('#loadout'+p.id),m=game.s.mastery[p.kind];
+  const name=combat.skills[p.kind],cd=p.skillCd>0?Math.ceil(p.skillCd)+'s':'Ready';
+  const up=m.stars>=combat.prices[m.level];
+  const summary='P'+(p.id+1)+' · '+name+' '+m.level+' · '+cd;
+  const content='<b>'+summary+(up?' ★':'')+'</b><small>'+combat.labels[a.weapon]+' Lv.'+a.levels[a.weapon]+'</small>';
+  if(el.dataset.text!==content){el.dataset.text=content;el.innerHTML=content}
+  set($('#info'+p.id),summary+(up?' ★':''));el.classList.toggle('canUpgrade',up);
+  const skill=document.querySelector('[data-seat="'+p.id+'"][data-act="skill"]');
+  set(skill,p.skillCd>0?Math.ceil(p.skillCd)+'s':'Skill');
+  skill.classList.toggle('cooling',p.skillCd>0)
  }
- let banner=$('#areaNotice');if(!banner){banner=document.createElement('div');banner.id='areaNotice';banner.hidden=true;hud.append(banner)}
- const area=game.entered;
- if(game.lastBannerArea!==area&&area>=0){game.lastBannerArea=area;game.bannerUntil=game.time+3.0;banner.innerHTML=places[area].name+'<small>LEVEL '+(area+1)+' · '+(game.s.progress[area]===3?'RESTORED · FREE EXPLORATION':game.objective(area).goal)+'</small>'}
- banner.hidden=!(game.time<(game.bannerUntil||0));
 }
 const remapLabels=['Jump','Dash','Shoot','Use','Hero skill','Change weapon'];
 const remapActions=[0,1,2,3,6,10];
@@ -274,8 +325,15 @@ function backups(){
 }
 function action(id){
  if(id==='gear')return gearMenu();
- if(id.startsWith('equip:')){const [,seat,w]=id.split(':');const p=game.party[+seat],a=game.armory(p);if(a.owned.includes(w)){a.weapon=w;p.charge=0;p.fireCd=0;save()}return gearMenu()}
- if(id.startsWith('hunt:')){game.hunt=id.slice(5);resume();notice('Follow the gold marker to '+modules.combat.champions.find(c=>c.id===game.hunt).name);return}
+ if(id==='mate'){mode='pause';return partyMenu()}
+ if(id.startsWith('gear'))return gearMenu(+id.at(-1),id);
+ if(id.startsWith('level')){if(game.upgrade(+id.at(-1))){save();playEffect('bell')}return gearMenu(0,id)}
+ if(id.startsWith('path')){const m=game.s.mastery[+id.at(-2)];if(m.level>=3){m.path=+id.at(-1);save()}return gearMenu(0,id)}
+ if(id.startsWith('seas')){chart(+id.at(-1));if(usingPad)select(+id.at(-1));return}
+ if(id==='unpin'){game.s.waypoint=null;save();return chart(mapPage)}
+ if(id.startsWith('boss'))return action('track'+id.slice(4));
+ if(id.startsWith('equip:')){const [,seat,w]=id.split(':');const p=game.party[+seat],a=game.armory(p);if(a.owned.includes(w)){a.weapon=w;p.charge=0;p.fireCd=0;save()}return gearMenu(1,id)}
+ if(id.startsWith('hunt:')){game.voyagePin=null;game.leaveVoyage();game.s.waypoint=null;game.hunt=id.slice(5);resume();notice('Follow the gold marker to '+combat.champions.find(c=>c.id===game.hunt).name);return}
  if(id.startsWith('profile')){const i=+id.at(-1);ports.config[i].profile=(ports.config[i].profile+1)%3;store(slot+'.padcfg',ports.config);partyMenu();return}
  if(id.startsWith('remap')){beginRemap(+id.at(-1));return}
  if(id==='cancel-remap'){remap=null;partyMenu();return}
@@ -292,7 +350,7 @@ function action(id){
    try{
     if(!f.files.length||f.files[0].size>30000)throw new Error();
     const next=readSave(JSON.parse(await f.files[0].text()));if(mode!=='backup')return;
-    pendingSave=next;show('loadbackup','Load this adventure?','<p>Fishman and '+names[next.partner]+' · '+next.shells.length+'/42 shells</p><p>Loading this backup will replace the current progress on this device.</p>'+row(btn('Cancel','backup','gold')+btn('Load','apply')))
+    pendingSave=next;show('loadbackup','Load this adventure?','<p>Fishman and '+names[next.partner]+' · '+next.shells.length+'/74 shells</p><p>Loading this backup will replace the current progress on this device.</p>'+row(btn('Cancel','backup','gold')+btn('Load','apply')))
    }catch{if($('#result'))$('#result').textContent='Choose a valid Twin Tides backup. Your current progress is safe.'}
   };
   f.click();return
@@ -307,11 +365,14 @@ function action(id){
  if(id==='crew')return partyMenu();
  if(id==='help')return how();
  if(id==='chart')return chart();
+ if(id==='voyages')return voyagesMenu();
+ if(id.startsWith('voyage:')){game.plotVoyage(+id.split(':')[1]);resume();return}
+ if(id==='leave-voyage'){game.leaveVoyage();game.voyagePin=null;resume();return}
  if(id==='next')return next();
- if(id==='restart')return show('confirm','Start over?','<p>This replaces your progress in both seas, including the shells and race record.</p>'+row(btn('Keep playing','back','gold')+btn('Restart','new')));
+ if(id==='restart')return show('confirm','Start over?','<p>This replaces your progress across all three seas, including the shells and race record.</p>'+row(btn('Keep playing','back','gold')+btn('Restart','new')));
  if(id==='new'){save();return start(true)}
  if(id==='travel'){if(game.travel(game.s.tracked)){game.entered=game.s.tracked;events();resume()}return}
- if(id==='go')game.track(game.s.tracked,true);
+ if(id==='go'&&!game.s.waypoint)game.track(game.s.tracked,true);
  if(id==='go'||id==='play'){resume();return}
  if(['swap','partner','quality','touch','rumble','glass'].includes(id)){
   if(id==='swap'){ports.switch();store(slot+'.swap',ports.swap);store(slot+'.padcfg',ports.config)}
@@ -322,8 +383,8 @@ function action(id){
   if(id==='rumble'){rumble=!rumble;store(slot+'.feedback',rumble);if(rumble)vibrate(pair,.48,200)}
   const last=pick;partyMenu();if(last>=0)select(last);return
  }
- if(id.startsWith('track')){
-  game.hunt=null;const i=Number(id.at(-1));if(i!==5)game.race=null;game.track(i,true);save();chart();
+ if(id.startsWith('track')){game.voyagePin=null;game.leaveVoyage();
+  game.s.waypoint=null;game.hunt=null;const i=Number(id.slice(5));if(i!==5)game.race=null;game.track(i,true);save();chart();
   if(usingPad){const b=buttons();select(b.findIndex(e=>e.dataset.do===id))}return
  }
  if(id.startsWith('end')){game.finish(Number(id.at(-1)));events();story()}
@@ -331,8 +392,8 @@ function action(id){
 panel.onclick=e=>{const b=e.target.closest('button');if(b)action(b.dataset.do)};
 overlay.onclick=e=>{if(e.target===overlay&&mode!=='story')back()};
 $('#help').onclick=how;$('#crew').onclick=partyMenu;$('#mini').onclick=$('#objective').onclick=chart;$('#pause').onclick=pause;
-$('#start').onclick=()=>start(false);
-async function start(fresh){
+$('#start').onclick=()=>start(false);$('#prism').onclick=()=>start(false,true);$('#skills').onclick=()=>gearMenu();
+async function start(fresh,explore=false){
  if(mode==='loading')return;
  sound();mode='loading';clearInput();const fade=$('#fade');fade.textContent='Setting sail…';fade.hidden=false;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -340,7 +401,11 @@ async function start(fresh){
   if(!view)view=new World(canvas);else view.reset();toastUntil=miniAt=0;$('#toast').hidden=true;
   game=new Adventure(2,fresh?null:saved);game.setPartner(partner);view.qualityMode(quality);lastInput='';applyTouch();
   lastSave=0;events();view.render(game,.016);$('#title').hidden=true;
-  if(game.modal)story();else resume();
+  if(explore){
+   game.modal=null;game.hunt=null;
+   if(game.s.tracked<10&&!game.s.waypoint)game.track(10,true);
+   chart(1)
+  }else if(game.modal)story();else resume();
   updateHud(true)
  }catch(e){
   console.error(e);game=null;
@@ -352,13 +417,25 @@ async function start(fresh){
 let toastUntil=0,miniAt=0,lastInput='',tapFire=false,drag=null;
 const keys=new Set(),press=new Set();
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const useTouch=()=>touchMode===1||!touchMode&&touch;
-const applyTouch=()=>document.body.classList.toggle('touch',useTouch());
-applyTouch();
+const useTouch=()=>touchMode===1||(!touchMode&&touch&&!pair.every(Boolean));
+function applyTouch(){
+ const live=touchSeats(touchMode,touch,pair);
+ document.body.classList.toggle('touch',live.some(Boolean));
+ document.body.classList.toggle('hybrid',live[0]!==live[1]);
+ document.querySelectorAll('.deck').forEach((el,i)=>{
+  el.hidden=!live[i];
+  if(!live[i]){
+   const f=fingers[i];Object.assign(f,{x:0,z:0,pointer:null,hold:false,glide:false,taps:{}});
+   el.querySelector('i').style.transform=''
+  }
+ })
+}
 function notice(str){const toast=$('#toast');toast.textContent=str;toast.hidden=false;toastUntil=game.time+2.7}
 function events(){
  for(const e of game.effects.splice(0)){
   if(e.type==='save')save();
+  else if(e.type==='stars'){game.starTime=game.time+2.25;game.starCount=e.extra}
+  else if(e.type==='treasure'){game.treasureTime=game.time+5;game.treasure=e.extra;playEffect('win')}
   else if(e.type==='toast')notice(e.extra);
   else if(e.type==='choice')decision();
   else if(e.type==='map')chart();
@@ -379,6 +456,7 @@ function marker(o){
  let x=coord.x,y=coord.y;
  const limitX=innerWidth<640?.7:(innerWidth>=920&&d>=25?Math.min(.83,1-310/innerWidth):.82),limitY=.53;
  const edge=coord.behind||abs(x)>limitX||y<-.74||y>.74;
+ if(o.boss&&!edge){el.hidden=true;return}
  const offsetX=o.x-game.lead.x,offsetZ=o.z-game.lead.z;
  const u=cos(view.yaw)*offsetX-sin(view.yaw)*offsetZ,v=cos(view.yaw)*offsetZ+sin(view.yaw)*offsetX;
  if(edge){
@@ -407,14 +485,18 @@ function updateHud(force){
   $('#hearts').dataset.hp=hp;$('#hearts').innerHTML=Array.from({length:g.maxHP},(_,i)=>'<i class="'+(i>=s.hp?'empty':'')+'">'+heart+'</i>').join('');
   $('#hearts').setAttribute('aria-label',hp+' hearts')
  }
- set($('#shells'),s.shells.length+'/42');
+ set($('#shells'),s.shells.length+'/74');
  set($('#level'),g.surge>0?'Shield '+g.surge.toFixed(1)+'s':g.calls?'P'+(g.calls===1?'2':'1')+' · '+Math.ceil(g.call)+'s':g.meter>=100?(pair.every(Boolean)||useTouch()?'Both LB':pair[0]?'LB + I':pair[1]?'U + LB':'U + I'):Math.floor(g.meter)+'%');
  $('#duoGauge em').style.width=(g.surge>0?g.surge*100/4.5:g.meter)+'%';
  $('#duoGauge').classList.toggle('ready',g.meter>=100||g.surge>0);
  score();
- set($('#skill'),'GEAR '+g.s.medals.length+'/5');
+ const hero=g.s.mastery[0];
+ set($('#skill'),'★ '+hero.stars);
+ const reward=$('#reward');
+ reward.hidden=!(g.treasureTime>g.time||g.starTime>g.time);
+ if(!reward.hidden)set(reward,g.treasureTime>g.time?'★ '+g.treasure+' · Equipped by both heroes':'+'+g.starCount+' ★ for every hero');
  updateGearHud();
- set($('#questTitle'),job.title+(job.id>0&&job.id<4?'  ·  Calls '+g.clues+'/3':job.id>=6&&job.id<=9?'  ·  Beacons '+g.keys+'/3':''));
+ set($('#questTitle'),job.title+(job.id>0&&job.id<4?'  ·  Calls '+g.clues+'/3':job.id>=10&&job.id<14?'  ·  '+g.s.progress.slice(10,14).filter(x=>x===3).length+'/4 colours':job.id>=6&&job.id<=9?'  ·  Beacons '+g.keys+'/3':''));
  set($('#questGoal'),job.goal);
  if(game.time>toastUntil)$('#toast').hidden=true;
  const trigger=g.prompt(),pr=$('#prompt');
@@ -425,18 +507,18 @@ function updateHud(force){
   else set(pr,(pair.some(Boolean)?'Y  ·  ':useTouch()?'':'E / P  ·  ')+trigger[1])
  }
  const boss=g.boss;$('#boss').hidden=!boss;
- if(boss){set($('#boss label'),boss.boss+(['titan','manta'].includes(boss.kind)?' · '+(boss.stage+1)+'/3':''));$('#boss i').style.width=max(0,100*boss.hp/boss.max)+'%'}
+ if(boss){set($('#boss label'),boss.boss+((boss.zone>=10||['titan','manta'].includes(boss.kind))?' · '+(boss.stage+1)+'/3':''));$('#boss i').style.width=max(0,100*boss.hp/boss.max)+'%'}
  if(force||g.time>=miniAt){board($('#miniCanvas'),true);miniAt=g.time+.085}
  marker(job);
  const type=pair.some(Boolean)?'pad':'keys';
  if(type!==lastInput){
-  $('#guide').innerHTML=type==='pad'?caps([['A','Jump'],['B','Dash'],['X','Shoot'],['Y','Use'],['View','Map']]):'<span><b>P1</b> WASD · J · Space · Shift · E</span><span><b>P2</b> Arrows · K · L · O · P</span><span><kbd>M</kbd> Map</span>';
+  $('#guide').innerHTML=type==='pad'?caps([['A','Jump'],['B','Dash'],['X','Shoot'],['Y','Use'],['LT','Skill'],['↓','Gear'],['View','Map']]):'<span><b>P1</b> WASD · J · Space · Shift · E</span><span><b>P2</b> Arrows · K · L · O · P</span><span>H / ; Skill · V Gear · M Map</span>';
   lastInput=type
  }
 }
 function buttons(){
  if(mode==='menu')return [...document.querySelectorAll('.actions button')];
- return [...panel.querySelectorAll('button:not(.close)')]
+ return [...panel.querySelectorAll('button:not(.close):not(:disabled)')]
 }
 function select(index){
  document.querySelectorAll('.picked').forEach(e=>e.classList.remove('picked'));
@@ -474,15 +556,15 @@ function menuKey(code){
   buttons()[Math.max(pick,0)]?.click()
  }
 }
-const fingers=Array.from({length:2},()=>({x:0,z:0,pointer:null,hold:false,taps:{}}));
+const fingers=Array.from({length:2},()=>({x:0,z:0,pointer:null,hold:false,glide:false,taps:{}}));
 function clearInput(){
  keys.clear();press.clear();tapFire=false;drag=null;
  game?.party.forEach(p=>p.charge=0);
- fingers.forEach((v,i)=>{Object.assign(v,{x:0,z:0,pointer:null,hold:false,taps:{}});const o=$('#joy'+i+' i');if(o)o.style.transform=''});
+ fingers.forEach((v,i)=>{Object.assign(v,{x:0,z:0,pointer:null,hold:false,glide:false,taps:{}});const o=$('#joy'+i+' i');if(o)o.style.transform=''});
  document.querySelectorAll('[data-act]').forEach(b=>b._pointerId=null);
 }
 function makeTouch(){
- $('#touch').innerHTML=fingers.map((v,i)=>'<div class="deck"><div class="stick" id="joy'+i+'"><i>P'+(i+1)+'</i></div><div class="cross">'+['jump','dash','fire','use','link','recall'].map((a,k)=>'<button data-seat="'+i+'" data-act="'+a+'" class="tc tc'+label[k]+'" aria-label="P'+(i+1)+' '+a+'">'+label[k]+'</button>').join('')+'</div><div class="skills"><button data-seat="'+i+'" data-act="skill" aria-label="P'+(i+1)+' special skill">S</button><button data-seat="'+i+'" data-act="cycle" aria-label="P'+(i+1)+' change weapon">W</button></div><div class="loadout" role="button" tabindex="0" id="loadout'+i+'" aria-label="Open gear"></div></div>').join('');
+ $('#touch').innerHTML=fingers.map((v,i)=>'<div class="deck"><div class="stick" id="joy'+i+'"><i>P'+(i+1)+'</i></div><div class="cross">'+['jump','dash','fire','use','link','recall'].map((a,k)=>'<button data-seat="'+i+'" data-act="'+a+'" class="tc tc'+label[k]+'" aria-label="P'+(i+1)+' '+a+'">'+label[k]+'</button>').join('')+'</div><div class="skills"><button data-seat="'+i+'" data-act="skill" aria-label="P'+(i+1)+' special skill">Skill</button><button data-seat="'+i+'" data-act="cycle" aria-label="P'+(i+1)+' change weapon">Swap</button></div><div class="loadout" role="button" tabindex="0" id="loadout'+i+'" aria-label="Open gear"></div></div>').join('');
  fingers.forEach((v,i)=>{
   const move=e=>{
    if(v.pointer!==e.pointerId)return;
@@ -498,17 +580,17 @@ function makeTouch(){
  for(const b of document.querySelectorAll('[data-act]')){
   const finger=fingers[+b.dataset.seat],key=b.dataset.act;
   b._pointerId=null;
-  b.onpointerdown=e=>{if(b._pointerId!==null)return;b._pointerId=e.pointerId;b.setPointerCapture(e.pointerId);finger.taps[key]=true;if(key==='fire')finger.hold=true};
+  b.onpointerdown=e=>{if(b._pointerId!==null)return;b._pointerId=e.pointerId;b.setPointerCapture(e.pointerId);finger.taps[key]=true;if(key==='jump')finger.glide=true;if(key==='fire')finger.hold=true};
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
    if(b._pointerId!==e.pointerId)return;b._pointerId=null;
-   if(key==='fire')finger.hold=false;
+   if(key==='jump')finger.glide=false;if(key==='fire')finger.hold=false;
    if(e.type!=='pointerup'){delete finger.taps[key];if(key==='fire'&&game)game.party[+b.dataset.seat].charge=0}
   }
  }
  document.querySelectorAll('.loadout').forEach(b=>{b.onclick=()=>{if(mode==='play')gearMenu()};b.onkeydown=e=>{if(e.key==='Enter')gearMenu()}});
  $('#prompt').onclick=()=>fingers[game.prompt(game.lead)?0:1].taps.use=true
 }
-makeTouch();
+makeTouch();applyTouch();
 
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
@@ -518,11 +600,12 @@ window.addEventListener('keydown',e=>{
  if(mode==='loading')return;
  if(mode!=='menu'&&!muted&&(music.paused||soundEngine?.state==='suspended'))sound();
  if(mode!=='play'){
-  if(mode==='chart'&&e.code==='KeyM')return resume();
+  if(mode==='chart'&&e.code==='KeyM'||mode==='gear'&&e.code==='KeyV')return resume();
   return menuKey(e.code)
  }
  if(e.code==='Escape')return pause();
  if(e.code==='KeyM')return chart();
+ if(e.code==='KeyV')return gearMenu();
  if(e.code==='KeyC'){view.pitch=0;view.yaw=0}
  keys.add(e.code);press.add(e.code)
 });
@@ -554,7 +637,8 @@ canvas.onpointercancel=()=>drag=null;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();save();if(game)show('lost','Graphics paused','<p>Reload to restore your last save.</p>'+row(btn('Reload','reload','gold')),false)});
 function controllers(){
  let raw=[];try{raw=navigator.getGamepads?.()||[]}catch{}
- pair=ports.read(raw);
+ const oldPair=pair;pair=ports.read(raw);
+ if(oldPair.some((p,i)=>p?.index!==pair[i]?.index))applyTouch();
  if(remap)captureRemap(raw);
  if(ports.active&&!usingPad){usingPad=true;applyTouch();if(!['loading','play','help'].includes(mode)&&pick<0)select(0)}
  if(ports.removed.length){applyTouch();if(mode==='play')pause(true)}
@@ -568,6 +652,7 @@ function gamepadUI(pads){
   if(mode==='play'){
    if(hit[9]){pause();return}
    if(hit[8]){chart();return}
+   if(hit[13]){gearMenu();return}
    if(hit[11]){view.yaw=view.pitch=0}
   }else if(mode!=='loading'){
    if(mode==='help'&&dir){panel.scrollBy({top:dir*120,behavior:'smooth'});return}
@@ -601,7 +686,7 @@ function inputs(dt,pads){
    ctrl.skill||=once('Semicolon');ctrl.cycle||=once('BracketRight');
    ctrl.link||=once('KeyI');ctrl.recall||=once('KeyN')
   }
-  ctrl.fire||=f.hold;for(const k of Object.keys(tap))ctrl[k]=true;
+  ctrl.glide=!!(f.glide||pads[i]?.down[0]||down(i?'KeyL':'Space')||(!i&&down('KeyZ')));ctrl.fire||=f.hold;for(const k of Object.keys(tap))ctrl[k]=true;
   f.taps={};return {...ctrl,x:c*x+s*z,z:-s*x+c*z}
  });
  tapFire=false;press.clear();return all

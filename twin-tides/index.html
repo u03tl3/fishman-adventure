@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#063766"><title>Fishman 3D · Twin Tides — Open Adventure</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fishman 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#063766"><title>Fishman 3D · Twin Tides · Prism Voyages</title>
 <link rel="icon" href="assets/8ed11398de7d3a39.webp"><style>@font-face{font-family:Bay;src:url(assets/ad443e47990c5fc4.bin);font-weight:100 1000;font-display:swap}
 :root{--ink:#072959;--panel:#07396a;--sand:#ffda4e;--surf:#74fbff;--pad:clamp(12px,2.4vmin,30px);--edge:max(var(--pad),env(safe-area-inset-left));--ui:clamp(44px,6.9vmin,60px);font:700 16px/1.26 Bay,"Trebuchet MS",system-ui,sans-serif;color:white;background:#0266ab}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -298,6 +302,161 @@ small,.small{font-size:.83em;color:#b9f4ff;line-height:1.36;display:block}
  .touch #feet{top:103px}.touch #objective{font-size:12px;max-width:29vw}
  .touch #prompt{bottom:47%}
 }
+/* Fit the lower edge around the iPad home indicator, including standalone mode. */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#stage,#hud,#ocean,#title img{-webkit-touch-callout:none}
+.hybrid #touch .deck{width:100%}
+#touch .stick,#touch .cross{bottom:max(var(--pad),calc(env(safe-area-inset-bottom,0px) + 10px))}
+#touch .stick{left:max(var(--pad),env(safe-area-inset-left,0px))}
+#touch .cross{right:max(var(--pad),env(safe-area-inset-right,0px))}
+#touch .tc{touch-action:none;-webkit-touch-callout:none}
+@supports(height:100dvh){html,body,#stage{height:100dvh}}
+@media (min-width:740px) and (max-width:1380px) and (orientation:landscape){
+ .touch #touch{--unit:clamp(50px,min(5.54vw,8.67dvh),72px)}
+ .touch #touch .tcLB,.touch #touch .tcRB{min-height:44px}
+ .touch #prompt{bottom:38%}
+ #panel.duos{font-size:clamp(15px,2.25dvh,18px)}
+ .map .list button{min-height:3.58em}
+}
+@media (min-width:600px) and (orientation:portrait){
+ #touch{--unit:min(7vw,5.5vh)}
+ #touch .stick{left:1.75vw}#touch .cross{right:1.75vw}
+ .touch #feet{top:144px}
+}
+
+/* Glass controls stay visible with gamepads. Only the backgrounds change opacity. */
+:root{--glass:.20;--rim:.50}
+#touch{--unit:clamp(29px,min(5.3vw,8.1vh),66px)}
+.stick,#touch .tc,#touch .skills button{background:rgba(5,35,65,var(--glass))!important;border-color:rgba(230,250,255,var(--rim));box-shadow:none!important}
+.stick i,.deck+.deck .stick i{background:rgba(90,220,239,var(--glass));border-color:#e4ffff99}
+#touch .tc:active,#touch .skills button:active{background:#75dfea66!important}
+#touch .skills{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 2.95 * var(--unit));display:flex;gap:calc(.3 * var(--unit));pointer-events:auto}
+#touch .skills button{position:static;width:calc(1.15 * var(--unit));height:calc(.68 * var(--unit));border-radius:.5em;font-size:calc(.30 * var(--unit));color:#d7fbff}
+.deck .loadout{position:absolute;bottom:calc(var(--pad) + 3.9 * var(--unit));left:var(--pad);right:var(--pad);background:#02244c65;border:1px solid #9deffb55;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;pointer-events:auto;gap:2px;max-width:290px;font-size:clamp(11px,1.7vmin,16px)}
+.deck .loadout b{color:#afffff}.deck+.deck .loadout b{color:#e1c4ff}.deck .loadout small{opacity:.9;font-size:.8em}
+#championTip{font-size:.82em;color:#a8e8f4}.gearGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gearCard{padding:18px;background:#082e56;border:1px solid #83c8d4;border-radius:18px}.gearCard h3{margin:0 0 12px}.weaponList{display:grid;gap:8px;text-align:left}.weaponList button{padding:10px;border:1px solid #7fd8df55;border-radius:12px;justify-content:space-between;font-size:16px;background:#134b72}.weaponList .equipped{outline:2px solid #ffe17c}.weaponList .locked{opacity:.5}.gearCard small{display:block;color:#a7e2eb;margin-top:12px}
+.challengeList{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.challengeList button{border:1px solid #84d9e3;border-radius:15px;padding:9px 13px;background:#123d66;font-size:14px}
+#areaNotice{position:absolute;left:50%;top:24%;transform:translateX(-50%);padding:10px 24px;color:#ffe395;background:#052646b5;border-radius:20px;font-size:clamp(18px,3vw,30px);pointer-events:none;white-space:nowrap;transition:opacity .5s}
+#areaNotice small{display:block;font-size:.48em;color:white;text-align:center}.weaponHelp{font-size:14px!important;color:#c7e9ef}.remapPrompt{text-align:center;font-size:24px;padding:30px 12px}.remapPrompt b{color:#ffdc55}.levelNumber{color:#a7f9ff;font-size:.78em}
+@media(max-width:640px){.gearGrid{grid-template-columns:1fr}.deck .loadout{padding:5px;font-size:10px;bottom:calc(var(--pad) + 3.7 * var(--unit))}.deck .loadout small{font-size:9px}#areaNotice{top:29%;font-size:17px}}
+@media(max-height:500px){#touch{--unit:min(5.2vw,7.3vh)}.deck .loadout{max-width:190px;font-size:10px;padding:4px 8px}#areaNotice{top:25%;font-size:18px}.touch #prompt{bottom:42%}}
+
+.deck+.deck .loadout{left:auto;width:290px;max-width:calc(100% - 2 * var(--pad))}
+@media(max-height:500px){.deck+.deck .loadout{width:190px}}
+
+#panel.gear{width:min(95vw,960px);font-size:clamp(15px,2.1vmin,19px)}
+
+/* Keep both transparent decks above the iPad home indicator. */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#stage,#hud,#ocean,#title img{-webkit-touch-callout:none}
+#touch{--control-bottom:max(var(--pad),calc(env(safe-area-inset-bottom,0px) + 10px))}
+#touch .stick,#touch .cross{bottom:var(--control-bottom)}
+#touch .stick{left:max(var(--pad),env(safe-area-inset-left,0px))}
+#touch .cross{right:max(var(--pad),env(safe-area-inset-right,0px))}
+#touch .skills{bottom:calc(var(--control-bottom) + 2.95 * var(--unit))}
+#touch .loadout{bottom:calc(var(--control-bottom) + 3.9 * var(--unit))}
+#touch button{touch-action:none;-webkit-touch-callout:none}
+@supports(height:100dvh){html,body,#stage{height:100dvh}}
+@media (min-width:740px) and (min-height:600px) and (orientation:landscape){
+ .touch #touch{--unit:clamp(44px,min(5.4vw,8dvh),64px)}
+ #touch .tcLB,#touch .tcRB{min-height:44px}
+}
+/* Prism Sea */
+#prism{width:69%;background:linear-gradient(#1bcbba,#078986 62%,#026686);border-color:#d0fff2;box-shadow:inset 0 3px #98ffdc66,0 3px #042256,0 0 0 3px #092f65,0 6px #062347}
+.menu{gap:min(2.94vh,2vw)}
+.menu .actions{gap:.74em}
+.menu h1{width:95%}
+#skills,#reward{position:absolute;background:#042552e6;border:1.75px solid #97fffe;border-radius:1em;font-size:clamp(12px,1.66vmin,17px);box-shadow:0 3px 4px #00154a33;padding:.44em .89em;color:white;text-align:left}
+#skills{top:calc(var(--pad) + 10em);left:var(--edge);text-align:left;align-items:start;gap:.22em;flex-direction:column}
+#skills span:first-child{color:#8df9ff}
+#skills span+span{color:#f4caff}
+#reward{top:calc(var(--pad) + 5.4em);left:50%;transform:translateX(-50%);border-color:#ffdf72;color:#ffe778;max-width:45%;text-align:center}
+.touch #skills{display:none}
+#toast{font-size:clamp(13px,1.95vmin,19px);max-width:42vw;top:22%}
+#hud .stats #hearts{flex-wrap:wrap;max-width:10.45em}
+#panel.gear,#panel.map{font-size:clamp(14px,1.86vmin,19px);padding:clamp(16px,2.4vmin,32px);width:min(95vw,116vh,1080px);overscroll-behavior:contain}
+#panel.gear h2,#panel.map h2{font-size:1.65em;margin:0 0 .45em}
+.map .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.38em}
+#panel.map .chart{grid-template-columns:.98fr 1.18fr;gap:1em}
+.map .list h3,.map .list p,.map .list .switcher{grid-column:1/-1}
+.map .list h3{margin:.22em 0;display:flex;align-items:center;justify-content:space-between;font-size:1.02em;color:#d4ffff}
+.map .list h3 small{font-size:.77em;color:#acdeff}
+.map .list button{gap:.31em;padding:.38em .38em;font-size:.95em;min-height:3.74em}
+#panel.map .small{margin:.45em 0 .2em;font-size:.87em;text-align:center}
+#panel .switcher,.paths{display:flex;padding:.24em;gap:.12em;background:#002a51b3;border:1px solid #6be5fa80;border-radius:.9em}
+#panel .switcher button,.paths button{min-height:2.44em;font-size:.94em;flex:1;background:none;color:#b5edff;border:0;justify-content:center;text-align:center;padding:.5em .35em;border-radius:.62em}
+#panel button.on{background:#ffdf6f;color:#112950;box-shadow:0 2px #df8043}
+#panel.gear .gearTip{font-size:.93em;margin:.9em .35em;color:#d3fbff;text-align:center}
+.gearGrid{gap:.89em;grid-template-columns:repeat(2,minmax(0,1fr))}
+.skillcard{border-radius:1.3em;padding:1.08em 1.2em;background:linear-gradient(145deg,#054c7a,#04264f);border:1.5px solid #6fddfa;display:flex;flex-direction:column;justify-content:start;min-width:0;gap:.56em}
+.skillcard+.skillcard{background:linear-gradient(135deg,#483783,#132758);border-color:#d0affd}
+.skillcard header{display:flex;align-items:center;gap:.94em}
+.skillcard .face{width:3.55em;height:3.55em}
+#panel .skillcard h3{font-size:1.23em;color:white;margin:0}
+.skillcard header span,.skillname b,.skillcard .nextRank b,.skillcard .needed{color:#ffdc69}
+.skillname{display:flex;justify-content:space-between;align-items:center;color:#abfaff;font-size:1.04em}
+.rankDots{display:flex;gap:.32em}
+.rankDots i{height:.42em;border-radius:.2em;background:#071e42;flex:1}
+.rankDots i.lit{background:linear-gradient(110deg,#3bffdc,#ffffb8);box-shadow:0 0 .33em #00ece294}
+#panel .skillcard p,#panel .skillcard small{margin:0;text-align:left;line-height:1.33;font-size:.93em}
+#panel .skillcard small{display:block;color:#a6e0ff;font-size:.87em}
+#panel .skillcard .nextRank{margin-top:auto;background:#00193469;padding:.7em;border-radius:.69em}
+#panel .skillcard .gold{font-size:1em;padding:.6em}
+.skillcard details{padding:.37em .43em;color:#baf3ff}
+.skillcard summary{cursor:pointer;font-size:.9em}
+#panel .skillcard details small{margin:.46em 0}
+#panel .skillcard .weaponList{display:grid;grid-template-columns:1fr;gap:.29em}
+#panel .skillcard .weaponList button{width:100%;margin:0;background:#022444;color:#e0ffff;border:1px solid #4187b2;display:flex;align-items:center;justify-content:space-between;padding:.48em .67em;border-radius:.72em;font-size:.95em}
+#panel .skillcard .weaponList button.equipped{border-color:#ffe281;background:#085c7c;color:#ffe486}
+.weaponList i{display:inline-block;width:.78em;height:.78em;border-radius:.2em;transform:rotate(45deg);margin-right:.74em}
+.bounties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.57em}
+.bounties button{display:flex;align-items:start;justify-content:start;flex-direction:column;gap:.22em;padding:.7em .84em;text-align:left;background:#072349ac;border:1px solid #4292c3;border-radius:.8em;font-size:.94em}
+.bounties button.owned{border-color:#53f6c1}
+.bounties strong{color:#ffdf77}
+.bounties span{font-size:.86em;color:#aaecff}
+#panel .bounties small{font-size:.83em}
+#touch .skills button{width:calc(1.37 * var(--unit));min-height:38px;text-shadow:0 1px 3px #012345}
+#touch .skills button[data-act=skill]{border-color:#69fff3;background:#024f6c83!important;color:white}
+#touch .skills button.cooling{opacity:.68}
+#touch .loadout{width:max-content;max-width:48%;min-width:0;border-radius:.85em;background:#03294ca6;font-size:clamp(11px,1.45vmin,15px);padding:.4em .68em}
+#touch .loadout.canUpgrade{border-color:#ffdf7bba}
+#touch .deck+.deck .loadout{left:auto;right:var(--pad)}
+#touch .deck .skills{gap:.21em}
+#touch .skills button{right:auto;bottom:auto}
+.touch #prompt{bottom:calc(var(--pad) + 29vmin)}
+#panel .challengeList{font-size:.8em}
+#panel .config button{font-size:.88em}
+@media(min-width:730px){.menu .actions{gap:min(.76em,1.7vh)}}
+@media(max-width:720px),(orientation:portrait){
+ #panel.map .chart{grid-template-columns:1fr}
+ #chart{display:block;height:min(26vh,65vw);width:min(26vh,65vw)}
+ #panel.map .list button{min-height:2.75em;font-size:13px}
+ #panel.map .list small{font-size:11.5px}
+ .bounties{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reward{top:19%;max-width:64vw}
+ #toast{top:24%;max-width:62%}
+ #skills{top:18%}
+ .touch #prompt{bottom:calc(6vh + 28vw)}
+}
+@media(max-width:600px){
+ .gearGrid{grid-template-columns:1fr}
+ #touch .loadout{max-width:80%;bottom:calc(var(--control-bottom) + 3.8 * var(--unit) + 14px)}
+ #touch .skills button{width:58px}
+ #panel.gear{padding:1em}
+ #panel .switcher button{font-size:12px}
+ #panel.gear h2{font-size:1.4em}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .map .list button{font-size:12px;min-height:2.85em}
+ #panel.map .list{gap:.21em}
+ #panel.map .chart{grid-template-columns:.82fr 1.36fr}
+ #panel.map .small{font-size:.76em}
+ #touch .loadout{font-size:10px;bottom:calc(var(--control-bottom) + 3.9 * var(--unit) + 14px)}
+ .menu h1{width:90%}
+ #skills{font-size:10px}
+ #reward{top:19%;font-size:11px}
+ #toast{top:28%}
+}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -417,8 +576,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -->
-<link rel="stylesheet" href="update.css?v=coop2">
-</head><body>
+<link rel="stylesheet" href="update.css?v=evolve1"></head><body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
@@ -443,6 +601,7 @@ THE SOFTWARE.
 <div class="menu"><h1><img src="assets/58aec88e6224278e.svg" alt="Fishman · Twin Tides"></h1>
 <div class="actions">
 <button class="gold" id="start"><svg><use href="#i-play"/></svg><span>Play together</span></button>
+<button id="prism" class="blue"><svg><use href="#i-map"/></svg>Explore Prism Sea</button>
 <button id="crew" class="blue"><svg><use href="#i-crew"/></svg><span>Controllers</span></button>
 <button id="help" class="blue"><svg><use href="#i-game"/></svg>Field guide</button>
 </div><div id="seats"></div></div>
@@ -451,6 +610,7 @@ THE SOFTWARE.
 <div class="stats"><div class="portraits"><div class="face fish"></div><div class="face kai" id="mate"></div></div><div><div id="hearts"></div><div class="loot"><svg><use href="#i-shell"/></svg><span id="shells"></span><span id="skill"></span></div></div></div>
 <div id="duoGauge"><div><b>Twin Tide</b><span id="level"></span></div><i><em></em></i></div><button id="mini" aria-label="Open sea chart"><canvas id="miniCanvas" width="320" height="320"></canvas><span><svg><use href="#i-map"/></svg></span></button>
 <div id="boss" hidden><label></label><div><i></i></div></div>
+<button id="skills" aria-label="Skills and gear"><span id="info0"></span><span id="info1"></span></button><div id="reward" hidden></div>
 <div id="markers"></div><div id="toast" role="status" hidden></div>
 <div id="feet"><button id="objective"><div id="questTitle"></div><div id="questGoal"></div></button><div id="guide"></div></div>
 <button id="prompt" class="gold" hidden></button>
@@ -460,18 +620,25 @@ THE SOFTWARE.
 <section id="overlay" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></article></section>
 <div id="fade" hidden></div>
 </main>
-<script src="src/three.js"></script>
-<script src="src/sfx.js"></script>
-<script src="src/bootstrap.js"></script>
-<script src="src/saves.js"></script>
-<script src="src/frontier.js?v=coop2"></script>
-<script src="src/combat.js"></script>
-<script src="src/ocean.js?v=coop2"></script>
-<script src="src/models.js"></script>
-<script src="src/raster.js"></script>
-<script src="src/scenery.js"></script>
-<script src="src/isleart.js"></script>
-<script src="src/world.js?v=coop2"></script>
-<script src="src/pads.js"></script>
-<script src="src/game.js?v=coop2"></script>
+
+
+
+<script src="src/bootstrap.js?v=evolve1"></script>
+<script src="src/three.js?v=evolve1"></script>
+<script src="src/sfx.js?v=evolve1"></script>
+<script src="src/wild.js?v=evolve1"></script>
+<script src="src/combat.js?v=evolve1"></script>
+<script src="src/saves.js?v=evolve1"></script>
+<script src="src/frontier.js?v=evolve1"></script>
+<script src="src/expeditions.js?v=evolve1"></script>
+<script src="src/ocean.js?v=evolve1"></script>
+<script src="src/models.js?v=evolve1"></script>
+<script src="src/raster.js?v=evolve1"></script>
+<script src="src/scenery.js?v=evolve1"></script>
+<script src="src/isleart.js?v=evolve1"></script>
+<script src="src/prism.js?v=evolve1"></script>
+<script src="src/expedition-art.js?v=evolve1"></script>
+<script src="src/world.js?v=evolve1"></script>
+<script src="src/pads.js?v=evolve1"></script>
+<script src="src/game.js?v=evolve1"></script>
 </body></html>

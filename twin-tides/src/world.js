@@ -1,4 +1,6 @@
 modules.world=(()=>{
+const {guardian,animateGuardian,prismArt}=modules.prism;
+const {combat}=modules.combat;
 const {frontierArt}=modules.isleart;
 const {BayRasterizer}=modules.raster;
 const {surface,terrain,stones,rings,shells,landmarks:L,distance,clamp,heroColors}=modules.ocean;
@@ -13,12 +15,25 @@ function sprite(g,str,color='#fff',wide=2,size=62){
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
  const o=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));g.add(o);o.scale.set(wide,wide/2.56,1);return o
 }
-function weaponModel(parent,w){
- const r=group(parent),color=modules.combat.colors[w];
+function weaponModel(parent,w,level=1){
+ const r=group(parent),color=combat.colors[w];
+ if(level>=3){for(const x of [-.42,.42]){const fin=orb(r,level>=5?0xffdc74:0xd9edff,x,.13,.18,.1,.24,.38);fin.rotation.z=x>0?-.3:.3}hoop(r,level>=5?gold:cream,0,0,.45,.36,.08)}
+ if(level>=5){for(let j=0;j<3;j++){const a=j*TAU/3;rock(r,color,sin(a)*.37,cos(a)*.37,.1,.12,.19,.12)}}
  box(r,0x345777,0,0,.1,.42,.38,.65);orb(r,color,0,0,.26,.26,.28,.35);
  const count=w==='spread'?3:w==='rapid'?2:1;
  for(let i=0;i<count;i++){
   const barrel=cyl(r,color,(i-(count-1)/2)*.28,0,.66,w==='charge'?.28:.12,w==='charge'?.95:.65);barrel.rotation.x=PI/2;
+ }
+ if(['thorn','gale','ray','lunar','petal'].includes(w)){
+  for(const s of [-1,1])for(let n=0;n<3;n++){
+   const a=orb(r,n===0?gold:color,s*(.33+.064*n),n*.12-.05,.47,.12,.134,.49-n*.048);
+   a.rotation.y=s*(.75-n*.19)
+  }
+  hoop(r,gold,0,0,.33,.32,.11);
+ }
+ if(w==='nova'||w==='fuse'){
+  for(let n=0;n<4;n++)hoop(r,n%2?color:gold,0,0,.53+n*.153,.32+n*.04,.17);
+  cyl(r,0x283851,0,0,.75,.32,.76).rotation.x=PI/2
  }
  if(w==='electric')for(const x of [-.3,.3]){box(r,0xffef99,x,0,.75,.07,.07,.95);orb(r,0xffffff,x,0,1.22,.13)}
  if(w==='homing')for(const x of [-.28,.28]){const rocket=spike(r,0xddffee,x,.2,.9,.16,.5);rocket.rotation.x=PI/2}
@@ -113,8 +128,8 @@ class World{
   this.renderer=renderer;this.quality=0;renderer.outputColorSpace=T.SRGBColorSpace;
   const scene=this.scene=new T.Scene();scene.background=new T.Color(0x75d3f4);scene.fog=new T.Fog(0x9fe5fc,44,185);
   this.camera=new T.PerspectiveCamera(54,1,.135,380);
-  const hemi=new T.HemisphereLight(0xfffaff,0x99b3ce,1.965);scene.add(hemi);
-  const sun=new T.DirectionalLight(0xfff0d7,2.31);sun.position.set(-40,80,40);scene.add(sun);this.sun=sun;
+  const hemi=new T.HemisphereLight(0xfffaff,0xa2adce,1.99);scene.add(hemi);
+  const sun=new T.DirectionalLight(0xfff5e1,2.39);sun.position.set(-40,80,40);scene.add(sun);this.sun=sun;
   if(!renderer.software){
    scene.add(sun.target);
    sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00022;sun.shadow.normalBias=.044;sun.shadow.radius=3;
@@ -122,7 +137,7 @@ class World{
    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   }
   const rim=new T.DirectionalLight(0x9cedff,1.172);rim.position.set(14,32,-62);scene.add(rim);
-  economy(!!renderer.software);this.env=atmosphere(scene);this.land=landscape(scene);this.story=sceneStory(scene);this.outer=frontierArt(scene,lit,shadow);
+  economy(!!renderer.software);this.env=atmosphere(scene);this.land=landscape(scene);this.story=sceneStory(scene);this.outer=frontierArt(scene,lit,shadow);this.prism=prismArt(scene,this);this.expeditionArt=modules.expeditionArt.create(scene);
   this.sunlight(scene);
   this.flyer=enemy(scene,'manta');this.flyer.userData.armour.forEach(k=>k.visible=false);
   this.buoy=group(scene,3,terrain(3,30),30);
@@ -179,7 +194,9 @@ class World{
   center.lerp(focus,1-Math.exp(-dt*9));
   // Fit both heroes around the actual camera target, including the few
   // frames when the target is still travelling after a dash or reunion.
-  const radius=Math.max(...p.map(o=>distance(o,center)));
+  const radius=Math.max(...p.map(o=>Math.max(distance(o,center),Math.abs(o.y-center.y)*.87)));
+  const lift=Math.max(...p.map(o=>o.y-focus.y));
+  if(lift>4)center.y+=(lift-4)*.36*(1-Math.exp(-dt*12));
   const breadth=this.frameRadius=this.snap?radius:max(radius,(this.frameRadius??radius)-dt*7);
   const fight=game.boss;
   const spread=clamp((breadth-2.25)/9,0,1);
@@ -222,10 +239,29 @@ class World{
   const i=p.kind??p.id;
   const {m,o,s,boat,beacon,gear}=this.people[i]??(this.people[i]=this.playermodel(p.id,i)),d=o.userData;
   const arm=game.armory(p);
-  if(gear.userData.weapon!==arm.weapon){
-   gear.traverse(o=>{if(o.userData.own)o.geometry.dispose()});gear.clear();weaponModel(gear,arm.weapon);gear.userData.weapon=arm.weapon
+  if(gear.userData.weapon!==arm.weapon||gear.userData.level!==arm.levels[arm.weapon]){
+   gear.traverse(o=>{if(o.userData.own)o.geometry.dispose()});gear.clear();weaponModel(gear,arm.weapon,arm.levels[arm.weapon]);gear.userData.weapon=arm.weapon;gear.userData.level=arm.levels[arm.weapon]
   }
-  gear.rotation.x=p.arm>0?-.14:0;gear.scale.setScalar(.9+(p.charge||0)*.20);gear.visible=!(boat&&p.y<.3);
+  gear.rotation.x=p.arm>0?-.14:0;gear.scale.setScalar(.9+(p.charge||0)*.20);gear.visible=true;
+  gear.position.set(boat&&p.y<.3?.95:.67,boat&&p.y<.3?.84:1.12,.33);
+  if(p.gliding||p.lift){
+   const sail=this.thing('wing'+p.id,()=>{
+    const r=group(this.scene);
+    for(const s of [-1,1]){
+     for(let j=0;j<5;j++){
+      const pen=orb(r,j%2?0xffffef:p.id?0xc585ff:0x25e5df,s*(1.34+.1*j),0,j*.32-.6,1.3-j*.17,.127,.254);
+      pen.rotation.z=s*.28;pen.rotation.y=s*.3
+     }
+     line(r,gold,[[.39*s,-1,.19],[.77*s,-.22,.16],[2.43*s,.36,-.18]],.044)
+    }
+    return pack(r)
+   });
+   sail.position.set(p.x,p.y+2.86,p.z);sail.rotation.y=p.angle;sail.rotation.z=sin(t*3)*.07
+  }
+  if(p.shellDash>0){
+   const burst=this.thing('roll',()=>hoop(this.scene,bright(0xffcb38,.72),0,0,0,1.56,.078));
+   burst.position.set(p.x,p.y+1.23,p.z);burst.rotation.y=t*11
+  }
   if(p.guard>0){const dome=this.thing('hero-dome'+p.id,()=>orb(this.scene,bright(0x71eeff,.13),0,0,0,1.9,2,1.9));dome.position.set(p.x,p.y+1.1,p.z)}
   const floor=surface(p.x,p.z,p.y),sea=terrain(p.x,p.z)<.25&&floor<.26;
   const speed=Math.hypot(p.vx,p.vz),cycle=p.step*1.46,run=min(1,speed*.128);
@@ -242,7 +278,7 @@ class World{
   if(d.scarf)d.scarf.rotation.x=sin(t*6)*.19;
   d.arms.forEach((v,j)=>{v.rotation.x=-(p.arm>0?1.35:run*.53)+sin(cycle+j*PI)*.332*run;v.rotation.z=(j?1:-1)*(.58+.42*run)});
   d.legs.forEach((v,j)=>v.rotation.x=sin(cycle+j*PI)*.72*run);
-  d.b.rotation.x=i===0?(sea?.164+.545*run:.18*run):.121*run;
+  d.b.rotation.x=p.shellDash>0?t*16:i===0?(sea?.164+.545*run:.18*run):.121*run;
   d.b.position.y=i===0?(sea?-.064:.17):abs(sin(cycle))*.13*run;
   if(i===3)d.b.rotation.z=.125*sin(cycle)*run;
   if(i===0){d.b.position.z=-.38*run;d.b.rotation.y=run<.08&&p.angle===0?-.41:0}
@@ -259,16 +295,17 @@ class World{
  }
  enemyStep(e,game,t){
   if(!this.enemies.has(e.id)){
-   const r=enemy(this.scene,e.kind),s=shadow(this.scene,0,0,0,.872*e.size);
+   const r=e.voyageProp?modules.expeditionArt.prop(this.scene):e.zone>=10?guardian(this.scene,e.kind):enemy(this.scene,e.kind),s=shadow(this.scene,0,0,0,.872*e.size);
    const bar=group(this.scene),bg=box(bar,bright(0x22234a),0,0,0,2.37,.238,.12),fg=box(bar,bright(0xff6473),0,0,.071,2.21,.153,.083);
    const ward=orb(this.scene,bright(0xe65afa,.25),0,0,0,4.87);
    this.sunlight(r);this.enemies.set(e.id,{r,s,bar,fg,ward})
   }
   const {r,s,bar,fg,ward}=this.enemies.get(e.id),floor=surface(e.x,e.z),visible=e.hp>0&&distance(e,game.lead)<81;
-  r.visible=s.visible=visible;bar.visible=visible&&!e.boss&&(e.active||e.hp<e.max);ward.visible=visible&&e.kind==='titan'&&game.hasVines();
+  r.visible=s.visible=visible;bar.visible=visible&&!e.boss&&(e.active||e.hp<e.max);ward.visible=visible&&(e.kind==='titan'&&game.hasVines()||game.armoured(e));
   if(!visible)return;
   r.position.set(e.x,floor+(e.kind==='jelly'?.45:.06)+sin(e.t*3)*.116,e.z);
   r.scale.setScalar(e.size*(e.hit>0?.91:1));r.rotation.y=e.angle;r.rotation.z=sin(t*2.3)*.064+(e.hit>0?.132:0);
+  if(e.zone>=10)animateGuardian(r,e,t);
   if(e.kind==='manta'){
    r.position.y+=1.48+sin(t*3)*.51;
    r.userData.wings.forEach((v,i)=>v.rotation.z=sin(t*3.47)*(i?.386:-.386));
@@ -296,13 +333,15 @@ class World{
   const night=game.won&&distance(game.lead,{x:0,z:30})<95?1:0;this.env.sky.position.copy(this.camera.position);this.env.uni.t.value=t;
   this.env.uni.festival.value=night;scene.fog.color.setHex(night?0xffb697:0x9fe5fc);
   if(!night)scene.fog.color.lerp(new T.Color(0xffcb93),heat).lerp(new T.Color(0x958cdc),storm);
-  this.outer(game,t,this);
+  this.outer(game,t,this);this.prism(game,t);this.expeditionArt(game,t);
   this.flyer.visible=q[9]===3;
   if(this.flyer.visible){
    this.flyer.position.set(game.lead.x+27*sin(t*.17),10+2*sin(t*.57),game.lead.z+27*cos(t*.17));
    this.flyer.rotation.y=t*.17+PI/2;this.flyer.scale.setScalar(1.64);
    this.flyer.userData.wings.forEach((v,i)=>v.rotation.z=sin(t*2)*(i?.446:-.446))
   }
+  // Keep the cloud ring on the horizon, even over high islands and updrafts.
+  this.land.clouds.position.copy(this.camera.position);
   this.land.clouds.rotation.y=this.renderer.software?0:t*.003;
   p.flower.visible=s.choice===2;p.lanterns.visible=game.won;p.lanterns.position.y=sin(t)*1.3;
   p.swell.visible=s.choice===1;p.swell.scale.setScalar(1+((t*.074)%1));
@@ -355,11 +394,15 @@ class World{
    });
    m.position.set(b.x,b.y,b.z);m.scale.setScalar(b.evil?1.31:b.size||1);m.quaternion.copy(this.camera.quaternion);
    m.children[1].material=bright(b.color,.67);m.children[0].material=bright(b.evil?0xff3049:b.color);if(b.weapon==='rapid')m.scale.set(.55,.55,1.7);if(b.weapon==='homing')m.rotation.y=t*8;
+   if(['petal','thorn','gale'].includes(b.weapon)){
+    m.rotation.set(0,Math.atan2(b.dx,b.dz),b.weapon==='petal'?t*7:0);
+    if(b.weapon==='thorn')m.scale.set(.6,.65,2.4);else m.scale.set(b.weapon==='petal'?1.54:3.85,.56,1.14)
+   }
   });
   game.hazards.forEach((h,j)=>{
    const r=this.thing('fear'+j,()=>hoop(scene,bright(0xff244e),0,0,0,1,.028,true));
    const radial=h.kind==='ring';
-   r.position.set(h.x,surface(h.x,h.z)+.336,h.z);r.scale.setScalar(radial?h.r*(1-h.life/h.max):h.r);
+   r.position.set(h.x,h.y??surface(h.x,h.z)+.336,h.z);r.scale.setScalar(radial?h.r*(1-h.life/h.max):h.r);
    if(!radial){
     const disk=this.thing('danger'+j,()=>mesh(scene,new T.CircleGeometry(1,32),bright(0xff2961,.411),0,0,0));disk.rotation.x=-PI/2;
     disk.position.set(h.x,r.position.y-.035,h.z);disk.scale.setScalar(h.r*(1-h.life/h.max))
@@ -378,15 +421,23 @@ class World{
     const r=this.thing('zone-arc'+j,()=>box(this.scene,bright(0xffed78),0,0,0,1,1,1));
     const dx=z.toX-z.x,dz=z.toZ-z.z;r.position.set((z.x+z.toX)/2,surface(z.x,z.z)+1.4,(z.z+z.toZ)/2);r.rotation.y=Math.atan2(dx,dz);r.scale.set(.12,.12,Math.hypot(dx,dz));continue
    }
-   const color=z.color||({dome:0x5de9ed,freeze:0xa9dfff,roar:0xffbd63,ember:0xff8c35,blast:0xcfa0ff})[z.kind];
+   const color=z.color||({dome:0x5de9ed,freeze:0xa9dfff,roar:0xffbd63,ember:0xff8c35,wave:0x53e6ff,blast:0xcfa0ff})[z.kind];
    const r=this.thing('zone-'+z.kind+j,()=>{const g=group(this.scene);hoop(g,bright(color,.84),0,0,0,1,.045,true);orb(g,bright(color,.10),0,.1,0,1,.18,1);return g});
-   r.position.set(z.x,surface(z.x,z.z)+.22,z.z);r.scale.setScalar(z.r*(z.kind==='blast'||z.kind==='roar'?1-z.life/z.max:1));r.rotation.y=t*.5;
+   r.position.set(z.x,surface(z.x,z.z)+.22,z.z);r.scale.setScalar(z.r*(z.kind==='blast'||z.kind==='roar'||z.kind==='wave'?1-z.life/z.max:1));r.rotation.y=t*.5;
+   if(z.kind==='spiral'){for(let k=0;k<4;k++){const a=this.thing('flame-swirl'+j+'-'+k,()=>hoop(this.scene,bright(k%2?0xffca63:0xff7250,.7),0,0,0,1,.045,true));a.position.set(z.x+sin(t*3+k)*.4,r.position.y+k*.65,z.z+cos(t*3+k)*.4);a.scale.setScalar(z.r*(.25+k*.18));a.rotation.z=sin(t*4+k)*.15}}
+   if(['freeze','dome','wave','storm','shatter'].includes(z.kind)){
+    for(let i=0;i<8;i++){
+     const a=t*1.72+i*PI/4;
+     const n=this.thing('spin'+z.kind+j+'-'+i,()=>rock(this.scene,bright(color),0,0,0,.24,.47,.24));
+     n.position.set(z.x+r.scale.x*cos(a),r.position.y+.45+sin(t*4+i)*.33,z.z+r.scale.x*sin(a));n.rotation.y=a*2;
+    }
+   }
   }
-  for(const c of modules.combat.champions){
+  for(const c of combat.champions){
    if(distance(c,game.lead)>74)continue;
    const d=game.s.drops.find(d=>d.id===c.id),enemy=game.enemies.find(e=>e.id===c.id&&e.hp>0);
    const pedestal=this.thing('champ-base'+c.id,()=>{
-    const r=group(this.scene);cyl(r,0x244367,0,.14,0,2.1,.28);hoop(r,bright(modules.combat.colors[c.weapon]),0,.3,0,2.0,.07,true);
+    const r=group(this.scene);cyl(r,0x244367,0,.14,0,2.1,.28);hoop(r,bright(combat.colors[c.weapon]),0,.3,0,2.0,.07,true);
     const title=sprite(r,c.name,'#ffe792',5.5,30);title.position.y=5;return r
    });pedestal.position.set(c.x,surface(c.x,c.z),c.z);
    if(!enemy&&d){
@@ -407,6 +458,7 @@ class World{
   this.enemies.clear();this.snap=true;this.yaw=this.pitch=0
  }
 }
+
 
 
 return {World}})();

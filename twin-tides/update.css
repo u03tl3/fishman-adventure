@@ -35,3 +35,4 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
  .touch #touch{--unit:clamp(44px,min(5.4vw,8dvh),64px)}
  #touch .tcLB,#touch .tcRB{min-height:44px}
 }
+.voyageGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.voyageCard{border:1px solid #78e1ed66;border-radius:20px;padding:18px;background:linear-gradient(145deg,#24768a88,#182f58aa)}.voyageCard p{font-size:.87em}.voyageCard .medal{color:#ffdc81;margin:15px 0}.voyageCard button{width:100%;margin-top:16px}.reactionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.reactionGrid section{padding:14px;border:1px solid #9deafa55;border-radius:15px}.reactionGrid p{font-size:.8em}#panel.voyages{width:min(96vw,1080px)}@media(max-width:700px){.voyageGrid,.reactionGrid{grid-template-columns:1fr}}

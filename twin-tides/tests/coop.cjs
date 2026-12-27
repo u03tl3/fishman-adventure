@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),ctx=vm.createContext({console,Math});
-for(const f of ['three','bootstrap','saves','frontier','combat','ocean','models','raster','scenery','isleart','world','pads'])vm.runInContext(fs.readFileSync(path.join(root,'src',f+'.js'),'utf8'),ctx,{filename:f});
+for(const f of ['three','bootstrap','wild','combat','saves','frontier','expeditions','ocean','models','raster','scenery','isleart','prism','expedition-art','world','pads'])vm.runInContext(fs.readFileSync(path.join(root,'src',f+'.js'),'utf8'),ctx,{filename:f});
 const {Adventure,places,surface,blocks,distance}=vm.runInContext('modules.ocean',ctx),T=vm.runInContext('THREE',ctx),World=vm.runInContext('modules.world.World',ctx);
 let passed=0,failed=0;
 function test(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.message)}}

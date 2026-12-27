@@ -35,7 +35,14 @@ class BayRasterizer{
    const sy=(1-2*(y+.5)/h)/fy,dy=sy*m[5]-m[9],d=-cameraY/dy,row=y*w;
    if(d<0||d>255){
     const t=min(1,max(0,dy*3.1)),color=night?rgba(249-144*t,162-78*t,152+44*t):rgba(190-176*t+fire*(60+75*t)+ice*38-storm*21*(1-t),235-78*t-fire*54-storm*83,255-9*t-fire*74-storm*46);
-    pix.fill(color,row,row+w);depth.fill(0,row,row+w);continue
+    const {x:a,y:b,z:c,w:e}=env.tint.value;
+    pix.fill(rgba(min(255,(color&255)*(1-.69*e-.2*a)+a*47+c*39),((color>>8)&255)*(1-.68*e-.24*a-.24*c),((color>>16)&255)*(1-.35*e-.34*c)),row,row+w);
+    if(e>.1||env.aurora.value>.5)for(let x=0;x<w;x++){
+     const band=.25+.11*wave(x*.016+time*.41)+.04*wave(x*.034-time*.27);
+     const l=max(0,1-abs(dy-band)*8)*(e+.38*env.aurora.value)*(.75+.25*wave(x*.12));
+     if(l>0)pix[row+x]=rgba(min(255,66-25*t+100*l),min(255,74-39*t+141*l),min(255,168-41*t+79*l))
+    }
+    depth.fill(0,row,row+w);continue
    }
    depth.fill(1/d,row,row+w);
    const dx=d*2*aspect/fy*m[0]/w,dz=d*2*aspect/fy*m[2]/w;
@@ -43,17 +50,17 @@ class BayRasterizer{
    const fog=min(1,max(0,(d-63)/145)),fade=1-fog;
    const waveA=sin(y*.074+time)*.8,dyBand=sin(y*.19-time*.6);
    for(let x=0;x<w;x+=2,px+=dx*2,pz+=dz*2){
-    const ix=(px*2+384)|0,iz=(pz*2+384)|0,f=(ix<768&&ix>=0&&iz>=0&&iz<768)?field[(iz*768)+ix]:0;
+    const ix=(px*2+640)|0,iz=(pz*2+640)|0,f=(ix<1280&&ix>=0&&iz>=0&&iz<1280)?field[(iz*1280)+ix]:0;
     const u=wave(pz*.45+px*.26+time),v=wave(px*1.52+pz*3.57+u*3.36+time*1.83);
     const c=seaRamp[min(1023,((f*3)+219+u*118+waveA*52+v*15)|0)];
-    let spark=dyBand*3+v*5;
+    let spark=dyBand*3+v*5+max(0,wave(px*.68+time+pz*.48)+v-1.75)*180;
     if(v>.925&&d<55){
      const t=sin(pz*8+px*.6-time*2.7+waveA*.53);
      if(t>.84)spark+=(v-.925)*1880
     }
     if(f>235&&f+v*3+u*3>248)spark+=135;
     const R=(c&255)*fade+177*fog+spark+ice*32+fire*50+storm*29,G=((c>>8)&255)*fade+230*fog+spark-fire*24-storm*68,B=((c>>16)&255)*fade+250*fog+spark-fire*20-storm*27;
-    pix[row+x+1]=pix[row+x]=night?rgba(min(255,47+.74*R),min(255,.64*G),min(255,.95*B+15)):rgba(max(0,min(255,R)),min(255,G),min(255,B))
+    const tint=env.tint.value;pix[row+x+1]=pix[row+x]=tint.w>.33?rgba(min(255,28+.63*R),min(255,.5*G),min(255,.91*B+22)):night?rgba(min(255,47+.74*R),min(255,.64*G),min(255,.95*B+15)):rgba(max(0,min(255,R)),min(255,G),min(255,B))
    }
   }
  }

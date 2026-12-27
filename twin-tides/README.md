@@ -1,82 +1,88 @@
-FISHMAN 3D — TWIN TIDES: OPEN ADVENTURE
-Two players, ten island areas, v35 weapons and hero powers
+FISHMAN 3D — TWIN TIDES: PRISM VOYAGES
+Open Adventure update · two players · 68 islands · 18 story areas
 
-WINDOWS: Choose Extract All, open the extracted folder, then open Fishman.exe.
+WINDOWS: Extract All, open the extracted folder, then open Fishman.exe.
 The supplied launcher opens the local game in its own Edge or Chrome window.
-This is a portable offline browser-powered game, not a new native engine port.
-Alternatively, open Fishman_Twin_Tides.html directly in Edge or Chrome.
-The standalone HTML also works on a Mac in Chrome. It needs no server or login.
+This is a portable offline browser-powered game. Alternatively, open the HTML
+in Edge or Chrome; on a Mac, use Chrome. No server or login is needed.
 
-Two connected Xbox controllers: press a button on each, then Play together.
-Use Controllers to check the devices, swap players, or choose Kai, Roxy or Humpty
-as P2. The keyboard and translucent on-screen controls stay available.
-The controls default to 20% background opacity, including when gamepads connect.
-Controllers lets you change opacity or turn the touch controls off.
+WHAT'S NEW
+The Prism Sea is now part of this release: four colourful regions, four guardians
+with changing attack phases, four island trials, updrafts, gliding, sea currents,
+map pins and seven boss relic weapons. The original ten story areas remain.
+The world has smoother character models, rim highlights, animated guardian models,
+more detailed scenery, visible weapon evolution at levels 3 and 5, and new effects.
 
-STAY TOGETHER
-Beyond 25 metres, the crew automatically regroups near the player moving ahead.
-Both players keep moving. Press RB (P1: T / P2: N) to rejoin sooner, from over
-9 metres away. Rejoining checks nearby buildings and hazards, clears a charging
-attack and gives the returning hero a short protective shield. Weapons, upgrades
-and mission progress stay with each player. The camera follows both heroes.
-iPad controls sit above the home indicator and release cleanly when touch is
-cancelled or the screen rotates. Both transparent control sets remain on by default.
+Three NEW optional expeditions: Pause > Expeditions & reactions, then Plot a course.
+Reach its diamond compass in the world and press Use to begin.
+- Rescue Convoy: break two anchor locks, protect the moving rescue boat, then
+  fight a boarding captain. Fishman's Bubble Dome also protects the boat.
+- Moonlit Infiltration: avoid rotating searchlights, disable two consoles, then
+  escape to the blue lantern. Shields hide you from the lights; alarms bring
+  sentries. Bronze is still possible after an alarm.
+- Tideglass Foundry: latch two relays within six seconds; coordinate both players,
+  or dash between them. Climb the three platforms and charge the sky lens while
+  jumping the expanding pulse rings.
+Bronze: finish. Silver: finish cleanly (convoy hull at least 5, no stealth alarms,
+no damage at the foundry). Gold: finish cleanly under the board's target time.
+Each new medal awards two skill stars to every hero. First clear upgrades both
+currently equipped weapons. Replaying a medal never duplicates its reward.
+Medals and best times save. Active expedition runs restart after leaving/reloading.
 
+ABILITIES AND REACTIONS
+13 weapon families retain distinct firing behaviour. Defeat bosses to give both
+players a new relic. Defeat champions for separate P1 and P2 physical weapon drops;
+collect your own reward. Items disappear after collection; upgrades remain.
+Every five shells improve both equipped weapons. Weapons cap at level 5.
+Hero powers have five ranks and two selectable specialisations at rank 3.
+Open Skills & gear to spend stars earned from discovery, shells, battles and trials.
+- Fishman: Bubble Dome; choose reflected shots or team healing.
+- Kai: Time Flask; choose shattering impact or refreshing the ally's cooldown.
+- Roxy: Thunder Roar; choose a burning field or team speed.
+- Humpty: Shell Dash; choose an impact shockwave or shielding the ally.
+Storm Surge: soak enemies inside Bubble Dome, then hit them with Electric Arc.
+Icebreak: freeze an enemy, then fire Charge Cannon, Fuse Launcher or Solar Mortar.
+Fire Spiral: fire Gale Cutter through an Ember Trail or a burning pool.
+Discovered reactions remain recorded in Expeditions & reactions.
+
+CONTROLS
 Action             Xbox                  P1 keys           P2 keys
 Move               Left stick            WASD              Arrows
 Shoot              X / RT                J or F            K
-Jump               A                     Space             L
+Jump / hold glide  A                     Space             L
 Dash               B                     Shift             O
 Use                Y                     E                 P
 Hero skill         LT                    H                 Semicolon
 Change weapon      LS / D-pad left/right  G                 ]
+Skills & gear      D-pad down            V                 V
 Twin Tide          LB                    U                 I
 Rejoin partner     RB                    T                 N
 Look               Right stick           Q / R             Drag view
 Map                View                  M                 M
 Pause              Menu                  Esc               Esc
-Touch: S is hero skill. W switches weapons. Tap the gear label to see upgrades.
+Touch: Skill casts the hero power; Swap switches weapons. Tap the gear label to
+open Skills & gear. The two transparent control decks remain on by default,
+including with gamepads connected. Controllers lets you adjust opacity or hide them.
 
-Joy-Con: connect them to the operating system first. A combined pair is one
-controller. Separate Joy-Con can control two players when the computer/browser
-exposes two devices. Choose Joy-Con L or R for sideways sticks and use Remap to
-assign Jump, Dash, Shoot, Use, Skill and Weapon. Mapping and pairing depend on the
-OS/driver; physical Xbox/Joy-Con hardware was not available for verification.
+Connect Xbox pads and press a button on each. Controllers lets you swap seats,
+select Kai/Roxy/Humpty as P2, choose a Joy-Con profile, and remap six actions.
+Connect Joy-Con through the OS first. A combined pair is one pad; separate Joy-Con
+can serve two players if the OS/browser exposes two devices. Physical Xbox/Joy-Con
+hardware was not available; device routing was tested with simulated gamepads.
 
-EXPLORE AND KEEP THE LEVELS
-Sail anywhere from the start. Follow either story, switch missions on the chart,
-and revisit islands freely. Rescue Pip, solve the library bells, stop the city
-bomb, race the whirlpool, climb the volcano, defend the mill and fight the bosses.
-Ten island areas and both story endings are retained from Twin Tides.
+CO-OP AND SAVES
+Beyond 25 metres the crew safely regroups without stopping movement. RB rejoins
+sooner from over 9 metres away. Equipment remains independent. Hearts are shared.
+The camera keeps both heroes in frame. Cancelled touches and rotation release input.
+This edition uses the Twin Tides v4 save slot and migrates older v3/v2 saves.
+Use Pause > Save files to export a backup before moving browsers or game folders.
+The older ten-area backups and newer Prism Sea backups are accepted.
+The original v35 2D game uses a different save format.
 
-V35 GEAR AND POWERS
-Five optional champions drop Rapid, Spread, Charge, Homing and Electric weapons.
-Find them through Pause > Gear & champions or the purple markers on the chart.
-P1 and P2 each collect their own labelled 3D weapon. Collected items disappear;
-you keep the weapon and its upgrades. Both players start with Bubble Blaster.
-Return to a cleared champion's platform and press Use to replay for upgrades.
-Weapons cap at Lv.5. Every five shells upgrade each player's equipped weapon.
-Hold and release the Charge Cannon; other weapons fire while held.
-Bubble Dome protects nearby friends. Time Flask freezes enemies in a field.
-Thunder Roar stuns and pushes enemies. Shell Dash crashes through enemies.
-Fishman swims faster and splits every fourth shot; Kai pierces every third shot;
-Roxy leaves embers while moving; Humpty can smash enemies during a dash.
-Twin Tide remains a separate co-op shield/heal/burst: both press LB when ready.
-Hearts are shared by the crew; weapons and skill upgrades are saved per player.
-
-SAVES
-This edition copies an existing Twin Tides v2 save in the same browser profile
-into its own v3 storage slot. The original slot remains unchanged. For a different
-folder or browser, use Pause > Save files in the old copy, then Load a backup in
-this one. Old backups are accepted; new backups retain both players' gear.
-Avoid private browsing if you want progress to persist. Keep a backup before
-moving the game folder. Original v35 2D saves use a different format.
-
-SOURCE AND VALIDATION
-The modular source is in the repository's twin-tides directory. Build an offline
-HTML with: python twin-tides/tools/build.py --out /absolute/output/path
-Tests: node twin-tides/tests/gameplay.cjs
-Co-op regression checks: node twin-tides/tests/coop.cjs
-Rendered UI/gamepad simulation tests: twin-tides/tests/browser.mjs
-The original Twin Tides art, music and sound assets are retained from the user's
-supplied game. Three.js and Nunito licences remain embedded in the HTML.
+DEVELOPMENT
+Source: twin-tides/ in u03tl3/fishman-adventure.
+Build: python twin-tides/tools/build.py --out /absolute/path
+Tests: node twin-tides/tests/gameplay.cjs; node twin-tides/tests/coop.cjs;
+node twin-tides/tests/evolution.cjs; rendered checks in tests/browser.mjs.
+Art, music, sounds and fonts are retained from the user's supplied Twin Tides game.
+Three.js and Nunito licences remain embedded in the offline HTML.

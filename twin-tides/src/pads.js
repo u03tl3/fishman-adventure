@@ -71,4 +71,10 @@ function padDiagram(id){
  '<text x="64" y="11">LB</text><text x="205" y="11">RB</text></svg>'
 }
 
-return {TwinPads,label,padButton,caps,vibrate,padDiagram,translatePad}})();
+// On a shared tablet only the players without hardware need the touch overlay.
+function touchSeats(touchMode,touch,pair){
+ return pair.map(p=>touchMode===1||(!touchMode&&touch&&!p))
+}
+
+
+return {touchSeats,TwinPads,label,padButton,caps,vibrate,padDiagram,translatePad}})();

@@ -5,14 +5,23 @@ const {sin,cos,PI}=Math, TAU=2*PI;
 let low=false;
 function economy(value){low=value}
 const mats=new Map(),geos=new Map(),baked=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+function stylize(shader){
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+  'float rimLight = pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.4);',
+  'outgoingLight += rimLight * (0.075+0.105*smoothstep(-.25,.84,normal.y)) * vec3(.79,.92,1.);',
+  'outgoingLight += .17 * pow(max(0.,dot(normal,normalize(vec3(-.39,.68,.67)))),28.);',
+  '#include <opaque_fragment>'
+ ].join('\n'));
+}
+baked.onBeforeCompile=stylize;
 function group(g,x=0,y=0,z=0){const r=new T.Group();g?.add(r);r.position.set(x,y,z);return r}
 function material(c){if(c?.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));return mats.get(c)}
 const geo=(id,fn)=>{if(!geos.has(id))geos.set(id,fn());return geos.get(id)};
 function mesh(g,geometry,color,x,y,z,w=1,h=1,d=1){
  const obj=new T.Mesh(geometry,material(color));obj.position.set(x,y,z);obj.scale.set(w,h,d);g.add(obj);return obj
 }
-const orb=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geo('s'+low,()=>new T.SphereGeometry(1,low?8:12,low?5:8)),c,x,y,z,w,h,d);
-const ball=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geo('b'+low,()=>new T.SphereGeometry(1,low?14:28,low?10:20)),c,x,y,z,w,h,d);
+const orb=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geo('s'+low,()=>new T.SphereGeometry(1,low?8:14,low?5:9)),c,x,y,z,w,h,d);
+const ball=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geo('b'+low,()=>new T.SphereGeometry(1,low?16:32,low?12:22)),c,x,y,z,w,h,d);
 const rock=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geo('r'+low,()=>low?new T.IcosahedronGeometry(1,0):new T.DodecahedronGeometry(1,0)),c,x,y,z,w,h,d);
 const box=(g,c,x,y,z,w,h,d)=>mesh(g,geo('x',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);
 const cyl=(g,c,x,y,z,r,h,scale=1,n=14)=>mesh(g,geo('y'+scale+'-'+n+low,()=>new T.CylinderGeometry(scale,1,1,low?Math.min(n,9):n)),c,x,y,z,r,h,r);

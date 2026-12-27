@@ -24,7 +24,12 @@ const quests={
  get finished(){return this.won&&this.s.progress[9]===3},
  setPartner(kind){
   if(![1,2,3].includes(kind))kind=1;
-  this.s.partner=kind;if(this.party[1])this.party[1].kind=kind;
+  this.s.partner=kind;const p=this.party[1];
+  if(p&&p.kind!==kind){
+   p.kind=kind;p.charge=p.shellDash=p.dash=p.guard=p.haste=0;
+   p.dashHits=null;p.echo=0;p.wasRolling=false;
+   if(this.s.mastery)this.syncRanks()
+  }
  },
  seedFrontier(){
   this.meter=this.s.meter??100;this.surge=0;this.charge=0;this.call=0;this.calls=0;

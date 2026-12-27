@@ -1,4 +1,7 @@
 modules.ocean=(()=>{
+const {wild}=modules.wild;
+const expedition=modules.expeditions;
+const {combat}=modules.combat;
 const {outerPorts,outerIslands,highlands,finds,quests,mill}=modules.frontier;
 // The Stolen Tide · simulation, world coordinates, and persistent story state.
 // Y is height above the tide. North is -Z. Distances are in metres.
@@ -11,13 +14,13 @@ const places=[
  {name:'Roxy’s City',x:66,z:5,r:22,dock:[45,16],person:'Roxy',color:'#f49650'},
  {name:'Sunken Library',x:-48,z:-56,r:17,dock:[-39,-38],person:'Humpty',color:'#9979ff'},
  {name:'Root Fortress',x:0,z:-95,r:23,dock:[0,-70],person:'Naughty',color:'#d3634a'},
- {name:'Whirlpool Run',x:57,z:-55,r:18,dock:[45,-36],person:'Time trial',color:'#39ddb7'},...outerPorts
+ {name:'Whirlpool Run',x:57,z:-55,r:18,dock:[45,-36],person:'Time trial',color:'#39ddb7'},...outerPorts,...wild.ports
 ];
 const islands=[
  [0,45,19,17,1.45,'home'],[-78,-6,10,9,1.3,'reef'],[-59,26,8,7,1.15,'reef'],[-85,23,6,5,1.2,'reef'],
  [66,5,22,21,1.6,'city'],[-48,-56,17,17,1.45,'library'],[0,-95,24,23,2,'fort'],
  [32,49,9,9,1.3,'cay'],[-34,54,10,9,1.7,'cay'],[32,-24,7,6,1.4,'cay'],[-23,-13,7,8,1,'cay'],[84,-58,7,13,1.2,'reef'],
- [-83,-71,10,11,1.4,'cay'],[71,58,14,10,1.3,'cay'],[41,-88,9,8,1.5,'cay'],[-40,-96,8,7,1.4,'reef'],[0,86,17,10,1.4,'cay'],...outerIslands
+ [-83,-71,10,11,1.4,'cay'],[71,58,14,10,1.3,'cay'],[41,-88,9,8,1.5,'cay'],[-40,-96,8,7,1.4,'reef'],[0,86,17,10,1.4,'cay'],...outerIslands,...wild.lands,...expedition.lands
 ];
 const contour=(a,x)=>1+.051*Math.sin(a*3+x)+.042*Math.cos(a*5-x)+.026*Math.cos(a*9);
 function slope(r,h){return h*clamp((1.03-r)*3.95,0,1)-Math.max(0,r-1.03)*6}
@@ -38,14 +41,14 @@ const blocks=[
  [-37,53,4,4,2.9,'rock'],[-34,50,4,4,4.6,'rock'],[-30,50,4,4,6.35,'rock'],
  [33,50,4,4,2.65,'rock'],[36,50,3,4,4.35,'rock'],
  [-58,-63,3,3,5,'column'],[-38,-63,3,3,5,'column'],[-58,-49,3,3,4,'column'],[-38,-49,3,3,4,'column'],
- [0,-110,10,7,9,'tree'],[11,-103,4,4,7,'tower'],[-11,-103,4,4,7,'tower'],[-14,-87,4,4,5,'tower'],[14,-87,4,4,5,'tower'],...highlands
+ [0,-110,10,7,9,'tree'],[11,-103,4,4,7,'tower'],[-11,-103,4,4,7,'tower'],[-14,-87,4,4,5,'tower'],[14,-87,4,4,5,'tower'],...highlands,...wild.towers,...expedition.platforms
 ];
 function surface(x,z,y=99){
  let f=terrain(x,z);
  for(const [a,b,w,d,h] of blocks)if(h<=y+.45&&Math.abs(x-a)<w*.5+.28&&Math.abs(z-b)<d*.5+.28)f=Math.max(f,h);
  return f;
 }
-const shells=[[0,19],[15,9],[-18,15],[-30,50],[-38,59],[36,50],[73,57],[3,86],[-82,-72],[-74,-6],[-86,23],[-57,26],[-48,-67],[59,17],[85,6],[31,-23],[83,-55],[39,-88],[-41,-95],[0,-58],[0,-13],...finds];
+const shells=[[0,19],[15,9],[-18,15],[-30,50],[-38,59],[36,50],[73,57],[3,86],[-82,-72],[-74,-6],[-86,23],[-57,26],[-48,-67],[59,17],[85,6],[31,-23],[83,-55],[39,-88],[-41,-95],[0,-58],[0,-13],...finds,...wild.treasures];
 const rings=[[45,-39],[56,-43],[70,-50],[72,-64],[61,-72],[48,-68],[43,-55],[53,-50],[63,-59]];
 const stones=[[-56,-57,'Sun','☀',0xffb620],[-48,-64,'Wave','≋',0x00caff],[-40,-57,'Moon','☾',0xbb77ff]];
 const runes=[2,1,0];
@@ -58,22 +61,25 @@ const fresh=()=>({version:2,partner:1,hp:6,progress:[1,0,0,0,0,0,0,0,0,0],visite
 const live=(x,z,hp)=>({x,z,hp,max:hp,hit:0,t:0});
 class Adventure{
  constructor(count=2,save){
-  const valid=save?.version===2&&save.progress?.length===10;
+  const valid=save?.version===2&&[10,18].includes(save.progress?.length);
   this.s=valid?JSON.parse(JSON.stringify(save)):fresh();
-  this.time=0;this.effects=[];this.enemies=[];this.bullets=[];this.hazards=[];this.race=null;this.modal=null;this.pulse=0;
+  while(this.s.progress.length<18){this.s.progress.push(0);this.s.visited.push(false)}
+  this.s.phases??=[0,0,0,0];
+  this.time=0;this.effects=[];this.enemies=[];this.bullets=[];this.hazards=[];this.race=null;this.modal=null;
   this.party=[];this.team(count);this.teleport(...this.s.pos);
   this.s.hp=clamp(this.s.hp,1,this.maxHP);
   this.immune=valid?3:0;this.entered=-1;if(!valid)this.s.hp=this.maxHP;this.heal=0;this.pup=this.s.pup||{...landmarks.cage};
-  this.seedEnemies();this.seedFrontier();this.initCombat();
+  this.seedEnemies();this.seedFrontier();this.initCombat();this.initWild();this.initVoyages();
   if(valid&&this.party[1]&&this.s.other){
    if(distance(point(...this.s.other),this.lead)<=teamRange){
     const b=this.party[1];[b.x,b.z]=this.s.other;b.y=surface(b.x,b.z)
    }else this.regroup(1)
   }
   if(!valid)this.talk('kai','Kai','Finn! The tide just ran out. The festival boats are stuck in the trees. Three crews called for help. Then I heard a song coming from the storm.',[
-   ['fish','Fishman','We can help Pip, Roxy and Humpty in the bay, or sail to the Outer Sea and find out who’s singing. Which way first?']
+   ['fish','Fishman','We can rescue our friends in the bay, follow the Outer Sea’s song or ride a current into the Prism Sea. Four guardians stole the colours of the sky! Where to first?']
   ],'Choose a course');
  }
+ floorAt(x,z){return surface(x,z)}
  get maxHP(){return 5+(this.s.progress[6]===3?2:0)+(this.s.progress[3]===3?1:0)+Math.floor(this.s.shells.length/7)+Math.min(2,this.party.length-1)}
  get clues(){return this.s.progress.slice(1,4).filter(n=>n===3).length}
  get won(){return this.s.choice>0}
@@ -92,8 +98,8 @@ class Adventure{
  teleport(x,z){
   const xy=[[0,0],[-2.65,.3],[2.65,.3],[4.7,2.45]];
   this.party.forEach((p,i)=>{
-   p.x=x+xy[i][0];p.z=z+xy[i][1];p.y=surface(p.x,p.z);p.vx=p.vz=p.vy=p.dash=0;p.ground=true;p.angle=0
-  });this.immune=2;this.bullets=[];this.hazards=[];this.effect('focus',x,z)
+   p.x=x+xy[i][0];p.z=z+xy[i][1];p.y=surface(p.x,p.z);p.vx=p.vz=p.vy=p.dash=0;p.ground=true;p.angle=p.cruise=p.guard=p.haste=p.echo=p.shellDash=p.charge=0;p.gliding=p.lift=p.wasRolling=false
+  });this.zones=[];this.immune=2;this.bullets=[];this.hazards=[];this.effect('focus',x,z)
  }
  // RB and automatic regroup share the same collision-aware landing rules.
  regroup(i){
@@ -105,7 +111,7 @@ class Adventure{
    for(let j=0;j<12;j++){
     const angle=j*TAU/12+(i?PI:0);
     const x=anchor.x+radius*Math.cos(angle),z=anchor.z+radius*Math.sin(angle);
-    if(Math.abs(x)>177||Math.abs(z)>165)continue;
+    if(Math.abs(x)>300||Math.abs(z)>300)continue;
     const y=surface(x,z);
     if(y>ground+.45||blocks.some(([a,b,w,d,h,k])=>k!=='pier'&&h>y+.45&&Math.abs(x-a)<w*.5+.62&&Math.abs(z-b)<d*.5+.62))continue;
     const exposed=this.hazards.some(h=>h.kind==='blast'?Math.hypot(x-h.x,z-h.z)<h.r+.3:
@@ -176,18 +182,21 @@ class Adventure{
   if(this.s.tracked!==i){this.s.tracked=i;this.checkpoint()}
  }
  travel(i){
-  if(!this.s.visited[i]||this.race||this.boss||this.defence)return false;
-  this.teleport(...places[i].dock);this.track(i,true);
+  if((!this.s.visited[i]&&(i<10||i>=14))||this.race||this.boss||this.defence)return false;
+  this.leaveVoyage();this.voyagePin=null;this.leaveTrial();this.s.waypoint=null;this.hunt=null;this.teleport(...places[i].dock);this.track(i,true);
   if(this.s.progress[1]===2)this.pup={...landmarks.cage};
   this.checkpoint();return true
  }
  objective(i=this.s.tracked){
+  if(i===this.s.tracked&&this.voyageGoal())return this.voyageGoal();
+  if(this.s.waypoint&&i===this.s.tracked)return {...this.s.waypoint,id:i,title:'Your pin',goal:'Sail to the blue diamond',champion:true};
   if(this.hunt){
-   const c=modules.combat.champions.find(c=>c.id===this.hunt);
-   if(c){const alive=this.enemies.some(e=>e.id===c.id&&e.hp>0);return {...c,id:i,champion:true,title:c.name,goal:alive?'Defeat the champion · '+modules.combat.labels[c.weapon]:'Collect both P1 and P2 weapon drops'}}
+   const c=combat.champions.find(c=>c.id===this.hunt);
+   if(c){const alive=this.enemies.some(e=>e.id===c.id&&e.hp>0);return {...c,id:i,champion:true,title:c.name,goal:alive?'Defeat the champion · '+combat.labels[c.weapon]:'Collect both P1 and P2 weapon drops'}}
   }
   const q=this.s.progress,k=q[i],L=landmarks;
   const job=(target,goal,title=places[i].name)=>({...target,title,goal,id:i});
+  if(i>=10)return this.wildGoal(i,job);
   if(i>=6)return this.outerObjective(i,job);
   if(i===0)return job(L.home,this.won?'Celebrate with Kai':'Use the red buoy to heal');
   if(i===5){
@@ -222,6 +231,8 @@ class Adventure{
  }
  prompt(actor){
   const L=landmarks,q=this.s.progress;
+  const expeditionPrompt=this.voyagePrompt(actor);if(expeditionPrompt)return expeditionPrompt;
+  const w=this.wildPrompt(actor);if(w)return w;
   const reward=this.rewardPrompt();if(reward)return reward;
   if(this.near(L.home,3.8))return ['hint','Use rescue buoy'];
   if(q[1]===1&&this.near(L.cage,3.7))return ['cage','Free Pip'];
@@ -254,12 +265,14 @@ class Adventure{
   const act=this.prompt(actor);if(!act)return;
   const [id,,i]=act,q=this.s.progress;
   this.effect('pop',this.lead.x,this.lead.z);
+  if(id.startsWith('voyage-')){this.voyageUse(id,i);return}
+  if(id==='wild'||id==='crystal'){this.wildUse(id,i);return}
   if(id==='champion'){this.retryChampion(i);return}
   if(['ice','lava','mill','horn'].includes(id))this.outerUse(id);
   switch(id){
    case 'hint':
     this.s.hp=this.maxHP;
-    this.talk('kai','Kai',this.finished?'The tree is safe and the sky ray is free! Find the remaining golden shells on your chart.':this.won?'Look at those lanterns! I’ve kept the hover pod charged. See if you can find all 42 golden shells. Follow the storm song to the Outer Sea.':'You’re all healed up! '+(this.clues===3?'Follow the three roots north. Naughty’s waiting at the fortress.':'We’ve traced '+this.clues+' of the three roots. Find the gold markers on your chart. You can jump onto the crates in the city to reach the roofs.'));break;
+    this.talk('kai','Kai',this.finished?'The tree is safe and the sky ray is free! Find the remaining golden shells on your chart.':this.won?'Look at those lanterns! I’ve kept the hover pod charged. See if you can find all 74 golden shells. Follow the storm song to the Outer Sea.':'You’re all healed up! '+(this.clues===3?'Follow the three roots north. Naughty’s waiting at the fortress.':'We’ve traced '+this.clues+' of the three roots. Find the gold markers on your chart. You can jump onto the crates in the city to reach the roofs.'));break;
    case 'cage':
     q[1]=2;this.s.pipLeader=actor&&distance(actor,landmarks.cage)<3.7?actor.id:this.nearest(landmarks.cage,this.party).id;this.pup={...landmarks.cage};this.track(1);
     this.talk('fish','Fishman','Pip! Your mum’s just west of here. Stay close. I’ll pop any jellyfish that get in our way.');break;
@@ -296,7 +309,7 @@ class Adventure{
   this.s.choice=choice;this.s.progress[4]=3;this.s.hp=this.maxHP;this.track(4);
   this.effect('win',0,-100);
   this.talk('fish','Ocean Light Festival',choice===1?'The gates swing wide. A wave lifts every boat out of the branches. Pip rides the first crest all the way to Beacon Cay. The tide is home!':'Water flows through the roots. A thousand golden flowers open, spilling streams into the bay. The boats float free and the tree is alive!',[
-   ['kai',choice===1?'Ending · The great wave':'Ending · The flowering tree','Naughty and Barky light the first lantern together. You’ve saved the festival! '+(this.finished?'Both seas are safe.':'Follow the song into the Outer Sea.')+' You found '+this.s.shells.length+' of 42 golden shells.']
+   ['kai',choice===1?'Ending · The great wave':'Ending · The flowering tree','Naughty and Barky light the first lantern together. You’ve saved the festival! '+(this.finished?'Both seas are safe.':'Follow the song into the Outer Sea.')+' You found '+this.s.shells.length+' of 74 golden shells.']
   ],'Back to the bay')
  }
 
@@ -315,7 +328,15 @@ class Adventure{
   if(input.dash&&p.dashCd<=0){
    p.dash=.22;p.dashCd=this.s.progress[5]===3?.67:1.28;p.angle=dir;p.dx=Math.sin(dir);p.dz=Math.cos(dir);this.effect('dash',p.x,p.z)
   }
-  const speed=(swimming?10.7:8.7)*(p.kind===2?.94:1);
+  const open=swimming&&!this.race&&!this.defence&&!this.enemies.some(e=>e.hp>0&&distance(e,p)<18);
+  p.cruise=open&&mag>.75?Math.min(3,(p.cruise||0)+dt):0;
+  p.gliding=!!(input.glide&&!p.ground&&p.vy<=0&&p.y>surface(p.x,p.z,p.y)+.5);
+  if(p.gliding)p.vy=Math.max(p.vy,p.kind===3?-1.35:-2.15);
+  if(wild.gusts.some(v=>distance(v,p)<2.35)&&p.y<14.8){
+   if(!p.lift)this.effect('twin',p.x,p.z);p.vy=15;p.lift=true;p.ground=false;p.double=false
+  }else p.lift=false;
+  const speed=(p.gliding?14:swimming?10.7+Math.max(0,p.cruise-1)*4.7:8.7)*(p.kind===2?.94:1)*(p.haste>0?1.35:1);
+  if(p.shellDash>0&&mag>.12){p.angle=dir;p.dx=Math.sin(dir);p.dz=Math.cos(dir)}
   const response=1-Math.exp(-dt*(p.ground?13:8));
   if(p.dash>0){p.vx=25*p.dx;p.vz=25*p.dz}
   else{
@@ -327,9 +348,9 @@ class Adventure{
    p.vx-=(p.z+55)*dt*f;p.vz+=(p.x-57)*dt*f;
   }
   p.step+=Math.hypot(p.vx,p.vz)*dt;
-  const limit=177;
-  if((Math.abs(p.x)>176.75||Math.abs(p.z)>164.75)&&(!this.edgeAt||this.edgeAt+6<this.time)){this.edgeAt=this.time;this.notice('Open ocean ahead. Turn back towards the islands.')}
-  let xx=clamp(p.x+p.vx*dt,-limit,limit),zz=clamp(p.z+p.vz*dt,-165,165);
+  const limit=300;
+  if((Math.abs(p.x)>299.75||Math.abs(p.z)>299.75)&&(!this.edgeAt||this.edgeAt+6<this.time)){this.edgeAt=this.time;this.notice('Open ocean ahead. Turn back towards the islands.')}
+  let xx=clamp(p.x+p.vx*dt,-limit,limit),zz=clamp(p.z+p.vz*dt,-limit,limit);
   for(const [a,b,w,d,h,kind] of blocks){
    if(h<=p.y+.45||kind==='pier')continue;
    const nearX=Math.abs(xx-a)<w*.5+.62,nearZ=Math.abs(zz-b)<d*.5+.62;
@@ -352,9 +373,10 @@ class Adventure{
  hasVines(){return this.enemies.some(e=>e.kind==='vine'&&e.hp>0)}
  wound(p){
   if(this.immune>0||p.guard>0||p.dash>0||p.y-surface(p.x,p.z)>1.05)return;
+  if(this.voyage)this.voyage.hurt++;
   this.s.hp--;this.heal=0;this.immune=1.45;this.effect('hit',p.x,p.z);
   if(this.s.hp<=0){
-   this.race=null;if(this.defence)this.endDefence(false);this.s.hp=this.maxHP;
+   this.race=null;this.leaveVoyage();this.leaveTrial();if(this.defence)this.endDefence(false);this.s.hp=this.maxHP;
    const i=this.s.tracked;
    this.teleport(...places[i].dock);
    if(this.s.progress[1]===2)this.pup={...landmarks.cage};
@@ -363,8 +385,8 @@ class Adventure{
  }
  hurt(e,n){
   if(e.hp<=0)return;
-  if(e.kind==='titan'&&e.stage===1&&this.hasVines())return;
-  e.hp-=n;e.hit=.12;this.chargeWave(Math.min(2.4,n*.65));
+  if(e.kind==='titan'&&e.stage===1&&this.hasVines()||this.armoured(e))return;
+  e.hp-=n;e.hit=.12;if(e.boss&&e.zone>=10)this.wildPhase(e);this.chargeWave(Math.min(2.4,n*.65));
   if(e.kind==='manta'&&e.stage<2&&e.hp<=110-e.stage*55){
    e.hp=110-e.stage*55;e.stage++;this.s.flags.storm=e.stage;
    e.cool=.6;this.immune=1.5;this.hazards=[];this.bullets=[];this.notice(e.stage===1?'One plate down! Watch for lightning.':'Final plate! Jump the electric rings.');
@@ -379,11 +401,13 @@ class Adventure{
   }
   if(e.hp>0)return;
   e.hp=0;this.effect('burst',e.x,e.z,e.kind);this.championDrop(e);
-  if(e.zone!==8&&!e.id.startsWith('ink'))this.s.defeated.push(e.id);
+  if(!e.voyageEnemy&&e.zone!==8&&!e.id.startsWith('ink')&&!e.id.startsWith('silk'))this.s.defeated.push(e.id);
   if(e.id==='ray'){this.s.progress[9]=2;this.notice('Return to the horn! The storm armour is gone.')}
   if(e.id==='bot')this.s.progress[2]=2;
   if(e.kind==='titan'){this.s.progress[4]=2;this.notice('Barky is free! Find the wheel by the great tree.')}
   if(e.boss){
+   this.awardBoss(e);
+   if(e.zone>=10)this.restoreColour(e);
    this.hazards=[];this.bullets=[];
    this.enemies.filter(k=>k!==e&&k.zone===e.zone&&k.hp>0).forEach(k=>this.hurt(k,1000))
   }
@@ -395,6 +419,7 @@ class Adventure{
  }
  hazard(kind,x,z,r,life=1.25){this.hazards.push({kind,x,z,r,life,max:life,hit:false})}
  enemyStep(e,dt){
+  if(e.voyageEnemy&&this.voyageEnemyStep(e,dt))return;
   if(e.frozen>0){e.frozen=Math.max(0,e.frozen-dt);e.hit=Math.max(0,e.hit-dt);return}
   const p=this.nearest(e,this.party),d=distance(e,p);e.hit-=dt;e.t+=dt;
   if(e.zone===8){
@@ -403,8 +428,9 @@ class Adventure{
    if(distance(e,mill)<1.9){this.defence.hp--;e.hp=0;this.effect('danger',e.x,e.z);this.notice('A sail tore! '+Math.max(0,this.defence.hp)+' left')}
    return
   }
-  if(d>(e.boss?29:16)){e.active=false;e.cool=1.45;return}
+  if(d>(e.zone>=10?37:e.boss?29:16)){e.active=false;e.cool=1.45;return}
   e.active=true;e.angle=Math.atan2(p.x-e.x,p.z-e.z);e.cool-=dt;
+  if(e.zone>=10)return this.wildEnemy(e,p,dt);
   if(e.kind==='manta')return this.stormStep(e,dt);
   if(e.kind==='vine')return;
   if(!e.boss&&d>1.3){
@@ -444,9 +470,15 @@ class Adventure{
  }
  fight(dt){
   for(const e of this.enemies)if(e.hp>0)this.enemyStep(e,dt);
+  this.enemies=this.enemies.filter(e=>e.hp>0||e.kind!=='pod');
   for(const b of this.bullets){
    b.life-=dt;b.age+=dt;
-   if(b.target&&b.target.hp>0){
+   if(b.weapon==='petal'&&b.age>.6){
+    const hero=this.party[b.seat],d=Math.max(.1,distance(b,hero));
+    if(!b.returning){b.returning=true;b.hitIds=[]}
+    b.dx=(hero.x-b.x)*34/d;b.dz=(hero.z-b.z)*34/d;
+    b.y+=(hero.y+1-b.y)*dt*6;if(d<1)b.life=0
+   }else if(b.target&&b.target.hp>0){
     const e=b.target,d=Math.max(.01,distance(e,b)),v=Math.hypot(b.dx,b.dz);
     if(b.seek){b.dx=(e.x-b.x)*v/d;b.dz=(e.z-b.z)*v/d}
     b.y+=(surface(e.x,e.z)+e.size-b.y)*clamp(dt*v/d,0,1)
@@ -455,7 +487,7 @@ class Adventure{
    if(b.evil)b.y=surface(b.x,b.z)+1;
    const items=b.evil?this.party:this.enemies;
    for(const e of items){
-    if(e.hp<=0||b.hitIds?.includes(e.id)||distance(b,e)>(b.evil?1.2:1.16*e.size))continue;
+    if(e.hp<=0||b.hitIds?.includes(e.id)||distance(b,e)>(b.evil?1.2:(b.weapon==='gale'?2:1.16)*e.size))continue;
     if(!b.evil&&e.kind==='titan'&&this.hasVines())continue;
     b.hitIds?.push(e.id);
     if(!b.pierce||b.hitIds.length>=b.pierce)b.life=0;
@@ -481,18 +513,21 @@ class Adventure{
   for(let i=0;i<places.length;i++){
    const k=places[i],here=Math.min(...this.party.map(p=>distance(p,k)));
    if(here<k.r+5&&!this.s.visited[i]){
-    this.s.visited[i]=true;this.notice('AREA '+(i+1)+' · '+k.name+' discovered');this.checkpoint()
+    this.s.visited[i]=true;this.addStars(1);this.notice('AREA '+(i+1)+' · '+k.name+' discovered');this.checkpoint()
    }
    if(i>0&&i!==5&&here<k.r+3)entering=i
   }
   if(entering!==this.entered){this.entered=entering;if(entering>0&&(this.s.pin==null||this.s.pin===entering)&&!this.race&&!this.defence&&q[entering]<3&&(entering!==4||this.clues===3))this.track(entering)}
   this.frontierStep(dt);if(this.modal)return;
+  this.wildStep(dt);if(this.modal)return;
+  this.voyageStep(dt);if(this.modal)return;
+  if(this.s.waypoint&&this.near(this.s.waypoint,4)){this.s.waypoint=null;this.s.pin=null;this.notice('You reached your pin');this.checkpoint()}
   if(q[1]===2){
    const p=this.party[this.s.pipLeader||0]||this.lead,d=distance(this.pup,p);
    if(d>2){const n=Math.min(d-2,dt*(d>8?15:9));this.pup.x+=(p.x-this.pup.x)*n/d;this.pup.z+=(p.z-this.pup.z)*n/d}
    if(distance(this.pup,landmarks.mum)<5.2&&distance(p,landmarks.mum)<6){
     this.complete(1);
-    this.talk('fish','Fishman','Pip’s safe! What’s this tangled round his fin? A strip of Naughty’s sleeve. He tried to cut the root himself.',[['kai','Kai','Pip taught the crew his bubble fan. Every shot now splits into three!']])
+    this.talk('fish','Fishman','Pip’s safe! What’s this tangled round his fin? A strip of Naughty’s sleeve. He tried to cut the root himself.',[['kai','Kai','Pip taught the crew his bubble fan. The Bubble Blaster now fires three shots!']])
    }
   }
   if(this.race){
@@ -509,10 +544,11 @@ class Adventure{
   shells.forEach(([x,z],i)=>{
    if(this.s.shells.includes(i))return;
    if(this.party.some(p=>distance(p,{x,z})<1.85&&Math.abs(p.y-surface(x,z))<1.45)){
-    this.s.shells.push(i);this.s.hp=Math.min(this.maxHP,this.s.hp+1);
+    this.s.shells.push(i);this.addStars(1);this.s.hp=Math.min(this.maxHP,this.s.hp+1);
     this.effect('shell',x,z);
-    if(this.s.shells.length%5===0)this.notice('Bubble power up! Level '+this.power);
-    if(this.s.shells.length%7===0){this.s.hp=this.maxHP;this.notice(this.s.shells.length===42?'All 42 shells! Treasure master!':'Seven shells! One more heart.')}
+    if(this.s.shells.length%5===0)this.notice('Equipped weapons upgraded · Milestone '+this.power);
+    if(this.s.shells.length%7===0){this.s.hp=this.maxHP;this.notice('Seven shells! One more heart.')}
+    if(this.s.shells.length===shells.length)this.notice('All 74 shells! Treasure master!')
     this.checkpoint()
    }
   })
@@ -544,6 +580,7 @@ class Adventure{
 
 
 Object.defineProperties(Adventure.prototype,Object.getOwnPropertyDescriptors(quests));
-Object.assign(Adventure.prototype,modules.combat.methods);
+Object.assign(Adventure.prototype,combat.methods,wild.methods,expedition.methods);
+
 
 return {Adventure,places,islands,blocks,terrain,slope,contour,clamp,surface,stones,rings,shells,landmarks,distance,TAU,heroColors,names}})();
