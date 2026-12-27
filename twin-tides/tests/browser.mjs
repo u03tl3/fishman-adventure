@@ -9,7 +9,7 @@ await page.addInitScript(()=>{window.mockPads=[];Object.defineProperty(navigator
 await page.goto((process.env.GAME_URL||'http://127.0.0.1:8765/twin-tides/')+'?qa=1',{waitUntil:'networkidle'});
 await page.waitForFunction(()=>window.fishQA);
 await page.screenshot({animations:'disabled',path:out+'/01-title.png'});
-await page.evaluate(async()=>{await fishQA.start(true);fishQA.game.modal=null;fishQA.resume()});
+await page.evaluate(async()=>{await fishQA.start(true,false,true);fishQA.game.modal=null;fishQA.resume()});
 await page.waitForFunction(()=>fishQA.game.time>.3,{timeout:60000});
 await page.screenshot({animations:'disabled',path:out+'/02-start.png'});
 assert.equal(await page.locator('.stick').first().isVisible(),true);
@@ -126,7 +126,7 @@ assert.equal(errors.length,0,errors.join('\n'));
 // The downloadable HTML must also run directly from disk, with all assets embedded.
 await page.goto('file:///tmp/twin-offline/Fishman_Twin_Tides_Open_Adventure.html?qa=1',{waitUntil:'load'});
 await page.waitForFunction(()=>window.fishQA,null,{timeout:60000});
-await page.evaluate(async()=>{await fishQA.start(true);fishQA.game.modal=null;fishQA.resume()});
+await page.evaluate(async()=>{await fishQA.start(true,false,true);fishQA.game.modal=null;fishQA.resume()});
 await page.waitForFunction(()=>fishQA.game.time>.3,null,{timeout:60000});
 assert.equal(await page.locator('.stick').first().isVisible(),true);
 assert.equal(await page.evaluate(()=>fishQA.game.s.armory.length),2);

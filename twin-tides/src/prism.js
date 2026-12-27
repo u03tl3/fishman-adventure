@@ -1,4 +1,5 @@
 modules.prism=(()=>{
+const {courtyard,eaves,blossoms,moonGills,canopy,falls}=modules.detail;
 const {wild}=modules.wild;
 const {surface,terrain,distance,clamp}=modules.ocean;
 const {group,mesh,orb,ball,box,rock,cyl,spike,hoop,line,pack,sin,cos,PI,TAU,blue,cream,scarlet,gold}=modules.models;
@@ -39,18 +40,29 @@ function guardian(g,k){
  const dark=pink?0x86306e:owl?0x1d5795:crab?0x732f30:0x482569;
  ball(core,c,0,1.41,0,1.3,1.26,1.18);ball(core,crab?ink:cream,0,1.1,.42,1.12,.94,.95);
  for(const s of [-1,1]){
-  const mask=group(core,s*.49,1.56,1.05);mask.rotation.y=s*.23;
-  ball(mask,pearl,0,0,0,.413,.48,.254);ball(mask,ink,-s*.038,0,.19,.276,.346,.111);
-  orb(mask,pearl,.064,.127,.29,.089);
+  const mask=group(core,s*.49,1.56,1.099);mask.rotation.y=s*.23;
+  ball(mask,dark,0,.026,-.058,.448,.502,.286);
+  ball(mask,pearl,0,0,0,.413,.48,.254);ball(mask,dark,-s*.038,0,.189,.313,.37,.128);
+  ball(mask,pink?0xa0326e:crab?0xfb7823:0x168fd1,-s*.038,-.023,.226,.275,.327,.105);
+  orb(mask,pink?0xffa068:crab?honey:aqua,-s*.038,-.184,.294,.214,.149,.061);
+  ball(mask,0x151435,-s*.047,.021,.252,.224,.254,.116);
+  orb(mask,0xfffcfa,-.095,.121,.348,.092,.098,.039);
+  orb(mask,pearl,.045,-.099,.356,.049,.043,.037);
   orb(mask,dark,.034,.374,.207,.506,.139,.111).rotation.z=s*.36;
   if(!crab)orb(core,0xff737b,s*.74,1.18,1.05,.23,.09,.08);
   const wing=group(r,s*.86,1.34,.04);parts.push(wing);
   if(pink){
    for(let j=0;j<5;j++){
-    const a=group(wing,s*.37,.5,0);a.rotation.z=s*(1.4-j*.57);
+    const a=group(wing,s*.29,.162,0);a.rotation.z=-s*(.237+j*.477);
+    orb(a,dark,0,1.06,-.419,.533,1.268,.41);
     orb(a,j%2?0xff8eae:0xf53589,0,1.04,-.35,.49,1.21,.34);
     orb(a,0xffc97e,0,.98,-.024,.16,.79,.07);
     orb(a,cream,0,1.82,-.093,.138);
+    orb(a,dark,0,1.481,-.011,.225,.327,.105);
+    orb(a,honey,0,1.475,.043,.194,.284,.078);
+    orb(a,0x149eaa,0,1.45,.111,.145,.203,.036);
+    orb(a,pearl,-.057,1.49,.144,.052);
+    for(const dir of [-1,1])line(a,0xffbfb0,[[0,.443,-.013],[dir*.216,.932,-.012],[dir*.303,1.662,-.077]],.023,5);
    }
   }else if(owl){
    feathers(wing,0x6bfdff,s);orb(wing,dark,s*.52,.24,.23,.83,.47,.45);
@@ -81,13 +93,37 @@ function guardian(g,k){
  if(pink){
   for(let j=0;j<6;j++){
    const a=j*PI/3;const v=group(r,cos(a)*.69,.75,sin(a)*.62);
-   line(v,j%2?c:0xff9aa9,[[0,0,0],[.26*cos(a),-.46,.22*sin(a)],[.45*cos(a),-.91,.54*sin(a)]],.14);fins.push(pack(v))
+   line(v,j%2?c:0xff9aa9,[[0,0,0],[.26*cos(a),-.46,.22*sin(a)],[.45*cos(a),-.91,.54*sin(a)]],.147);
+   orb(v,honey,.45*cos(a),-.887,.54*sin(a),.18,.091,.18);
+   orb(v,dark,.467*cos(a),-1.026,.556*sin(a),.163,.165,.161);
+   orb(v,pearl,.47*cos(a),-1.057,.6*sin(a),.122);fins.push(pack(v))
   }
  }
  if(owl)spike(core,gold,0,1.25,1.39,.25,.6).rotation.x=1.98;
  else line(core,dark,[[-.24,1,1.35],[0,.91,1.39],[.24,1,1.35]],.044);
  cyl(core,honey,0,2.53,0,.57,.37,1.18);
  for(let j=0;j<7;j++)spike(core,honey,sin(j*TAU/7)*.53,2.86,cos(j*TAU/7)*.53,.21,.56);
+ hoop(core,0xb64d2c,0,2.4,0,.612,.085,true);
+ hoop(core,0xffeba9,0,2.613,0,.656,.049,true);
+ for(let j=0;j<7;j++){
+  const a=j*TAU/7;
+  orb(core,pearl,.53*sin(a),3.12,.53*cos(a),.077);
+  orb(core,dark,.649*sin(a),2.52,.649*cos(a),.084)
+ }
+ for(let s of [-1,1]){
+  line(core,honey,[[0,.549,1.228],[s*.496,.592,1.157],[s*1.098,.829,.514],[s*1.238,1,0]],.064,8);
+  if(pink||moth)for(let j=0;j<3;j++){
+   const x=.744+.074*j;
+   orb(core,pearl,x*s,1.088+.021*j,1.171-.117*j,.037)
+  }
+  if(owl)for(let j=0;j<4;j++)orb(core,j%2?0xa1eef9:0x28accb,s*(.528+.143*j),2.257-.125*j,.472,.187,.417,.283).rotation.z=-s*.73;
+  if(crab){
+   for(let j=0;j<3;j++)orb(core,gold,s*(.553+.128*j),.966-.061*j,1.25-.101*j,.064);
+   hoop(core,ink,s*.523,1.562,1.31,.445,.113).rotation.y=s*.192;
+   hoop(core,honey,s*.523,1.562,1.319,.429,.073).rotation.y=s*.192;
+  }
+ }
+ if(moth)for(let j=-2;j<=2;j++)orb(core,j%2?0xade8ff:cream,.308*j,.622+.076*Math.abs(j),1.032-.05*Math.abs(j),.24,.311,.197);
  jewel(core,aqua,0,2.83,.56,.206);jewel(core,c,0,.62,1.32,.236);
  pack(core);return r
 }
@@ -112,11 +148,11 @@ function tree(g,x,y,z,size,c){
   cyl(u,honey,2.2,3,0,.036,2);
   orb(u,0xff3d5c,2.2,2.56,0,.29,.44,.29);cyl(u,honey,2.2,2.56,0,.305,.15);
  }
- orb(m,0xffb3c2,0,6.35,0,2.95,2.29,2.93)
+ orb(m,0xffb3c2,0,6.35,0,2.95,2.29,2.93);blossoms(m,c)
 }
 function mushroom(g,x,y,z,r,c){
  const m=group(g,x,y,z);m.scale.setScalar(r);m.rotation.z=.139*cos(x);
- cyl(m,0xffefeb,0,1.64,0,.46,3.4,.74);orb(m,0x85e2ff,0,3.05,0,1.99,.39,1.97);
+ moonGills(m);cyl(m,0xffefeb,0,1.64,0,.46,3.4,.74);orb(m,0x85e2ff,0,3.05,0,1.99,.39,1.97);
  orb(m,c,0,3.61,0,2.17,1.39,2.17);
  for(let j=0;j<9;j++){const a=j*TAU/9;orb(m,0xffe6b2,cos(a)*1.7,4.33,sin(a)*1.7,.32,.187,.32)}
  for(let j=0;j<4;j++)orb(m,0xffedb5,cos(j*1.85)*.71,4.88,sin(j*1.85)*.71,.35,.17,.34)
@@ -133,7 +169,7 @@ function dais(g,x,y,z,c,size){
 function pagoda(g,x,y,z,k){
  const r=group(g,x,y,z),c=palette[k];
  for(let j=0;j<3;j++){
-  const m=group(r,0,3.8*j,0);m.scale.setScalar(1-.125*j);
+  const m=group(r,0,4.21*j,0);m.scale.setScalar(1-.125*j);
   cyl(m,ink,0,.34,0,4,.65,1,8);
   cyl(m,k===0?0xaf2937:0x21768b,0,2,0,3.15,3.25,1,8);
   for(let i=0;i<8;i++){
@@ -144,9 +180,9 @@ function pagoda(g,x,y,z,k){
    box(b,0x87404e,0,2.22,3.24,1.35,.11,.1);
    orb(b,c,0,3.31,4.52,.343,.52,.33)
   }
-  cyl(m,gold,0,3.74,0,5.32,.29,.96,8);cyl(m,k===0?0x246177:0x4751a2,0,4.34,0,5.23,1.14,.47,8)
+  eaves(m,j)
  }
- spike(r,honey,0,12.85,0,1.31,3.91);hoop(r,honey,0,15,0,1.32,.17);jewel(r,c,0,15,0,.64)
+ spike(r,honey,0,14.31,0,1.11,4.15);hoop(r,honey,0,16.33,0,1,.13);jewel(r,c,0,16.33,0,.57)
 }
 function roseGate(g,x,y,z,c){
  for(const a of [-1,1]){
@@ -171,21 +207,21 @@ function prismArt(scene,world){
   cyl(o,0x53476e,0,-3.3,0,1.24,6.8,4.6,8);cyl(o,0x847785,0,-.96,0,5.96,1.45,1.13,9);
   cyl(o,0x58b8a0,0,-.07,0,6.64,.56,.96,9);orb(o,0x97e558,0,.35,0,6.15,.88,6.1);
   for(let j=0;j<9;j++){const a=j*TAU/9;rock(o,0x695781,cos(a)*4,-1.47,sin(a)*4,1.7,1.9+cos(a*3),1.84)}
+  canopy(o,k);
   if(k===0)tree(o,1,1,0,1.06,0xff548e);
   if(k===1)pagoda(o,0,.48,0,1);
   if(k===2)mushroom(o,0,.44,0,2,0x996afa);
   if(k===3)for(let l=-1;l<=1;l++)jewel(o,0x53e1ff,l*1.41,3,0,l?1:2.39);
   pack(o);
-  const fall=region(x,z+5.68,105);const tint=lit(0x60edff,.48);
-  box(fall,tint,0,y*.5,0,2.56,y,.55);
+  const fall=region(x,z+5.18,143);falls(fall,y);
   for(let j=0;j<6;j++){
-   const m=box(fall,lit(j%2?pearl:0x96fff1,.71),j*.43-1.11,4,.37,.09+j%2*.2,2.1+.63*j,.07);
+   const m=box(fall,lit(j%2?pearl:0x96fff1,.71),j*.65-1.72,4,2.34,.09+j%2*.2,2.1+.63*j,.07);
    springs.push({m,y,j})
   }
   for(let j=0;j<8;j++)orb(fall,0xc0fcff,cos(j)*1.62,.24,sin(j)*.67,.67,.42+.31*sin(j),.64);
   pack(fall)
  };
- for(const v of [[-38,-21,18,0],[46,-36,23,3],[30,96,23,2],[-98,51,17,1],[-219,-25,19,0],[-23,-249,20,1],[21,-256,24,3],[241,-38,22,3],[23,216,19,2],[-239,-217,20,1],[192,201,22,2]])floater(...v);
+ for(const v of [[10.9,-11,10.25,4],[-36,-52,14.4,4],[-38,-21,18,0],[46,-36,23,3],[30,96,23,2],[-98,51,17,1],[-219,-25,19,0],[-23,-249,20,1],[21,-256,24,3],[241,-38,22,3],[23,216,19,2],[-239,-217,20,1],[192,201,22,2]])floater(...v);
  // Low foliage skirts each plaza, with the centre clear for warning circles.
  function gardens(x,z,r,k){
   const verge=region(x,z,76);
@@ -220,6 +256,7 @@ function prismArt(scene,world){
  for(let j=0;j<wild.ports.length;j++){
   const {x,z,r}=wild.ports[j],k=j%4,c=palette[k],a=wild.altar(j);
   gardens(x,z,r,k);
+  const paving=region(x,z,64);courtyard(paving,r,terrain(x,z),k,j);pack(paving);
   const y=terrain(a.x,a.z);const base=region(a.x,a.z,99);
   dais(base,0,y-.31,0,c,1.18);pack(base);
   const gem=group(base,0,y+2,0);jewel(gem,c,0,0,0,.79);hoop(gem,honey,0,0,0,1.45,.07);
@@ -252,10 +289,10 @@ function prismArt(scene,world){
    if(pz>z+2&&Math.abs(px-x)<r*.48)continue;
    feature(px,pz,g=>{
     const yy=terrain(px,pz);
-    if(k===0)tree(g,0,yy,0,1.18+.34*sin(n),0xef6393);
+    if(k===0)tree(g,0,yy,0,1.25+.34*sin(n),0xef6393);
     if(k===1){for(let h=-1;h<=1;h++){const height=9+sin(n+h*2)*4;rock(g,0xb6ede9,h*1.57,yy+height*.42,0,1.84,height*.64,1.89);jewel(g,0x2da8da,h*1.57,yy+height,0,1.19)}}
     if(k===2){for(let h=-1;h<=1;h++){const height=5+sin(n+h)*3;cyl(g,0x9d4248,h*2,yy+height*.5,0,1.89,height,.8,7);cyl(g,0xff9831,h*2,yy+height,0,1.71,.66,.88,7)}}
-    if(k===3){mushroom(g,0,yy,0,1.08+sin(n)*.42,0xaf69ff);mushroom(g,1.8,yy,.85,.77,0x2ecfbb)}
+    if(k===3){mushroom(g,0,yy,0,1.91+sin(n)*.73,0x974add);mushroom(g,1.8,yy,.85,.89,0x2ecfbb);mushroom(g,-1.47,yy,2.32,.63,0xe564c1)}
    })
   }
  }
@@ -308,9 +345,9 @@ function prismArt(scene,world){
    const f=o.position.x-world.center.x,h=o.position.z-world.center.z,dy=sin(world.yaw)*f+cos(world.yaw)*h;
    if(dy>0&&dy<world.dist+2&&Math.abs(f*cos(world.yaw)-h*sin(world.yaw))<5.4)o.visible=false
   }
-  for(const {g:gnd,props,x,z} of world.land.chunks){
+  for(const {g:gnd,props,far,tufts,x,z} of world.land.chunks){
    const d=(x-lead.x)**2+(z-lead.z)**2;
-   props.visible=d<115**2;gnd.visible=d<198**2
+   props.visible=d<106**2;gnd.visible=d<69**2;tufts.visible=d<49**2;far.visible=!gnd.visible&&d<198**2
   }
   for(const {m,y,j} of springs)m.position.y=y-((t*10+j*3.93)%(y-1));
   for(const {j,o,y} of lifts){const a=(t*.56+j*.2)%1;o.position.y=y+a*8;o.scale.setScalar(1.42+a);o.material.opacity=.58*(1-a)}

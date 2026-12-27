@@ -25,6 +25,7 @@ const islands=[
 const contour=(a,x)=>1+.051*Math.sin(a*3+x)+.042*Math.cos(a*5-x)+.026*Math.cos(a*9);
 function slope(r,h){return h*clamp((1.03-r)*3.95,0,1)-Math.max(0,r-1.03)*6}
 function terrain(x,z){
+ if(modules.campaign?.active)return modules.campaign.terrain(x,z);
  let top=0;
  for(const [a,b,w,d,h] of islands){
   if(Math.abs(x-a)>1.2*w||Math.abs(z-b)>1.2*d)continue;
@@ -332,7 +333,7 @@ class Adventure{
   p.cruise=open&&mag>.75?Math.min(3,(p.cruise||0)+dt):0;
   p.gliding=!!(input.glide&&!p.ground&&p.vy<=0&&p.y>surface(p.x,p.z,p.y)+.5);
   if(p.gliding)p.vy=Math.max(p.vy,p.kind===3?-1.35:-2.15);
-  if(wild.gusts.some(v=>distance(v,p)<2.35)&&p.y<14.8){
+  if(!this.campaign&&wild.gusts.some(v=>distance(v,p)<2.35)&&p.y<14.8){
    if(!p.lift)this.effect('twin',p.x,p.z);p.vy=15;p.lift=true;p.ground=false;p.double=false
   }else p.lift=false;
   const speed=(p.gliding?14:swimming?10.7+Math.max(0,p.cruise-1)*4.7:8.7)*(p.kind===2?.94:1)*(p.haste>0?1.35:1);
@@ -343,7 +344,7 @@ class Adventure{
    p.vx+=(x*speed-p.vx)*response;p.vz+=(z*speed-p.vz)*response;
    if(mag>.08)p.angle+=Math.atan2(Math.sin(dir-p.angle),Math.cos(dir-p.angle))*(1-Math.exp(-dt*15))
   }
-  if(distance(p,places[5])<19&&swimming){
+  if(!this.campaign&&distance(p,places[5])<19&&swimming){
    const f=this.race?.95:1.5;
    p.vx-=(p.z+55)*dt*f;p.vz+=(p.x-57)*dt*f;
   }

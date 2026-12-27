@@ -1,10 +1,11 @@
 modules.world=(()=>{
+const {hero,expression}=modules.cast;
 const {guardian,animateGuardian,prismArt}=modules.prism;
 const {combat}=modules.combat;
 const {frontierArt}=modules.isleart;
 const {BayRasterizer}=modules.raster;
 const {surface,terrain,stones,rings,shells,landmarks:L,distance,clamp,heroColors}=modules.ocean;
-const {economy,group,mesh,orb,box,rock,cyl,spike,hoop,line,pack,sin,cos,PI,TAU,blue,cream,scarlet,gold,hero,sub,shark,enemy}=modules.models;
+const {economy,group,mesh,orb,box,rock,cyl,spike,hoop,line,pack,sin,cos,PI,TAU,blue,cream,scarlet,gold,sub,shark,enemy}=modules.models;
 const {lit,shadow,landscape,atmosphere}=modules.scenery;
 const T=THREE;
 const {abs,min,max}=Math;
@@ -19,7 +20,24 @@ function weaponModel(parent,w,level=1){
  const r=group(parent),color=combat.colors[w];
  if(level>=3){for(const x of [-.42,.42]){const fin=orb(r,level>=5?0xffdc74:0xd9edff,x,.13,.18,.1,.24,.38);fin.rotation.z=x>0?-.3:.3}hoop(r,level>=5?gold:cream,0,0,.45,.36,.08)}
  if(level>=5){for(let j=0;j<3;j++){const a=j*TAU/3;rock(r,color,sin(a)*.37,cos(a)*.37,.1,.12,.19,.12)}}
- box(r,0x345777,0,0,.1,.42,.38,.65);orb(r,color,0,0,.26,.26,.28,.35);
+
+ // A hand-held shell blaster with lacquered housing, brass fins and a recessed pearl.
+ box(r,0x2a3050,0,-.183,.025,.201,.47,.246).rotation.x=.29;
+ orb(r,0x112f57,0,0,.159,.246,.25,.486);
+ orb(r,color,0,.014,.194,.228,.255,.396);
+ hoop(r,gold,0,0,.401,.224,.15);
+ for(const side of [-1,1]){
+  orb(r,0xffcf4b,side*.198,.019,.119,.062,.153,.161);
+  orb(r,blue,side*.234,.019,.119,.061,.116,.128);
+  orb(r,color,side*.266,.021,.119,.043,.073,.082)
+ }
+ if(w==='basic'){
+  for(const s of [-1,1]){
+   const fin=orb(r,0x1f9fd5,s*.172,.17,-.057,.069,.189,.226);fin.rotation.x=-.57;fin.rotation.z=-s*.473
+  }
+  cyl(r,0x175896,0,0,.72,.181,.511).rotation.x=PI/2;
+  for(let n=0;n<3;n++)hoop(r,n===2?gold:cream,0,0,.55+n*.123,.178,.128)
+ }
  const count=w==='spread'?3:w==='rapid'?2:1;
  for(let i=0;i<count;i++){
   const barrel=cyl(r,color,(i-(count-1)/2)*.28,0,.66,w==='charge'?.28:.12,w==='charge'?.95:.65);barrel.rotation.x=PI/2;
@@ -37,7 +55,13 @@ function weaponModel(parent,w,level=1){
  }
  if(w==='electric')for(const x of [-.3,.3]){box(r,0xffef99,x,0,.75,.07,.07,.95);orb(r,0xffffff,x,0,1.22,.13)}
  if(w==='homing')for(const x of [-.28,.28]){const rocket=spike(r,0xddffee,x,.2,.9,.16,.5);rocket.rotation.x=PI/2}
- hoop(r,color,0,0,1.04,w==='charge'?.31:.18,.14);pack(r);return r
+ const width=w==='charge'?.31:.18;
+ hoop(r,blue,0,0,.99,width,.28);hoop(r,0xffc545,0,0,1.034,width,.184);
+ hoop(r,color,0,0,1.048,width*.78,.147);
+ orb(r,0x163154,0,0,1.037,width*.709,width*.709,.026);
+ orb(r,color,0,0,1.067,width*.443,width*.443,.042);
+ orb(r,0xfbffff,-width*.145,width*.143,1.112,.024);
+ pack(r);return r
 }
 function clam(g){
  const r=group(g);
@@ -126,21 +150,21 @@ class World{
  constructor(canvas){
   const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});const renderer=context?new T.WebGLRenderer({canvas,context,antialias:true,alpha:false}):new BayRasterizer(canvas);
   this.renderer=renderer;this.quality=0;renderer.outputColorSpace=T.SRGBColorSpace;
-  const scene=this.scene=new T.Scene();scene.background=new T.Color(0x75d3f4);scene.fog=new T.Fog(0x9fe5fc,44,185);
+  const scene=this.scene=new T.Scene();scene.background=new T.Color(0x75d3f4);scene.fog=new T.Fog(0xb0e1fc,36,207);
   this.camera=new T.PerspectiveCamera(54,1,.135,380);
-  const hemi=new T.HemisphereLight(0xfffaff,0xa2adce,1.99);scene.add(hemi);
-  const sun=new T.DirectionalLight(0xfff5e1,2.39);sun.position.set(-40,80,40);scene.add(sun);this.sun=sun;
+  const hemi=this.hemi=new T.HemisphereLight(0xf6f7ff,0xa79bcf,1.77);scene.add(hemi);
+  const sun=new T.DirectionalLight(0xffebce,2.72);sun.position.set(-40,80,40);scene.add(sun);this.sun=sun;
   if(!renderer.software){
    scene.add(sun.target);
    sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00022;sun.shadow.normalBias=.044;sun.shadow.radius=3;
    Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:175});sun.shadow.camera.updateProjectionMatrix();
    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   }
-  const rim=new T.DirectionalLight(0x9cedff,1.172);rim.position.set(14,32,-62);scene.add(rim);
+  const rim=this.rim=new T.DirectionalLight(0x96edff,1.41);rim.position.set(14,32,-62);scene.add(rim);
   economy(!!renderer.software);this.env=atmosphere(scene);this.land=landscape(scene);this.story=sceneStory(scene);this.outer=frontierArt(scene,lit,shadow);this.prism=prismArt(scene,this);this.expeditionArt=modules.expeditionArt.create(scene);
   this.sunlight(scene);
   this.flyer=enemy(scene,'manta');this.flyer.userData.armour.forEach(k=>k.visible=false);
-  this.buoy=group(scene,3,terrain(3,30),30);
+  this.buoy=group(scene,3.54,terrain(3,30),30);this.buoy.scale.setScalar(.78);
   cyl(this.buoy,0xf94d47,0,.719,0,.814,1.32);cyl(this.buoy,cream,0,.79,0,.831,.486);
   orb(this.buoy,gold,0,1.769,0,.527);hoop(this.buoy,cream,0,1.444,0,.86,.117,true);pack(this.buoy);
   this.actors=new Map();this.fx=[];this.center=new T.Vector3();this.yaw=0;this.pitch=0;this.angle=0;this.snap=true;
@@ -159,7 +183,7 @@ class World{
   node.traverse(obj=>{if(obj.isMesh&&obj.material?.isMeshLambertMaterial){obj.castShadow=true;obj.receiveShadow=true}})
  }
  qualityMode(q){
-  this.quality=q;this.detail=1;
+  this.quality=q;this.renderer.quality=q;this.detail=1;
   if(!this.renderer.software)this.renderer.shadowMap.enabled=q!==2;
   this.resize()
  }
@@ -185,7 +209,7 @@ class World{
  }
  cameraStep(game,dt){
   const center=this.center;
-  const p=game.party;let x=0,z=0;
+  const shot=this.photo,p=shot&&shot.focus>=0?[game.party[shot.focus]]:game.party;let x=0,z=0;
   for(let o of p){x+=o.x;z+=o.z}
   x/=p.length;z/=p.length;
   const floors=p.map(o=>surface(o.x,o.z,o.y));
@@ -201,13 +225,23 @@ class World{
   const fight=game.boss;
   const spread=clamp((breadth-2.25)/9,0,1);
   const widthFit=(breadth+2.25)/(Math.tan(this.camera.fov*PI/360)*this.camera.aspect*.8);
-  const desired=clamp(max(12.1+max(0,breadth-1)*1.58+(fight?3.5:0),p.length>1?widthFit:0),11,82);
+  const desired=clamp(max(9.9+max(0,breadth-1)*1.79+(fight?5.56:0),p.length>1?widthFit:0),10.2,82);
   if(this.snap){this.dist=desired;this.snap=false}
   this.dist+=(desired-this.dist)*(1-Math.exp(-dt*(desired>this.dist?9:4)));
   if(p.length>1)this.dist=max(this.dist,radius*2.42,widthFit*.94);
-  const dist=this.dist,cs=cos(this.yaw),sn=sin(this.yaw),elev=.528+this.pitch+(fight?.29:0)+(p.length-1)*.063;
-  this.camera.position.set(center.x+sn*dist,center.y+dist*elev,center.z+cs*dist);
-  this.camera.lookAt(center.x,center.y+dist*((fight?.19:.246)-spread*.23),center.z);
+  const dist=this.dist,cs=cos(this.yaw),sn=sin(this.yaw),elev=.48+this.pitch+(fight?.338:0)+(p.length-1)*.063;
+  if(shot){
+   const high=Math.max(...p.map(o=>o.y)),low=Math.min(...p.map(o=>o.y));
+   const span=Math.max(.5*(high-low)+2.12,(Math.max(...p.map(o=>distance(o,{x,z})))+1.35)/this.camera.aspect);
+   const length=clamp((span/Math.tan(this.camera.fov*PI/360)+1.55)/shot.zoom,2.77,85);
+   const y=(high+low)*.5+1.79,alt=.206+this.pitch;
+   this.dist=length;center.set(x,low,z);
+   this.camera.position.set(x+sn*length,y+length*alt,z+cs*length);
+   this.camera.lookAt(x,y,z)
+  }else{
+   this.camera.position.set(center.x+sn*dist,center.y+dist*elev,center.z+cs*dist);
+   this.camera.lookAt(center.x,center.y+dist*((fight?.19:.241)-spread*.23),center.z)
+  }
   this.camera.updateMatrixWorld();
   for(const entry of this.land.palms){
    const {o,u,v}=entry;
@@ -239,11 +273,11 @@ class World{
   const i=p.kind??p.id;
   const {m,o,s,boat,beacon,gear}=this.people[i]??(this.people[i]=this.playermodel(p.id,i)),d=o.userData;
   const arm=game.armory(p);
-  if(gear.userData.weapon!==arm.weapon||gear.userData.level!==arm.levels[arm.weapon]){
-   gear.traverse(o=>{if(o.userData.own)o.geometry.dispose()});gear.clear();weaponModel(gear,arm.weapon,arm.levels[arm.weapon]);gear.userData.weapon=arm.weapon;gear.userData.level=arm.levels[arm.weapon]
+  if(gear.userData.weapon!==arm.weapon){
+   gear.traverse(o=>{if(o.userData.own)o.geometry.dispose()});gear.clear();weaponModel(gear,arm.weapon);gear.userData.weapon=arm.weapon;this.sunlight(gear)
   }
   gear.rotation.x=p.arm>0?-.14:0;gear.scale.setScalar(.9+(p.charge||0)*.20);gear.visible=true;
-  gear.position.set(boat&&p.y<.3?.95:.67,boat&&p.y<.3?.84:1.12,.33);
+
   if(p.gliding||p.lift){
    const sail=this.thing('wing'+p.id,()=>{
     const r=group(this.scene);
@@ -272,19 +306,38 @@ class World{
    guard.position.set(p.x,y+.75+sin(t*8)*.319,p.z)
   }
   const scale=p.dash>0?1.08:1;m.scale.set(.98,1,scale);
-  if(boat){boat.visible=sea;boat.userData.prop.rotation.z=t*(3+speed);o.visible=!sea}
+  if(boat){
+   boat.visible=sea;boat.userData.prop.rotation.z=t*(3+speed);
+   const cockpit=sea&&!p.gliding;
+   o.position.y=cockpit?.18:0;o.scale.setScalar(cockpit?.864:1);
+   boat.position.set(0,-.196,.06);boat.rotation.z=.072*sin(t*3);
+   d.legs.forEach(v=>v.visible=!cockpit);d.tail.visible=!cockpit
+  }
+  expression(d,t,run,p.arm);
+  if(this.photo){
+   for(const eye of d.eyes)eye.scale.y=1;
+   if(this.photo.face)m.rotation.y=this.yaw
+  }
   if(d.pod){d.pod.visible=!sea;d.pod.rotation.z=.057*sin(t*4);d.pod.rotation.x=p.dash>0?-.159:0}
-  if(d.tail){d.tail.rotation.y=sin(t*4+cycle*.45)*(.123+run*.254);d.tail.rotation.x=.114+.211*sin(t*4+cycle*.33);if(d.fins)d.fins.rotation.x=.17+sin(t*7+cycle*.44)*.37}
+  if(d.tail){d.tail.rotation.y=(i===0?-.63:.59)*(1-run)+sin(t*4+cycle*.45)*(.127+run*.269);d.tail.rotation.x=.018+.127*sin(t*4+cycle*.33);if(d.fins)d.fins.rotation.x=.17+sin(t*7+cycle*.44)*.37}
   if(d.scarf)d.scarf.rotation.x=sin(t*6)*.19;
   d.arms.forEach((v,j)=>{v.rotation.x=-(p.arm>0?1.35:run*.53)+sin(cycle+j*PI)*.332*run;v.rotation.z=(j?1:-1)*(.58+.42*run)});
   d.legs.forEach((v,j)=>v.rotation.x=sin(cycle+j*PI)*.72*run);
   d.b.rotation.x=p.shellDash>0?t*16:i===0?(sea?.164+.545*run:.18*run):.121*run;
-  d.b.position.y=i===0?(sea?-.064:.17):abs(sin(cycle))*.13*run;
+  d.b.position.y=i===0?(sea?-.064:.144):abs(sin(cycle))*.13*run;
   if(i===3)d.b.rotation.z=.125*sin(cycle)*run;
-  if(i===0){d.b.position.z=-.38*run;d.b.rotation.y=run<.08&&p.angle===0?-.41:0}
+  if(i>0)d.b.rotation.y=run<.08&&p.angle===0?.193+.031*sin(t):0;
+  if(i===0){d.b.position.z=-.38*run;d.b.rotation.y=run<.08&&p.angle===0?-.37:0}
+  if(this.photo?.face)d.b.rotation.y=i?.186:-.217;
+  // Keep the receiver in the character's hand through every gait, attack and pose.
+  const hand=d.arms[1];hand.updateMatrix();d.b.updateMatrix();o.updateMatrix();
+  gear.position.set(0,i===2?-.417:i===3?-.404:-.624,i===2?.265:i===3?.089:.314);
+  gear.position.applyMatrix4(hand.matrix).applyMatrix4(d.b.matrix).applyMatrix4(o.matrix);
+  gear.position.y+=i===2?.053:.161;gear.position.z+=.063;gear.visible=!(p.shellDash>0);
+  if(boat&&sea)gear.position.set(.89,1.06,.77);
   s.position.set(p.x,floor+.054,p.z);
-  s.visible=true;s.scale.set(1.03,.916+run*.32,1);
-  beacon.position.set(p.x,y+3.36,p.z);beacon.visible=game.party.length>1;
+  s.visible=true;s.scale.set(1.49,1.31+run*.28,1);
+  beacon.position.set(p.x,y+(i===0?4:i===1?3.9:3.47),p.z);beacon.visible=game.party.length>1&&!this.photo;
   if(sea&&run>.44&&p.ground&&this.wake&&dt>0){
    for(let j of [-1,1])this.scatter(p.x-1.11*sin(p.angle)+j*.687*cos(p.angle),.163,p.z-1.11*cos(p.angle)-j*.687*sin(p.angle),0xebffff,p.dash>0?3:1,.412);
   }
@@ -295,13 +348,13 @@ class World{
  }
  enemyStep(e,game,t){
   if(!this.enemies.has(e.id)){
-   const r=e.voyageProp?modules.expeditionArt.prop(this.scene):e.zone>=10?guardian(this.scene,e.kind):enemy(this.scene,e.kind),s=shadow(this.scene,0,0,0,.872*e.size);
+   const r=(e.voyageProp||e.campaignProp)?modules.expeditionArt.prop(this.scene):e.zone>=10?guardian(this.scene,e.kind):enemy(this.scene,e.kind),s=shadow(this.scene,0,0,0,.872*e.size);
    const bar=group(this.scene),bg=box(bar,bright(0x22234a),0,0,0,2.37,.238,.12),fg=box(bar,bright(0xff6473),0,0,.071,2.21,.153,.083);
    const ward=orb(this.scene,bright(0xe65afa,.25),0,0,0,4.87);
    this.sunlight(r);this.enemies.set(e.id,{r,s,bar,fg,ward})
   }
   const {r,s,bar,fg,ward}=this.enemies.get(e.id),floor=surface(e.x,e.z),visible=e.hp>0&&distance(e,game.lead)<81;
-  r.visible=s.visible=visible;bar.visible=visible&&!e.boss&&(e.active||e.hp<e.max);ward.visible=visible&&(e.kind==='titan'&&game.hasVines()||game.armoured(e));
+  r.visible=s.visible=visible;bar.visible=visible&&!this.photo&&!e.boss&&(e.active||e.hp<e.max);ward.visible=visible&&(e.kind==='titan'&&game.hasVines()||game.armoured(e));
   if(!visible)return;
   r.position.set(e.x,floor+(e.kind==='jelly'?.45:.06)+sin(e.t*3)*.116,e.z);
   r.scale.setScalar(e.size*(e.hit>0?.91:1));r.rotation.y=e.angle;r.rotation.z=sin(t*2.3)*.064+(e.hit>0?.132:0);
@@ -323,6 +376,8 @@ class World{
  }
 
  render(game,dt,paused=false){
+  if(game.campaign)return modules.chapterArt.render(this,game,dt,paused);
+  if(this.chapterScene)modules.chapterArt.leave(this);
   const t=this.clock=(this.clock||0)+dt;
   this.timer+=dt;this.wake=this.timer>.049;if(this.wake)this.timer=0;
   this.cameraStep(game,dt);
@@ -334,6 +389,10 @@ class World{
   this.env.uni.festival.value=night;scene.fog.color.setHex(night?0xffb697:0x9fe5fc);
   if(!night)scene.fog.color.lerp(new T.Color(0xffcb93),heat).lerp(new T.Color(0x958cdc),storm);
   this.outer(game,t,this);this.prism(game,t);this.expeditionArt(game,t);
+  const mood=this.env.uni.tint.value;
+  this.hemi.color.setHex(0xf6f7ff).lerp(new T.Color(0x9c92ff),mood.w*.83);
+  this.sun.color.setHex(0xffefd7).lerp(new T.Color(0xffc9ef),mood.x*.34).lerp(new T.Color(0xc3ceff),mood.w*.94);
+  this.rim.color.setHex(0x95e3ff).lerp(new T.Color(0xffade7),mood.x*.72+mood.w*.99);
   this.flyer.visible=q[9]===3;
   if(this.flyer.visible){
    this.flyer.position.set(game.lead.x+27*sin(t*.17),10+2*sin(t*.57),game.lead.z+27*cos(t*.17));
@@ -341,7 +400,7 @@ class World{
    this.flyer.userData.wings.forEach((v,i)=>v.rotation.z=sin(t*2)*(i?.446:-.446))
   }
   // Keep the cloud ring on the horizon, even over high islands and updrafts.
-  this.land.clouds.position.copy(this.camera.position);
+  this.land.clouds.position.copy(this.camera.position);this.land.hills.position.copy(this.camera.position);
   this.land.clouds.rotation.y=this.renderer.software?0:t*.003;
   p.flower.visible=s.choice===2;p.lanterns.visible=game.won;p.lanterns.position.y=sin(t)*1.3;
   p.swell.visible=s.choice===1;p.swell.scale.setScalar(1+((t*.074)%1));
@@ -362,7 +421,7 @@ class World{
   p.puffer.position.y=3+.241*sin(t*2.8);
   p.naughty.visible=q[4]!==1;p.engine.visible=q[4]>=2;
   for(let m of [p.kai,p.roxy,p.humpty,p.naughty]){
-   const d=distance(m.position,game.lead);m.userData.b.rotation.z=d>33?0:.074*sin(t*2.3);
+   const d=distance(m.position,game.lead);m.userData.b.rotation.z=d>33?0:.074*sin(t*2.3);if(d<65)expression(m.userData,t);
    m.visible=d<64&&(m!==p.naughty||q[4]!==1)
   }
   p.kai.visible=false;
@@ -413,6 +472,7 @@ class World{
    const d=f.userData;d.t-=dt;d.vy-=12*dt;f.position.x+=d.vx*dt;f.position.y+=d.vy*dt;f.position.z+=d.vz*dt;
    f.scale.setScalar(d.r*min(1,d.t*4));if(d.t<0)f.visible=false
   }
+  this.env.reflection(this.renderer,this.camera,this.quality===1);
   this.renderer.render(scene,this.camera)
  }
  combatArt(game,t){

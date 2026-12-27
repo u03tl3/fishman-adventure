@@ -9,8 +9,8 @@ const $=s=>document.querySelector(s),byId=id=>document.getElementById(id);
 const {abs,sin,cos,min,max,hypot}=Math;
 
 const icon=(name)=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
-const slot='fishman.twintides.duo.4',store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},load=k=>{try{return JSON.parse(localStorage.getItem(k)??localStorage.getItem(k.replace('duo.4.','duo.3.'))??localStorage.getItem(k.replace('duo.4.','duo.2.')))}catch{return null}};
-let game,view,saved=load(slot)||load('fishman.twintides.duo.3')||load('fishman.twintides.duo.2'),partner=load(slot+'.mate')||saved?.partner||1,mode='menu',from='menu',pick=-1,usingPad=false,muted=!!load(slot+'.mute'),lastSave=0,saving=true;
+const slot='fishman.twintides.chapters.1',store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},load=k=>{try{return JSON.parse(localStorage.getItem(k)??localStorage.getItem(k.replace('duo.4.','duo.3.'))??localStorage.getItem(k.replace('duo.4.','duo.2.')))}catch{return null}};
+let game,view,saved=load(slot)||load('fishman.twintides.duo.4')||load('fishman.twintides.duo.3')||load('fishman.twintides.duo.2'),partner=load(slot+'.mate')||saved?.partner||1,mode='menu',from='menu',pick=-1,usingPad=false,muted=!!load(slot+'.mute'),lastSave=0,saving=true;
 const overlay=$('#overlay'),panel=$('#panel'),canvas=$('#ocean'),hud=$('#hud');
 const ports=new TwinPads(!!load(slot+'.swap'),load(slot+'.padcfg')||[]);
 let remap=null,remapUntil=0,glass=load(slot+'.glass')??.20;
@@ -119,12 +119,14 @@ function show(m,title,html,close=true){
  if(usingPad&&m!=='help')select(0)
 }
 function resume(){
+ if(game?.campaign?.result){chapterResult();return}
  if(!game){menu();return}
  mode='play';pick=-1;overlay.hidden=true;$('#tools').hidden=hud.hidden=false;$('#pause').hidden=false;clearInput();canvas.focus({preventScroll:true});sound()
 }
 function back(){
  if(mode==='story'){next();return}
  if(mode==='decision')return;
+ if(mode==='chapter-clear'){chapterMenu();return}
  if(mode==='gear'){resume();return}
  if(mode==='remap'){remap=null;partyMenu();return}
  if(mode==='backup'||mode==='loadbackup'||mode==='confirm'||(['crew','help'].includes(mode)&&from==='pause')){pause();return}
@@ -132,6 +134,7 @@ function back(){
 }
 function pause(lostPad=false){
  if(!game||game.modal)return;
+ if(game.campaign){save();return show('pause','Chapter paused','<p>'+game.campaign.data.name+' · Act '+(game.campaign.act+1)+'/3</p><div class="stack">'+btn('Resume','play','gold')+btn('Chapters & medals','chapters')+btn('Skills & gear','gear')+btn('Controllers','crew')+btn('Field guide','help')+btn('Retry this act','retry-act')+btn('Save files','backup')+btn('Title screen','menu')+'</div><small>Checkpoints save between acts. Upgrades and hidden crests are kept.</small>')}
  save();show('pause',lostPad===true?'Pad disconnected':'Adventure paused',
  (lostPad===true?'<p>Reconnect and press a button, or use the keyboard. Check Controllers to see both players.</p>':'')+'<small>'+game.clues+'/3 calls · '+game.keys+'/3 beacons · '+game.s.shells.length+' / 74 shells</small><div class="stack">'+
  btn('Resume','play','gold')+btn(icon('map')+'Sea chart','chart')+btn(icon('game')+'Controllers','crew')+btn(icon('map')+'Field guide','help')+btn('Skills & gear','gear')+btn('Expeditions & reactions','voyages')+
@@ -142,11 +145,11 @@ function how(){
  const rows=[
  ['Move','Left stick','WASD','Arrows'],['Jump','A','Space','L'],['Dash','B','Shift','O'],['Shoot','X / RT','J','K'],['Hero skill','LT','H',';'],['Weapon','LS or ← →','G',']'],['Skills & gear','D-pad ↓','V','V'],['Use','Y','E','P'],['Twin Tide','LB','U','I'],['Rejoin','RB','T','N'],['Look','Right stick','Q / R','Drag'],['Map','View','M','M'],['Pause','Menu','Esc','Esc']
  ];
- show('help','Field guide','<p>Explore 68 islands. Open the chart and choose Prism Sea to ride a current straight to any guardian. Tap the map to set your own course.</p>'+
+ show('help','Field guide','<p>Ten focused chapters, each with three acts. Complete the challenge and bring both heroes to the glowing exit. Choose chapters with M or View. Cleared chapters unlock a harder Remix.</p>'+
  '<table><tr><th>Action</th><th>Xbox</th><th>P1</th><th>P2</th></tr>'+rows.map(([t,b,p,q])=>'<tr><td>'+t+'</td><td>'+(b.length<3?padButton(b):b)+'</td><td>'+p+'</td><td>'+q+'</td></tr>').join('')+'</table>'+
  '<h3>Flying & skill upgrades</h3>Hold jump to glide. Ride white wind spirals to climb higher. Swim in open water to pick up speed. Open Skills & gear to spend stars on each hero and choose a specialisation at level 3. Defeat bosses to earn a relic for both players.'+
  '<h3>Fight together</h3>Hold X or RT to fire at the nearest enemy. Hold and release to charge the Charge Cannon. Press LT for your hero’s special power. Press LS or D-pad left/right to switch weapons. Hit enemies to charge Twin Tide. When full, both press LB within four seconds to heal, shield and fire faster. RB brings you back to your partner if you stray over 9 m away. Beyond 25 m, your crew automatically catches up without stopping movement.'+
- '<h3>Explore</h3>Defeat champions to earn weapons. Each player gets a separate weapon drop. Pick up your own P1 or P2 reward. Replay a champion for upgrades up to Lv.5. Every five shells improve both equipped weapons. Every seven give you a heart. Visit the red buoy at Beacon Cay to heal. Unlock fast travel by visiting an island. Either hero can interact.'+
+ '<h3>Chapters & medals</h3>Each act hides a crest on an optional raised route. Completing a chapter awards a weapon to both players. Medals reward first clear, all three crests, and a fast clear without taking damage. Each new medal grants stars once. Bosses change attacks twice; destroy their shield cores before attacking again. You can spend stars to upgrade weapons as well as hero skills.'+
  '<h3>Controller tips</h3>Connect one or two Xbox controllers to your device and press a button on each. Use the D-pad or left stick to select, A to confirm and B to go back. Press the right stick to centre the camera.'+
  '<h3>Touch</h3>Each half of a wide touch screen has its own stick and action buttons. Drag the sea to look around. The portraits and controller settings identify your partner.'+
  row(btn('Back','back','gold')))
@@ -174,6 +177,7 @@ function decision(){
  show('decision','The last turn','<p>The pump has stopped. Barky and Naughty are safe. How will Fishman bring the water home?</p><div class="stack">'+btn('Open the floodgates','end1','gold')+btn('Water the great tree','end2')+'</div>',false)
 }
 function board(canvas,mini=false){
+ if(game.campaign)return chapterBoard(canvas);
  const c=canvas.getContext('2d'),n=canvas.width,sz=n/256,z0=mini?game.lead.z:0,x0=mini?game.lead.x:0;
  const scale=mini?1.6:.4,angle=mini?view.yaw:0;
  c.setTransform(sz,0,0,sz,0,0);const sea=c.createLinearGradient(0,0,0,256);
@@ -215,6 +219,7 @@ function board(canvas,mini=false){
 }
 let mapPage=0;
 function chart(page){
+ if(game?.campaign)return chapterMenu();
  if(!game||game.modal)return;
  if(typeof page!=='number')page=Number(game.s.tracked>=10);
  mapPage=page;
@@ -248,6 +253,28 @@ function voyagesMenu(){
  ['Fire Spiral','Shoot Gale Cutter through Roxy’s Ember Trail or a burning pool to leave a fiery vortex.']
  ].map(([n,t],i)=>'<section><b>'+(game.s.reactions.includes(['storm','shatter','spiral'][i])?'✓ ':'')+n+'</b><p>'+t+'</p></section>').join('')+'</div>'+row((game.voyage?btn('Leave current expedition','leave-voyage'):'')+btn('Back to adventure','play','gold')))
 }
+function chapterMenu(){
+ if(!game?.campaign)return;
+ const c=game.s.campaign;
+ show('chapters','Star Chapters','<p>Follow the story through ten chapters. Each contains three acts, one boss and three hidden crests.</p><div class="chapterGrid">'+modules.campaign.chapters.map((d,i)=>{
+  const open=i===0||c.clears[i-1],cleared=c.clears[i],stars=[1,2,4].filter(bit=>c.medals[i]&bit).length;
+  return '<section class="chapterCard theme-'+d.theme+' '+(!open?'locked':'')+'"><small>'+String(i+1).padStart(2,'0')+' · '+d.tag+'</small><h3>'+d.name+'</h3><p>'+d.acts.map(a=>({sequence:'Rune puzzle',reactor:'Break the cores',defend:'Defend',climb:'Platform climb',rescue:'Rescue',escort:'Escort',platform:'Moving bridge',relay:'Co-op relays',stealth:'Stealth',run:'Current race',escape:'Escape',gauntlet:'Elite waves',boss:'Boss battle'})[a]).join(' → ')+'</p><span>'+('★'.repeat(stars)+'☆'.repeat(3-stars))+' · '+c.crests.slice(i*3,i*3+3).filter(Boolean).length+'/3 crests'+(c.best[i]?' · Best '+Math.round(c.best[i])+'s':'')+'</span><div class="row"><button data-do="chapter:'+i+'" '+(!open?'disabled':'')+' class="'+(open?'gold':'blue')+'">'+(open?cleared?'Replay chapter':'Start chapter':'Finish chapter '+i)+'</button>'+(cleared?btn((c.remixes[i]?'✓ ':'')+'Remix','remix:'+i):'')+'</div></section>';
+ }).join('')+'</div>'+row(btn(game.campaign.result?'Back to title':'Continue current act',game.campaign.result?'menu':'play','gold')+btn('Skills & gear','gear')));
+}
+function chapterResult(){
+ const c=game.campaign,r=c.resultData;
+ show('chapter-clear',c.chapter===9?'The light is restored!':'Chapter complete!','<p>'+c.data.name+' · '+Math.round(r.time)+' seconds</p><div class="resultMedals">'+[['CLEAR',1],['ALL CRESTS',2],['FAST & FLAWLESS',4]].map(([label,bit])=>'<span class="'+(r.earned&bit?'won':'')+'">★<small>'+label+'</small></span>').join('')+'</div><p>'+(r.first?combat.labels[r.weapon]+' unlocked for both heroes. ':'')+'+'+r.newStars+' skill stars for each hero.</p><p>Remix is unlocked: tougher enemies and faster boss patterns.</p>'+row(btn(c.chapter===9?'Chapter select':'Next chapter','next-chapter','gold')+btn('Replay chapter','chapter:'+c.chapter)+btn('Skills & gear','gear')+btn('All chapters','chapters')),false);
+}
+function chapterBoard(canvas){
+ const a=canvas.getContext('2d'),n=canvas.width,c=game.campaign;a.clearRect(0,0,n,n);a.fillStyle='#153348';a.fillRect(0,0,n,n);
+ const px=x=>n*(.5+x/65),pz=z=>n*(.88+(z-16)/120);
+ a.fillStyle='#648494';for(const [x,z,w,d] of c.floors)a.fillRect(px(x-w/2),pz(z-d/2),n*w/65,n*d/120);
+ a.fillStyle='#cbb68c';for(const [x,z,w,d] of blocksForChart())a.fillRect(px(x-w/2),pz(z-d/2),n*w/65,n*d/120);
+ const dot=(x,z,r,color)=>{a.fillStyle=color;a.beginPath();a.arc(px(x),pz(z),r,0,Math.PI*2);a.fill()};
+ const o=game.objective();dot(o.x,o.z,n*.027,'#ffd56b');for(const p of game.party)dot(p.x,p.z,n*.022,p.id?'#dcaaff':'#8cffff');
+ a.fillStyle='#fff7d9';a.font='bold '+Math.round(n*.065)+'px Arial';a.textAlign='center';a.fillText('ACT '+(c.act+1)+' / 3',n/2,n*.97);
+}
+function blocksForChart(){return modules.ocean.blocks}
 let gearPage=0;
 const weaponNotes={basic:'Bubble shots split at Lv.3 and explode at Lv.5.',rapid:'Twin pulses split at Lv.3 and pierce at Lv.5.',spread:'A wide volley of five, seven or nine shots.',charge:'Hold fire and release to launch an explosive shot.',homing:'Rockets chase nearby foes.',electric:'Lightning jumps between enemies.'};
 for(const [id,title,tint,tip] of Object.values(combat.relics))weaponNotes[id]=tip;
@@ -260,7 +287,7 @@ function gearMenu(page=0,focus){
   const a=game.armory(p),k=p.kind,m=game.s.mastery[k],lv=m.level,cost=prices[lv];
   const head='<section class="skillcard"><header><i class="face '+portraits[k]+'"></i><div><h3>P'+(p.id+1)+' · '+names[k]+'</h3><span>'+(page===0?'★ '+m.stars+(m.stars===1?' star':' stars'):a.owned.length+' / '+weapons.length+' weapons')+'</span></div></header>';
   if(page===1){
-   return head+'<div class="weaponList">'+a.owned.map(w=>'<button data-do="equip:'+p.id+':'+w+'" class="'+(a.weapon===w?'equipped':'')+'"><span><i style="background:#'+combat.colors[w].toString(16).padStart(6,'0')+'"></i>'+labels[w]+'</span><b>Lv.'+a.levels[w]+'</b></button>').join('')+'</div><small>'+weaponNotes[a.weapon]+'</small></section>'
+   return head+'<div class="weaponList">'+a.owned.map(w=>'<button data-do="equip:'+p.id+':'+w+'" class="'+(a.weapon===w?'equipped':'')+'"><span><i style="background:#'+combat.colors[w].toString(16).padStart(6,'0')+'"></i>'+labels[w]+'</span><b>Lv.'+a.levels[w]+'</b></button>').join('')+'</div><small>'+weaponNotes[a.weapon]+'</small>'+(game.campaign&&a.levels[a.weapon]<5?(m.stars>=3?btn('Upgrade weapon · 3 ★','forge:'+p.id,'gold'):'<small>Need '+(3-m.stars)+' more ★ to upgrade</small>'):'')+'</section>'
   }
   return head+'<div class="skillname">'+skills[k]+' <b>Lv.'+lv+'</b></div><div class="rankDots">'+[1,2,3,4,5].map(i=>'<i class="'+(lv>=i?'lit':'')+'"></i>').join('')+'</div>'+
   '<p>'+ranks[k][0]+'</p><small>'+passives[k]+'</small>'+
@@ -270,14 +297,15 @@ function gearMenu(page=0,focus){
   '<details><summary>All five levels</summary>'+ranks[k].map((r,i)=>'<small>'+(i<lv?'✓ ':'')+(i+1)+' · '+r+'</small>').join('')+'</details></section>'
  }).join('');
  const bosses=[['Clockwork Bomb Bot',2,'bot'],['Root Titan',4,'titan'],['Tempest Ray',9,'ray'],...wild.guardians.map((a,i)=>[a[3],10+i,a[4]])];
- const hunts='<h3>Boss relics</h3><div class="bounties">'+bosses.map(([title,i,id])=>{
+ let hunts='<h3>Boss relics</h3><div class="bounties">'+bosses.map(([title,i,id])=>{
   const [w,name,,desc]=relics[id],has=game.s.armory[0].owned.includes(w);
   return '<button data-do="boss'+i+'" class="'+(has?'owned':'')+'"><strong>'+(has?'✓ ':'')+name+'</strong><span>'+title+'</span><small>'+desc+'</small></button>'
  }).join('')+'</div><h3>Weapon champions</h3><div class="bounties">'+champions.map(c=>'<button data-do="hunt:'+c.id+'"><strong>'+(game.s.medals.includes(c.id)?'✓ ':'')+labels[c.weapon]+'</strong>'+c.name+'</button>').join('')+'</div>';
+ if(game.campaign)hunts='<div class="chapterRewards">'+modules.campaign.chapters.map((c,i)=>'<section><b>'+(game.s.campaign.clears[i]?'✓ ':'')+(i+1)+' · '+c.boss+'</b><p>'+combat.labels[c.weapon]+' · awarded to both heroes</p></section>').join('')+'</div>';
  const guide=['Stars from shells, discoveries and battles go to each hero. Pick a specialisation at Lv.3 and switch it here for free.',
   'Choose a weapon for each player. Every five shells raise both equipped weapons by one level, up to Lv.5.',
   'Select a boss to plot a route. Boss weapons go straight to both players. Pick up each champion drop and replay to upgrade.'][page];
- show('gear','Skills & gear',nav+'<p class="gearTip">'+guide+'</p>'+(page===2?hunts:'<div class="gearGrid">'+cards+'</div>')+row(btn('Back to adventure','play','gold')+btn('Change partner','mate')));
+ show('gear','Skills & gear',nav+'<p class="gearTip">'+(game.campaign?['Hidden crests and chapter medals award stars to every hero. Choose a specialisation at Lv.3.','Choose equipment separately for each hero. Spend three stars to improve the equipped weapon, up to Lv.5.','Each chapter boss awards its weapon to both heroes.'][page]:guide)+'</p>'+(page===2?hunts:'<div class="gearGrid">'+cards+'</div>')+row(btn('Back to adventure','play','gold')+btn('Change partner','mate')));
  if(focus&&usingPad){
   const n=buttons().findIndex(el=>el.dataset.do===focus);select(n<0?page:n)
  }
@@ -324,6 +352,11 @@ function backups(){
  show('backup','Save files','<p>Progress saves automatically on this device. Make a backup before moving the game or switching browsers.</p><div class="stack">'+btn('Save a backup','export','gold')+btn('Load a backup','import')+btn('Back','back')+'</div><small id="result" role="status"></small>')
 }
 function action(id){
+ if(id==='chapters')return chapterMenu();
+ if(id==='retry-act'){game.loadChapterAct();events();resume();return}
+ if(id.startsWith('forge:')){const p=game.party[+id.split(':')[1]],a=game.armory(p),m=game.s.mastery[p.kind];if(m.stars>=3&&a.levels[a.weapon]<5){m.stars-=3;a.levels[a.weapon]++;save()}return gearMenu(1)}
+ if(id.startsWith('chapter:')||id.startsWith('remix:')){const i=+id.split(':')[1];if(i>0&&!game.s.campaign.clears[i-1])return;if(id.startsWith('remix:')&&!game.s.campaign.clears[i])return;game.beginCampaign(i,0,id.startsWith('remix:'));events();resume();return}
+ if(id==='next-chapter'){const i=game.campaign.chapter+1;if(i<10){game.beginCampaign(i,0,false);events();resume()}else chapterMenu();return}
  if(id==='gear')return gearMenu();
  if(id==='mate'){mode='pause';return partyMenu()}
  if(id.startsWith('gear'))return gearMenu(+id.at(-1),id);
@@ -369,7 +402,7 @@ function action(id){
  if(id.startsWith('voyage:')){game.plotVoyage(+id.split(':')[1]);resume();return}
  if(id==='leave-voyage'){game.leaveVoyage();game.voyagePin=null;resume();return}
  if(id==='next')return next();
- if(id==='restart')return show('confirm','Start over?','<p>This replaces your progress across all three seas, including the shells and race record.</p>'+row(btn('Keep playing','back','gold')+btn('Restart','new')));
+ if(id==='restart')return show('confirm','Start over?','<p>This starts a new chapter campaign on this device.</p>'+row(btn('Keep playing','back','gold')+btn('Restart','new')));
  if(id==='new'){save();return start(true)}
  if(id==='travel'){if(game.travel(game.s.tracked)){game.entered=game.s.tracked;events();resume()}return}
  if(id==='go'&&!game.s.waypoint)game.track(game.s.tracked,true);
@@ -393,15 +426,16 @@ panel.onclick=e=>{const b=e.target.closest('button');if(b)action(b.dataset.do)};
 overlay.onclick=e=>{if(e.target===overlay&&mode!=='story')back()};
 $('#help').onclick=how;$('#crew').onclick=partyMenu;$('#mini').onclick=$('#objective').onclick=chart;$('#pause').onclick=pause;
 $('#start').onclick=()=>start(false);$('#prism').onclick=()=>start(false,true);$('#skills').onclick=()=>gearMenu();
-async function start(fresh,explore=false){
+async function start(fresh,explore=false,legacy=false){
  if(mode==='loading')return;
- sound();mode='loading';clearInput();const fade=$('#fade');fade.textContent='Setting sail…';fade.hidden=false;
+ sound();mode='loading';clearInput();const fade=$('#fade');fade.textContent='Preparing the next chapter…';fade.hidden=false;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  try{
+  modules.campaign.deactivate();
   if(!view)view=new World(canvas);else view.reset();toastUntil=miniAt=0;$('#toast').hidden=true;
-  game=new Adventure(2,fresh?null:saved);game.setPartner(partner);view.qualityMode(quality);lastInput='';applyTouch();
+  game=new Adventure(2,fresh?null:saved);game.setPartner(partner);if(!legacy)game.beginCampaign();view.qualityMode(quality);lastInput='';applyTouch();
   lastSave=0;events();view.render(game,.016);$('#title').hidden=true;
-  if(explore){
+  if(game.campaign){if(explore)chapterMenu();else resume()}else if(explore){
    game.modal=null;game.hunt=null;
    if(game.s.tracked<10&&!game.s.waypoint)game.track(10,true);
    chart(1)
@@ -409,7 +443,7 @@ async function start(fresh,explore=false){
   updateHud(true)
  }catch(e){
   console.error(e);game=null;
-  show('error','Couldn’t open the bay','<p>'+(/WebGL/i.test(String(e))?'This browser could not start WebGL. Use Chrome, Edge or Safari with hardware acceleration enabled.':'Please reload the game and try again.')+'</p><small id="issue"></small>'+row(btn('Back','back','gold')));
+  show('error','Couldn’t open the game','<p>'+(/WebGL/i.test(String(e))?'This browser could not start WebGL. Use Chrome, Edge or Safari with hardware acceleration enabled.':'Please reload the game and try again.')+'</p><small id="issue"></small>'+row(btn('Back','back','gold')));
   $('#issue').textContent=e.message
  }finally{fade.hidden=true}
 }
@@ -437,6 +471,8 @@ function events(){
   else if(e.type==='stars'){game.starTime=game.time+2.25;game.starCount=e.extra}
   else if(e.type==='treasure'){game.treasureTime=game.time+5;game.treasure=e.extra;playEffect('win')}
   else if(e.type==='toast')notice(e.extra);
+  else if(e.type==='chapter-clear')chapterResult();
+  else if(e.type==='chapter'){view.reset();view.snap=true}
   else if(e.type==='choice')decision();
   else if(e.type==='map')chart();
   else {
@@ -485,7 +521,7 @@ function updateHud(force){
   $('#hearts').dataset.hp=hp;$('#hearts').innerHTML=Array.from({length:g.maxHP},(_,i)=>'<i class="'+(i>=s.hp?'empty':'')+'">'+heart+'</i>').join('');
   $('#hearts').setAttribute('aria-label',hp+' hearts')
  }
- set($('#shells'),s.shells.length+'/74');
+ set($('#shells'),g.campaign?s.campaign.crests.slice(g.campaign.chapter*3,g.campaign.chapter*3+3).filter(Boolean).length+'/3 crests':s.shells.length+'/74');
  set($('#level'),g.surge>0?'Shield '+g.surge.toFixed(1)+'s':g.calls?'P'+(g.calls===1?'2':'1')+' · '+Math.ceil(g.call)+'s':g.meter>=100?(pair.every(Boolean)||useTouch()?'Both LB':pair[0]?'LB + I':pair[1]?'U + LB':'U + I'):Math.floor(g.meter)+'%');
  $('#duoGauge em').style.width=(g.surge>0?g.surge*100/4.5:g.meter)+'%';
  $('#duoGauge').classList.toggle('ready',g.meter>=100||g.surge>0);

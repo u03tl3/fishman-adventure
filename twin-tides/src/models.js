@@ -9,7 +9,9 @@ function stylize(shader){
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
   'float rimLight = pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.4);',
   'outgoingLight += rimLight * (0.075+0.105*smoothstep(-.25,.84,normal.y)) * vec3(.79,.92,1.);',
-  'outgoingLight += .17 * pow(max(0.,dot(normal,normalize(vec3(-.39,.68,.67)))),28.);',
+  'float glint = max(0.,dot(normal,normalize(vec3(-.36,.62,.7))));',
+  'outgoingLight += vec3(1.,.865,.656) * (.13 * pow(glint,32.) + .037 * pow(glint,9.));',
+  'outgoingLight = mix(outgoingLight,outgoingLight/(1.0+.24*max(outgoingLight-.67,vec3(0.))),.57);',
   '#include <opaque_fragment>'
  ].join('\n'));
 }
@@ -71,44 +73,6 @@ function eyes(g,y,z,gap,r,angry=false){
   if(angry)orb(o,0x381e31,0,r*.96,r*.75,r*1.32,r*.27,r*.31).rotation.z=i*.36;
  }
 }
-function boy(g,kai=false,bad=false){
- const hair=kai?0x182444:bad?0xa13325:0x552319;
- ball(g,skin,0,0,0,.785,.736,.724);ball(g,0xffb382,0,-.17,.16,.742,.565,.594);
- for(const i of [-1,1]){
-  orb(g,skin,i*.74,-.08,.015,.17,.22,.11);orb(g,0xef875d,i*.79,-.08,.094,.084,.112,.04);
-  orb(g,0xff9371,i*.48,-.205,.563,.128,.057,.032).rotation.y=i*.57;
-  line(g,hair,[[i*.15,.238,.69],[i*.326,.305,.61],[i*.482,.254,.51]],.033,5);
- }
- eyes(g,-.012,.657,.285,.172,bad);
- orb(g,skin,0,-.168,.744,.077,.055,.07);
- line(g,0x762d23,[[-.183,-.285,.727],[-.116,-.338,.735],[0,-.357,.741],[.116,-.338,.735],[.183,-.285,.727]],.024,12);
- ball(g,hair,0,.22,-.164,.856,.756,.738);
- for(let i=0;i<11;i++){
-  const a=i/11*TAU;orb(g,i%2?hair:kai?0x252a47:bad?0xb63b23:0x692c19,sin(a)*.624,.22+.31*cos(a),cos(a)*.63-.15,.27,.39,.295).rotation.z=-.42+i*.18
- }
- for(let i=-1;i<=1;i++){
-  const l=group(g,i*.385,.68-Math.abs(i)*.08,.466);
-  l.rotation.z=i===-1?-.7:-1.002;orb(l,hair,0,0,0,.238,.437,.208);
-  spike(l,hair,-.056,-.355,0,.175,.42).rotation.z=2.79
- }
- for(let i=0;i<4;i++){const o=group(g,(i-1.6)*.32,.835,.03);o.rotation.z=-.65-i*.12;orb(o,hair,0,0,0,.25,.42,.29);spike(o,hair,0,.384,0,.166,.33)}
- if(kai){
-  hoop(g,0x152640,0,.44,0,.809,.073,true);
-  for(const i of [-1,1]){
-   const f=group(g,i*.358,.639,.645);f.rotation.x=-.42;f.rotation.y=i*.39;
-   hoop(f,gold,0,0,0,.286,.19);orb(f,0x0282e1,0,0,0,.26,.26,.116);orb(f,0x57f7ff,-.061,.066,.094,.115,.132,.029)
-  }
- }
- if(bad)for(let i=-2;i<=2;i++){const t=spike(g,0x72b73e,i*.307,.89,.41,.19,.55);t.rotation.z=-.4*i}
-}
-function tailFin(g){
- for(let f of [-1,1]){
-  const fin=group(g,0,0,-.04);fin.rotation.y=-f*.76;
-  orb(fin,0x139bdd,0,0,-.5,.255,.11,.73);
-  orb(fin,0x18e9f4,f*.076,.026,-.57,.156,.096,.56);
-  spike(fin,0x26ecf6,-.02,.04,-1.14,.153,.54).rotation.x=-1.52;
- }
-}
 function shark(g,s=1){
  const r=group(g);r.scale.setScalar(s);
  ball(r,0x3398de,0,.71,0,1,.95,1.53);ball(r,cream,0,.45,.28,.92,.676,1.315);
@@ -122,85 +86,11 @@ function shark(g,s=1){
  }
  return pack(r)
 }
-function hero(g,id){
- const r=group(g),b=group(r),parts=group(b),data={b,legs:[],arms:[]};
- if(id===0||id===1||id===4){
-  const h=group(parts,0,1.925,.22);
-  boy(h,id===1,id===4);
-  orb(parts,id===0?skin:id===1?0x1465b7:0x638d22,0,.969,.034,.444,.6,.423);
-  const col=id===4?0x8e5a36:id===1?gold:scarlet;
-  hoop(parts,col,0,1.334,.108,.416,.29,true);orb(parts,col,.016,1.224,.502,.123);
-  for(let i of [-1,1]){
-   const arm=group(b,i*.406,1.161,.105);
-   arm.rotation.z=i*.613;
-   orb(arm,id===0?skin:id===1?0x2066a3:0x80a423,0,-.285,0,.132,.351,.145);
-   orb(arm,id===1?blue:skin,0,-.576,0,.169,.186,.166);orb(arm,skin,0,-.516,.134,.078);
-   if(id===1)hoop(arm,gold,0,-.446,0,.155,.245,true);
-   data.arms.push(pack(arm))
-  }
-  if(id===0){
-   const scarf=group(b,-.315,1.335,-.246);data.scarf=scarf;
-   for(let i=0;i<2;i++){
-    const s=orb(scarf,i?0xe22024:0xff3635,-.233+i*.15,.019+i*.2,-.469,.16,.084,.593);s.rotation.set(.19+i*.29,.44-i*.17,.32)
-   }
-   pack(scarf);orb(parts,0x0cccd6,0,.638,-.14,.518,.375,.664);
-   const tail=group(b,0,.618,-.467);data.tail=tail;
-   for(let j=0;j<5;j++){
-    const h=.363-.049*j;
-    orb(tail,[0x09afb9,0x03adc9,0x0083d5,0x086dc9,0x0a7ecd][j],0,-.048*sin(j),-j*.27,h*1.14,h,.416);
-    for(let i of [-1,1])orb(tail,j%2?0x0db6db:0x38dfea,i*h*.67,h*.631,-j*.27,.128,.076,.157)
-   }
-   data.fins=group(tail,0,.053,-1.45);tailFin(data.fins);
-   const fin=data.fins;tail.remove(fin);pack(tail);tail.add(pack(fin));
-   const pod=group(r);data.pod=pod;
-   orb(pod,0x163d67,0,.315,-.36,1.03,.274,1.343);
-   orb(pod,0xd3f7ff,0,.414,-.36,1.047,.212,1.34);
-   hoop(pod,0x0de9ff,0,.27,-.32,.93,.079,true).scale.y*=1.33;
-   for(let i of [-1,1]){
-    orb(pod,0xffb328,i*.943,.4,-.746,.219,.228,.62);
-    hoop(pod,blue,i*.943,.4,-1.198,.161,.32);orb(pod,0x0cffff,i*.943,.4,-1.264,.138,.138,.075)
-   }pack(pod);
-  }else{
-   orb(parts,blue,0,.575,0,.434,.298,.387);
-   box(parts,gold,0,.68,.407,.22,.135,.057);
-   if(id===1){box(parts,blue,0,1,-.401,.777,.747,.258);orb(parts,0x228eef,0,1,-.556,.326,.34,.101)}
-  }
- }else if(id===2){
-  orb(parts,0x52bb56,0,.982,-.15,.823,.866,.78);orb(parts,0xffde96,0,.886,.176,.627,.705,.636);
-  ball(parts,0x67c54b,0,1.911,.267,.904,.879,.871);
-  orb(parts,0xffd697,0,1.607,.884,.803,.34,.769);
-  orb(parts,0x701f2c,0,1.798,.933,.83,.219,.737);
-  orb(parts,0x70cf49,0,2.025,.99,.863,.4,.758);
-  eyes(parts,2.387,.907,.401,.219);
-  for(let i of [-1,1]){
-   orb(parts,0x255c33,i*.24,2.239,1.585,.067,.06,.134);
-   orb(parts,0x60b349,i*.718,1.154,.44,.165,.322,.18).rotation.x=-.49;
-   for(let k=0;k<3;k++)spike(parts,cream,i*(.114+k*.2),1.811,1.642-.054*k,.087,.205).rotation.z=PI;
-  }
-  data.tail=group(b,0,.742,-.65);
-  orb(data.tail,0x489e3e,0,.09,-.873,.419,.406,1.133).rotation.x=.17;
-  for(let j=0;j<6;j++)spike(j<3?parts:data.tail,0xff7c1d,0,j<3?2.77-j*.453:1.04-j*.059,j<3?-.166-j*.248:-.616-(j-3)*.365,.22,.495).rotation.x=-.467;
-  pack(data.tail)
- }else{
-  ball(parts,0xffedc2,0,1.407,.04,.992,1.241,.89);
-  eyes(parts,1.58,.85,.39,.219);orb(parts,0x6a2840,0,1.13,.914,.21,.159,.05);
-  for(let i of [-1,1]){
-   orb(parts,gold,i*.984,1.38,.021,.252,.189,.218);
-   line(parts,0xe68c2c,[[i*.07,2.618,.2],[i*.28,2.45,.42],[i*.485,2.41,.4],[i*.59,2.202,.497]],.028)
-  }
- }
- if(id!==0)for(let i of [-1,1]){
-  const leg=group(b,i*(id===2?.611:.362),.53,0);data.legs.push(leg);
-  orb(leg,id===2?0x418f35:blue,0,-.106,0,.213,.318,.24);
-  orb(leg,id===2?0x78b336:gold,0,-.36,.127,.279,.195,.382);pack(leg)
- }
- pack(parts);r.userData=data;return r
-}
 function sub(g){
  const r=group(g);
  orb(r,gold,0,.695,0,1.09,.881,1.936);orb(r,0xffde46,0,.819,.066,1.08,.844,1.916);
- box(r,gold,0,1.503,-.26,.819,.679,.7);
- line(r,0xd4e7e8,[[0,1.725,-.255],[0,2.2,-.25],[0,2.276,.209]],.11);
+ hoop(r,blue,0,1.496,-.09,.818,.136,true);hoop(r,0xffce33,0,1.531,-.09,.804,.073,true);
+ line(r,0xd4e7e8,[[-.659,1.25,-.851],[-.823,2.054,-.739],[-.823,2.17,-.478]],.11);
  for(let i of [-1,1])for(let j of [-1,0,1]){
   hoop(r,blue,i*.993,.832,j*.75,.248,.251).rotation.y=PI/2;
   orb(r,0x26ceec,i*1.014,.832,j*.75,.093,.239,.239)
@@ -284,4 +174,4 @@ function enemy(g,kind){
  return pack(r)
 }
 
-return {economy,group,mesh,orb,ball,box,rock,cyl,spike,hoop,line,pack,sin,cos,PI,TAU,blue,cream,scarlet,gold,hero,sub,shark,enemy}})();
+return {economy,group,mesh,orb,ball,box,rock,cyl,spike,hoop,line,pack,sin,cos,PI,TAU,blue,cream,scarlet,gold,sub,shark,enemy}})();

@@ -1,49 +1,53 @@
-FISHMAN 3D — TWIN TIDES: PRISM VOYAGES
-Open Adventure update · two players · 68 islands · 18 story areas
+FISHMAN 3D — TWIN TIDES: STAR CHAPTERS
+Ten focused chapters · thirty acts · two-player campaign
 
-WINDOWS: Extract All, open the extracted folder, then open Fishman.exe.
-The supplied launcher opens the local game in its own Edge or Chrome window.
-This is a portable offline browser-powered game. Alternatively, open the HTML
-in Edge or Chrome; on a Mac, use Chrome. No server or login is needed.
+PLAY
+Choose Play together to start or continue. Choose a chapter to open the stage book.
+This edition starts in Kai's Laboratory, with a clear route and an act objective.
+Complete the challenge, bring BOTH heroes to the glowing exit, then press Use.
+Every chapter has three acts and ends with a boss. Completing a chapter unlocks
+its successor and a harder Remix, with stronger enemies and extra pulse hazards.
 
-WHAT'S NEW
-The Prism Sea is now part of this release: four colourful regions, four guardians
-with changing attack phases, four island trials, updrafts, gliding, sea currents,
-map pins and seven boss relic weapons. The original ten story areas remain.
-The world has smoother character models, rim highlights, animated guardian models,
-more detailed scenery, visible weapon evolution at levels 3 and 5, and new effects.
+WINDOWS DOWNLOAD
+Extract All, open the extracted folder, then open Fishman.exe. The supplied
+launcher opens the local game in its own Edge or Chrome window. This is a portable
+offline browser-powered game, not a native engine build. Alternatively open
+Fishman_Twin_Tides.html in Edge or Chrome. No server, login or internet is needed.
 
-Three NEW optional expeditions: Pause > Expeditions & reactions, then Plot a course.
-Reach its diamond compass in the world and press Use to begin.
-- Rescue Convoy: break two anchor locks, protect the moving rescue boat, then
-  fight a boarding captain. Fishman's Bubble Dome also protects the boat.
-- Moonlit Infiltration: avoid rotating searchlights, disable two consoles, then
-  escape to the blue lantern. Shields hide you from the lights; alarms bring
-  sentries. Bronze is still possible after an alarm.
-- Tideglass Foundry: latch two relays within six seconds; coordinate both players,
-  or dash between them. Climb the three platforms and charge the sky lens while
-  jumping the expanding pulse rings.
-Bronze: finish. Silver: finish cleanly (convoy hull at least 5, no stealth alarms,
-no damage at the foundry). Gold: finish cleanly under the board's target time.
-Each new medal awards two skill stars to every hero. First clear upgrades both
-currently equipped weapons. Replaying a medal never duplicates its reward.
-Medals and best times save. Active expedition runs restart after leaving/reloading.
+CHAPTERS
+1. Kai's Laboratory: ordered formula consoles, reactor cores, Reactor Sentinel.
+2. Naughty's Forest: woodland defence, canopy platforms, Thorn Guardian.
+3. Shark Family Rescue: cage locks, Pip escort and ambushes, Reef Marauder.
+4. Roxy's City Battle: broken boulevard, puffer escort, Bomb Captain.
+5. Cloudrail Crossing: moving bridge, timed co-op relays, Zephyr Roc.
+6. Yellow Submarine Prison: searchlights, security sequence, Admiral Clamp.
+7. Sunken Library: rune puzzle, upper mirror lens, Moth of Midnight.
+8. Whirlpool Caverns: current rings, timed escape, Tempest Eel.
+9. Barky's Root Fortress: surveillance, root engines, Crown Guardian.
+10. The Star-Crowned Heart: elite defence, collapsing bridge, Star-Crowned Titan.
+Each act hides a raised side route and one golden crest. Secret routes are optional.
+Defence and escort enemies are capped. Repeated Use cannot spawn duplicate waves.
+At one-third and two-thirds damage, bosses change attacks. At the armour phase,
+shoot BOTH glowing shield cores before attacking the boss again.
 
-ABILITIES AND REACTIONS
-13 weapon families retain distinct firing behaviour. Defeat bosses to give both
-players a new relic. Defeat champions for separate P1 and P2 physical weapon drops;
-collect your own reward. Items disappear after collection; upgrades remain.
-Every five shells improve both equipped weapons. Weapons cap at level 5.
-Hero powers have five ranks and two selectable specialisations at rank 3.
-Open Skills & gear to spend stars earned from discovery, shells, battles and trials.
-- Fishman: Bubble Dome; choose reflected shots or team healing.
-- Kai: Time Flask; choose shattering impact or refreshing the ally's cooldown.
-- Roxy: Thunder Roar; choose a burning field or team speed.
-- Humpty: Shell Dash; choose an impact shockwave or shielding the ally.
-Storm Surge: soak enemies inside Bubble Dome, then hit them with Electric Arc.
-Icebreak: freeze an enemy, then fire Charge Cannon, Fuse Launcher or Solar Mortar.
-Fire Spiral: fire Gale Cutter through an Ember Trail or a burning pool.
-Discovered reactions remain recorded in Expeditions & reactions.
+REWARDS AND ABILITIES
+Both players receive a chapter's weapon on its FIRST completion. Ten chapter
+rewards plus the Bubble Blaster make eleven obtainable weapon families in this
+campaign; the retained engine also contains Homing Pod and Charge Cannon for
+imported saves. First-clear, all-crests, and fast/flawless medals grant two stars
+each once; the first chapter clear gives two extra stars. Each new crest gives
+one star to every hero. Replaying a medal never duplicates its reward.
+Skills & gear lets each player equip weapons independently. Spend three stars to
+raise the equipped weapon one level (maximum five). Weapons visually evolve at
+levels three and five. Each hero skill has five ranks and two specialisations:
+- Fishman: Bubble Dome, with reflected shots or team healing.
+- Kai: Time Flask, with stronger shattering hits or the ally's cooldown reset.
+- Roxy: Thunder Roar, with a burning field or team speed.
+- Humpty: Shell Dash, with impact shockwaves or a shield for the partner.
+Storm Surge: Bubble Dome wets enemies; Electric Arc creates a lightning burst.
+Icebreak: freeze enemies, then hit them with Charge, Fuse or Solar Mortar.
+Fire Spiral: Gale Cutter through Roxy's embers creates a fire vortex.
+The hero cast and v35 weapon/skill identities are preserved in dimensional 3D.
 
 CONTROLS
 Action             Xbox                  P1 keys           P2 keys
@@ -58,31 +62,36 @@ Skills & gear      D-pad down            V                 V
 Twin Tide          LB                    U                 I
 Rejoin partner     RB                    T                 N
 Look               Right stick           Q / R             Drag view
-Map                View                  M                 M
+Chapter book       View                  M                 M
 Pause              Menu                  Esc               Esc
-Touch: Skill casts the hero power; Swap switches weapons. Tap the gear label to
-open Skills & gear. The two transparent control decks remain on by default,
-including with gamepads connected. Controllers lets you adjust opacity or hide them.
+Both transparent touch decks stay visible by default. Controllers allows opacity,
+visibility, seat swaps, partner selection, Joy-Con profiles and button remapping.
+Connect Xbox pads and press a button on each. Connect Joy-Con in the OS first;
+a combined pair is one pad, separate Joy-Con require two OS/browser devices.
+Physical controller hardware was unavailable; device routing is simulated in QA.
 
-Connect Xbox pads and press a button on each. Controllers lets you swap seats,
-select Kai/Roxy/Humpty as P2, choose a Joy-Con profile, and remap six actions.
-Connect Joy-Con through the OS first. A combined pair is one pad; separate Joy-Con
-can serve two players if the OS/browser exposes two devices. Physical Xbox/Joy-Con
-hardware was not available; device routing was tested with simulated gamepads.
+CHECKPOINTS AND SAVES
+Hearts are shared; equipment is independent. A fall returns that hero to a safe
+act checkpoint. Losing all hearts restarts the current act, keeping upgrades and
+found crests. Reloading resumes the current act from its entrance. Chapter times,
+medals, best times, crests and equipment are saved. Finished chapters resume at
+the next chapter. Beyond 25 metres the crew automatically regroups; RB rejoins
+sooner from over 9 metres away. Both heroes are kept in the camera frame.
+This edition uses fishman.twintides.chapters.1. Existing Twin Tides gear can migrate
+from earlier saves; the old open-world save slot is left intact. The original
+v35 2D save format is different. Pause > Save files exports/imports backups.
 
-CO-OP AND SAVES
-Beyond 25 metres the crew safely regroups without stopping movement. RB rejoins
-sooner from over 9 metres away. Equipment remains independent. Hearts are shared.
-The camera keeps both heroes in frame. Cancelled touches and rotation release input.
-This edition uses the Twin Tides v4 save slot and migrates older v3/v2 saves.
-Use Pause > Save files to export a backup before moving browsers or game folders.
-The older ten-area backups and newer Prism Sea backups are accepted.
-The original v35 2D game uses a different save format.
+GRAPHICS
+Newer sculpted Fishman cast with curved hair, fins, cloth, facial expressions and
+hand-mounted weapons. Each chapter has its own architecture, materials, lighting
+and fog. Physical lighting, granular stone, metal highlights, soft shadows and
+instanced rubble enrich the scene. The visual style remains a Fishman cartoon.
+Auto/High/Performance graphics are in Controllers; High costs more GPU time.
 
 DEVELOPMENT
 Source: twin-tides/ in u03tl3/fishman-adventure.
 Build: python twin-tides/tools/build.py --out /absolute/path
-Tests: node twin-tides/tests/gameplay.cjs; node twin-tides/tests/coop.cjs;
-node twin-tides/tests/evolution.cjs; rendered checks in tests/browser.mjs.
-Art, music, sounds and fonts are retained from the user's supplied Twin Tides game.
-Three.js and Nunito licences remain embedded in the offline HTML.
+Tests: gameplay.cjs, coop.cjs, evolution.cjs, chapters.cjs; Playwright browser.mjs
+and chapters-browser.mjs. The legacy world remains in source for compatibility.
+Artwork, music, sounds and fonts originate in the user's supplied Twin Tides.
+No Nintendo assets or music are included. Three.js and font licences stay embedded.

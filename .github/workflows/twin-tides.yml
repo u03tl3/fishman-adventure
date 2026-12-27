@@ -1,4 +1,4 @@
-name: Twin Tides open adventure
+name: Twin Tides chapter campaign
 on:
   push:
     branches: [main, twin-tides-v35-combat]
@@ -20,6 +20,7 @@ jobs:
           node twin-tides/tests/gameplay.cjs
           node twin-tides/tests/coop.cjs
           node twin-tides/tests/evolution.cjs
+          node twin-tides/tests/chapters.cjs
       - name: Install browser
         run: |
           npm install --no-save playwright@1.56.1
@@ -34,6 +35,7 @@ jobs:
           sleep 2
           python3 twin-tides/tools/build.py --out /tmp/twin-offline
           node twin-tides/tests/browser.mjs
+          node twin-tides/tests/chapters-browser.mjs
       - name: Save review images
         if: always()
         uses: actions/upload-artifact@v4

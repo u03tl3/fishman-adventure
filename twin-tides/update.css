@@ -36,3 +36,15 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
  #touch .tcLB,#touch .tcRB{min-height:44px}
 }
 .voyageGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.voyageCard{border:1px solid #78e1ed66;border-radius:20px;padding:18px;background:linear-gradient(145deg,#24768a88,#182f58aa)}.voyageCard p{font-size:.87em}.voyageCard .medal{color:#ffdc81;margin:15px 0}.voyageCard button{width:100%;margin-top:16px}.reactionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.reactionGrid section{padding:14px;border:1px solid #9deafa55;border-radius:15px}.reactionGrid p{font-size:.8em}#panel.voyages{width:min(96vw,1080px)}@media(max-width:700px){.voyageGrid,.reactionGrid{grid-template-columns:1fr}}
+
+/* Star Chapters: a stage book and readable mission results. */
+.edition{margin:0 0 15px;color:#ffe7a7;letter-spacing:.2em;text-shadow:0 2px 6px #14334b;font-weight:900;font-size:clamp(15px,2vw,24px)}
+.edition span{display:block;color:#f5fcff;letter-spacing:.02em;font-weight:600;font-size:.57em;margin-top:7px}
+#panel:has(.chapterGrid){width:min(1100px,96vw);max-width:1100px}
+.chapterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.chapterCard{padding:20px;text-align:left;border:1px solid #ffffff3b;border-radius:20px;background:linear-gradient(125deg,#2c6178,#132e49);box-shadow:inset 0 1px #ffffff38}
+.chapterCard small{color:#c6e8ed;font-size:10px;letter-spacing:.12em}.chapterCard h3{margin:8px 0;color:#fff4d8;font-size:22px}.chapterCard p{font-size:13px;line-height:1.5;margin:6px 0 12px}.chapterCard>span{display:block;color:#ffdd85;font-size:14px}.chapterCard .row{justify-content:flex-start;margin:14px 0 0}.chapterCard button{font-size:13px;min-height:38px;padding:8px 15px}.chapterCard.locked{opacity:.68}.chapterCard button:disabled{opacity:.55;cursor:default}
+.theme-forest{background:linear-gradient(125deg,#42654d,#1b3634)}.theme-city{background:linear-gradient(125deg,#785342,#28394b)}.theme-library,.theme-crown{background:linear-gradient(125deg,#655080,#243152)}.theme-reef{background:linear-gradient(125deg,#266f7c,#173853)}.theme-fortress,.theme-prison{background:linear-gradient(125deg,#535e62,#172a3d)}
+.resultMedals{display:flex;justify-content:center;gap:25px;margin:25px 0}.resultMedals>span{font-size:65px;color:#809299}.resultMedals>span.won{color:#ffd36c;text-shadow:0 0 22px #ffc43755}.resultMedals small{display:block;font-size:10px;letter-spacing:.07em;color:#e3edf2}
+.chapterRewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chapterRewards section{padding:15px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:12px}.chapterRewards p{font-size:13px}
+@media(max-width:600px){.chapterGrid,.chapterRewards{grid-template-columns:1fr}.chapterCard{padding:15px}.resultMedals{gap:14px}.resultMedals>span{font-size:48px}.edition{margin-bottom:8px}}

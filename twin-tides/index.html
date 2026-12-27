@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fishman 3D">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#063766"><title>Fishman 3D · Twin Tides · Prism Voyages</title>
+<meta name="theme-color" content="#063766"><title>Fishman 3D · Twin Tides · Star Chapters</title>
 <link rel="icon" href="assets/8ed11398de7d3a39.webp"><style>@font-face{font-family:Bay;src:url(assets/ad443e47990c5fc4.bin);font-weight:100 1000;font-display:swap}
 :root{--ink:#072959;--panel:#07396a;--sand:#ffda4e;--surf:#74fbff;--pad:clamp(12px,2.4vmin,30px);--edge:max(var(--pad),env(safe-area-inset-left));--ui:clamp(44px,6.9vmin,60px);font:700 16px/1.26 Bay,"Trebuchet MS",system-ui,sans-serif;color:white;background:#0266ab}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -576,7 +576,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -->
-<link rel="stylesheet" href="update.css?v=evolve1"></head><body>
+<link rel="stylesheet" href="update.css?v=chapters1"></head><body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
@@ -599,16 +599,16 @@ THE SOFTWARE.
 <section id="title">
 <div class="sea"></div><div id="twinkles"></div>
 <div class="menu"><h1><img src="assets/58aec88e6224278e.svg" alt="Fishman · Twin Tides"></h1>
-<div class="actions">
+<p class="edition">STAR CHAPTERS <span>10 chapters · 2 heroes · one adventure</span></p><div class="actions">
 <button class="gold" id="start"><svg><use href="#i-play"/></svg><span>Play together</span></button>
-<button id="prism" class="blue"><svg><use href="#i-map"/></svg>Explore Prism Sea</button>
+<button id="prism" class="blue"><svg><use href="#i-map"/></svg>Choose a chapter</button>
 <button id="crew" class="blue"><svg><use href="#i-crew"/></svg><span>Controllers</span></button>
 <button id="help" class="blue"><svg><use href="#i-game"/></svg>Field guide</button>
 </div><div id="seats"></div></div>
 </section>
 <div id="hud" hidden>
 <div class="stats"><div class="portraits"><div class="face fish"></div><div class="face kai" id="mate"></div></div><div><div id="hearts"></div><div class="loot"><svg><use href="#i-shell"/></svg><span id="shells"></span><span id="skill"></span></div></div></div>
-<div id="duoGauge"><div><b>Twin Tide</b><span id="level"></span></div><i><em></em></i></div><button id="mini" aria-label="Open sea chart"><canvas id="miniCanvas" width="320" height="320"></canvas><span><svg><use href="#i-map"/></svg></span></button>
+<div id="duoGauge"><div><b>Twin Tide</b><span id="level"></span></div><i><em></em></i></div><button id="mini" aria-label="Choose a chapter"><canvas id="miniCanvas" width="320" height="320"></canvas><span><svg><use href="#i-map"/></svg></span></button>
 <div id="boss" hidden><label></label><div><i></i></div></div>
 <button id="skills" aria-label="Skills and gear"><span id="info0"></span><span id="info1"></span></button><div id="reward" hidden></div>
 <div id="markers"></div><div id="toast" role="status" hidden></div>
@@ -623,22 +623,26 @@ THE SOFTWARE.
 
 
 
-<script src="src/bootstrap.js?v=evolve1"></script>
-<script src="src/three.js?v=evolve1"></script>
-<script src="src/sfx.js?v=evolve1"></script>
-<script src="src/wild.js?v=evolve1"></script>
-<script src="src/combat.js?v=evolve1"></script>
-<script src="src/saves.js?v=evolve1"></script>
-<script src="src/frontier.js?v=evolve1"></script>
-<script src="src/expeditions.js?v=evolve1"></script>
-<script src="src/ocean.js?v=evolve1"></script>
-<script src="src/models.js?v=evolve1"></script>
-<script src="src/raster.js?v=evolve1"></script>
-<script src="src/scenery.js?v=evolve1"></script>
-<script src="src/isleart.js?v=evolve1"></script>
-<script src="src/prism.js?v=evolve1"></script>
-<script src="src/expedition-art.js?v=evolve1"></script>
-<script src="src/world.js?v=evolve1"></script>
-<script src="src/pads.js?v=evolve1"></script>
-<script src="src/game.js?v=evolve1"></script>
+<script src="src/bootstrap.js?v=chapters1"></script>
+<script src="src/three.js?v=chapters1"></script>
+<script src="src/sfx.js?v=chapters1"></script>
+<script src="src/wild.js?v=chapters1"></script>
+<script src="src/combat.js?v=chapters1"></script>
+<script src="src/saves.js?v=chapters1"></script>
+<script src="src/frontier.js?v=chapters1"></script>
+<script src="src/expeditions.js?v=chapters1"></script>
+<script src="src/ocean.js?v=chapters1"></script>
+<script src="src/campaign.js?v=chapters1"></script>
+<script src="src/models.js?v=chapters1"></script>
+<script src="src/cast.js?v=chapters1"></script>
+<script src="src/detail.js?v=chapters1"></script>
+<script src="src/raster.js?v=chapters1"></script>
+<script src="src/scenery.js?v=chapters1"></script>
+<script src="src/isleart.js?v=chapters1"></script>
+<script src="src/prism.js?v=chapters1"></script>
+<script src="src/expedition-art.js?v=chapters1"></script>
+<script src="src/world.js?v=chapters1"></script>
+<script src="src/chapter-art.js?v=chapters1"></script>
+<script src="src/pads.js?v=chapters1"></script>
+<script src="src/game.js?v=chapters1"></script>
 </body></html>

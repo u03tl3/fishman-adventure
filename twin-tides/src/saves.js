@@ -17,7 +17,7 @@ function readSave(data){
  for(const attr of ['phase','storm'])if([0,1,2].includes(data.flags?.[attr]))flags[attr]=data.flags[attr];
  if(data.flags?.read===true)flags.read=true;
  const {pos,other,partner,hp,progress,visited,shells,defeated,tracked,choice,best,meter}=data;
- return {version:2,pos,other,partner,hp,progress,visited,shells,defeated,tracked,choice,best,meter,flags,
+ return {campaign:modules.campaign?.clean(data.campaign),version:2,pos,other,partner,hp,progress,visited,shells,defeated,tracked,choice,best,meter,flags,
   voyages:modules.expeditions.clean(data.voyages),reactions:Array.isArray(data.reactions)?data.reactions.filter(x=>['storm','shatter','spiral'].includes(x)):[],
   waypoint:point([data.waypoint?.x,data.waypoint?.z])?{x:data.waypoint.x,z:data.waypoint.z}:null,
   phases:Array.from({length:4},(_,i)=>[1,2].includes(data.phases?.[i])?data.phases[i]:0),

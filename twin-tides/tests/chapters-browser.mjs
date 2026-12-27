@@ -1,0 +1,88 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const out=process.env.REVIEW_DIR||'/tmp/twin-tides-review';await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('CHAPTER ERROR',e)});page.on('console',m=>{if(/Shader Error|VALIDATE_STATUS|GL_INVALID/.test(m.text()))errors.push(m.text())});
+await page.goto((process.env.GAME_URL||'http://127.0.0.1:8765/twin-tides/')+'?qa=1',{waitUntil:'networkidle'});
+await page.waitForFunction(()=>window.fishQA);
+await page.screenshot({path:out+'/20-chapter-title.png'});
+await page.locator('#start').click();
+await page.waitForFunction(()=>fishQA.game?.campaign&&fishQA.mode==='play'&&fishQA.game.time>.1,null,{timeout:120000});
+assert.equal(await page.evaluate(()=>fishQA.game.campaign.chapter),0);
+assert.equal(await page.locator('.stick').count(),2);
+assert.equal(await page.locator('.stick').first().isVisible(),true);
+await page.screenshot({path:out+'/21-laboratory.png'});
+await page.evaluate(()=>fishQA.action('chapters'));
+assert.equal(await page.locator('.chapterCard').count(),10);assert.equal(await page.locator('.chapterCard button:disabled').count(),9);
+assert.equal(await page.getByText('Explore Prism Sea',{exact:true}).count(),0);
+await page.screenshot({path:out+'/22-chapter-select.png'});
+await page.locator('[data-do="play"]').click();
+const before=await page.evaluate(()=>fishQA.game.party.map(p=>({x:p.x,z:p.z}))),time=await page.evaluate(()=>fishQA.game.time);
+await page.keyboard.down('KeyW');await page.keyboard.down('ArrowRight');
+await page.waitForFunction(t=>fishQA.game.time>t+.7,time,{timeout:60000});
+await page.keyboard.up('KeyW');await page.keyboard.up('ArrowRight');
+const after=await page.evaluate(()=>fishQA.game.party.map(p=>({x:p.x,z:p.z})));assert(after[0].z<before[0].z-2);assert(after[1].x>before[1].x+2);
+// P2 uses actual keyboard interaction at all three formula consoles.
+for(const [x,z] of [[-3,-40],[-7,-18],[6,-27]]){
+ await page.evaluate(([x,z])=>{const g=fishQA.game;g.teleport(x,z);g.party[1].x=x;g.party[1].z=z;g.immune=999},[x,z]);
+ await page.keyboard.press('KeyP');
+ await page.waitForTimeout(200);
+}
+assert.equal(await page.evaluate(()=>fishQA.game.campaign.done),true);
+await page.evaluate(()=>{const g=fishQA.game;g.teleport(0,-75);g.immune=999});await page.keyboard.press('KeyE');
+await page.waitForFunction(()=>fishQA.game.campaign.act===1,null,{timeout:60000});
+await page.waitForFunction(()=>fishQA.view.chapterScene.serial===fishQA.game.campaign.serial,null,{timeout:60000});
+assert.equal(await page.evaluate(()=>fishQA.game.campaign.type),'reactor');
+// Save and reload a checkpoint through the shipped UI.
+await page.evaluate(()=>fishQA.action('chapters'));await page.locator('[data-do="play"]').click();
+await page.keyboard.press('Escape');
+await page.locator('[data-do="menu"]').click();
+await page.locator('#start').click();
+await page.waitForFunction(()=>fishQA.game?.campaign?.act===1&&fishQA.mode==='play',null,{timeout:60000});
+// Each chapter renders its own scenery; no old world remains visible.
+for(const [i,act,name] of [[1,1,'forest'],[2,1,'reef'],[3,0,'city'],[4,0,'sky'],[5,0,'prison'],[6,1,'library'],[7,0,'cavern'],[8,0,'fortress'],[9,2,'crown']]){
+ await page.evaluate(([i,a])=>{const g=fishQA.game;g.s.campaign.clears.fill(true);g.beginCampaign(i,a,false);g.teleport(0,i===9?-24:-12);g.immune=999;fishQA.resume()},[i,act]);
+ await page.waitForFunction(i=>fishQA.view.chapterScene?.serial===fishQA.game.campaign.serial&&fishQA.game.campaign.chapter===i,i,{timeout:60000});
+ await page.screenshot({path:out+'/chapter-'+name+'.png'});
+ const hidden=await page.evaluate(()=>fishQA.view.chapterLegacy.every(([node])=>!node.visible));assert(hidden,'legacy world visible in '+name);
+}
+// All four sculpted heroes and weapon upgrade UI.
+for(const kind of [1,2,3]){
+ await page.evaluate(k=>{const g=fishQA.game;g.beginCampaign(0,0,false);g.setPartner(k);g.s.mastery.forEach(m=>m.stars=20);g.teleport(0,-5);g.immune=999;fishQA.resume()},kind);
+ await page.waitForTimeout(200);await page.screenshot({path:out+'/crew-'+kind+'.png'});
+}
+await page.evaluate(()=>fishQA.action('gear1'));const beforeLevel=await page.evaluate(()=>fishQA.game.s.armory[1].levels.basic);
+await page.locator('[data-do="forge:1"]').click();assert.equal(await page.evaluate(()=>fishQA.game.s.armory[1].levels.basic),beforeLevel+1);
+await page.screenshot({path:out+'/23-workshop.png'});
+await page.evaluate(()=>{const g=fishQA.game;g.beginCampaign(4,1,false);g.setPartner(1);g.teleport(-4,-17);Object.assign(g.party[1],{x:4,z:-17,y:1.2});g.immune=999;fishQA.resume()});
+await page.keyboard.down('KeyE');await page.keyboard.down('KeyP');
+await page.waitForFunction(()=>fishQA.game.campaign.phase===1,null,{timeout:60000});
+await page.keyboard.up('KeyE');await page.keyboard.up('KeyP');
+// Phase gate and completion overlay use the real browser render/UI path.
+await page.evaluate(()=>{const g=fishQA.game;g.s.campaign.clears[0]=false;g.beginCampaign(0,2,false);g.teleport(0,-27);g.immune=999;g.hurt(g.enemies.find(e=>e.campaignBoss),10000);fishQA.resume()});
+await page.waitForTimeout(200);await page.screenshot({path:out+'/24-boss-shield.png'});
+await page.evaluate(()=>{const g=fishQA.game,b=g.enemies.find(e=>e.campaignBoss);for(const e of g.enemies.filter(e=>e.shieldCore))g.hurt(e,10000);g.hurt(b,10000);g.hurt(b,10000)});
+await page.waitForFunction(()=>fishQA.game.campaign.done,null,{timeout:60000});
+await page.evaluate(()=>fishQA.game.teleport(0,-75));await page.keyboard.press('KeyE');
+await page.waitForFunction(()=>fishQA.mode==='chapter-clear',null,{timeout:60000});
+assert.equal(await page.locator('.resultMedals').count(),1);
+await page.screenshot({path:out+'/25-clear.png'});
+await page.locator('[data-do="next-chapter"]').click();
+assert.equal(await page.evaluate(()=>fishQA.game.campaign.chapter),1);
+for(const [name,width,height] of [['phone',844,390],['portrait',390,844]]){
+ await page.setViewportSize({width,height});await page.waitForTimeout(200);
+ const bounds=await page.locator('.stick,#touch .tc,#touch .skills button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom}}));
+ assert(bounds.every(r=>r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1));
+ await page.evaluate(()=>fishQA.action('chapters'));await page.screenshot({path:out+'/chapter-'+name+'.png'});await page.evaluate(()=>fishQA.action('play'));
+}
+assert.equal(errors.length,0,errors.join('\n'));
+// Offline download defaults to the chapter campaign too.
+await page.goto('file:///tmp/twin-offline/Fishman_Twin_Tides_Open_Adventure.html?qa=1',{waitUntil:'load'});
+await page.waitForFunction(()=>window.fishQA,null,{timeout:60000});await page.evaluate(()=>fishQA.start(true));
+await page.waitForFunction(()=>fishQA.game?.campaign&&fishQA.mode==='play',null,{timeout:120000});
+assert.equal(await page.evaluate(()=>fishQA.view.renderer.software),undefined);
+assert.equal(errors.length,0,errors.join('\n'));
+await fs.writeFile(out+'/chapters-result.json',JSON.stringify({passed:true,errors,checks:['chapter default and ten-card progression','both keyboards','P2 formula consoles','act transition and checkpoint reload','ten distinct chapter scenes','four sculpted heroes','weapon forge','simultaneous co-op relays','boss shield and clear rewards','responsive chapter book','offline chapter build']},null,2));
+await browser.close();console.log('Chapter browser checks passed');
