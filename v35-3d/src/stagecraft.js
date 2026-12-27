@@ -87,7 +87,7 @@ function sky(w,root,p,theme){
  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms,vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 dir;uniform vec3 top,horizon,sunColor;uniform float time,night;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);}
-void main(){vec3 n=normalize(dir);float h=max(0.,n.y);vec3 c=mix(horizon,top,pow(h,.48));vec2 uv=n.xz/max(.08,h)*.6;float cloud=noise(uv*1.9+time*.004)*.6+noise(uv*4.1)*.27+noise(uv*8.2)*.13;float mask=smoothstep(.53,.73,cloud)*smoothstep(0.,.16,h)*(1.-night*.75);c=mix(c,sunColor*.88,mask*.73);float light=max(0.,dot(n,normalize(vec3(-.43,.57,-.62))));c+=sunColor*(pow(light,180.)*.8+pow(light,12.)*.15)*(1.-night*.6);if(n.y<0.)c=mix(horizon*.48,horizon,exp(n.y*4.));gl_FragColor=vec4(c,1.);}`});
+void main(){vec3 n=normalize(dir);float h=max(0.,n.y);vec3 c=mix(horizon,top,pow(h,.48));vec2 uv=n.xz/max(.08,h)*.6;float cloud=noise(uv*1.9+time*.004)*.6+noise(uv*4.1)*.27+noise(uv*8.2)*.13;float mask=smoothstep(.53,.73,cloud)*smoothstep(0.,.16,h)*(1.-night*.75);c=mix(c,sunColor*.88,mask*.73);float light=max(0.,dot(n,normalize(vec3(-.43,.57,-.62))));c+=sunColor*(pow(light,180.)*.8+pow(light,12.)*.15)*(1.-night*.6);if(n.y<0.)c=mix(horizon*.48,horizon,exp(n.y*4.));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
  const m=new T.Mesh(geometry('sky',()=>new T.SphereGeometry(230,32,20)),material);m.frustumCulled=false;m.userData.disposable=true;root.add(m);
  if(!w.renderer.software){
   if(!environments.has(theme)){
@@ -159,7 +159,7 @@ function landscape(g,theme,p,c){
 }
 function water(root,p,theme){
  if(!['reef','cavern','city'].includes(theme))return null;
- const material=new T.ShaderMaterial({uniforms:{time:{value:0},deep:{value:new T.Color(theme==='city'?0x2b5260:0x236b7b)},shallow:{value:new T.Color(p.accent)}},side:T.DoubleSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;uniform float time;uniform vec3 deep,shallow;void main(){float a=sin(pos.x*1.7+time*.7+cos(pos.y*1.2))*sin(pos.y*2.1-time*.5);float b=pow(max(0.,a),12.);vec3 c=mix(deep,shallow,b*.3)+vec3(.05,.09,.11)*sin(pos.x*.3+pos.y*.5+time);gl_FragColor=vec4(c,1.);}`});
+ const material=new T.ShaderMaterial({uniforms:{time:{value:0},deep:{value:new T.Color(theme==='city'?0x2b5260:0x236b7b)},shallow:{value:new T.Color(p.accent)}},side:T.DoubleSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;uniform float time;uniform vec3 deep,shallow;void main(){float a=sin(pos.x*1.7+time*.7+cos(pos.y*1.2))*sin(pos.y*2.1-time*.5);float b=pow(max(0.,a),12.);vec3 c=mix(deep,shallow,b*.3)+vec3(.05,.09,.11)*sin(pos.x*.3+pos.y*.5+time);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
  const m=new T.Mesh(geometry('water',()=>new T.PlaneGeometry(130,160)),material);m.rotation.x=-Math.PI/2;m.position.set(0,-4,-35);m.userData.disposable=true;root.add(m);return m
 }
 function decorate(w,root,c,p){

@@ -496,6 +496,7 @@ class World{
     }
    }
   }
+  if(game.campaign)return;
   for(const c of combat.champions){
    if(distance(c,game.lead)>74)continue;
    const d=game.s.drops.find(d=>d.id===c.id),enemy=game.enemies.find(e=>e.id===c.id&&e.hp>0);

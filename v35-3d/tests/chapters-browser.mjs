@@ -16,6 +16,7 @@ await page.screenshot({path:out+'/startup.png'});assert.equal(await page.evaluat
 assert.equal(await page.evaluate(()=>fishQA.game.campaign.chapter),0);
 assert.equal(await page.locator('.stick').count(),2);
 assert.equal(await page.locator('.stick').first().isVisible(),true);
+assert(await page.evaluate(()=>[...fishQA.view.actors].every(([key,o])=>!key.startsWith('champ-base')||!o.visible)),'retired world pedestals must be absent');
 await page.screenshot({path:out+'/21-laboratory.png'});
 await page.evaluate(()=>fishQA.action('chapters'));
 assert.equal(await page.locator('.chapterCard').count(),10);assert.equal(await page.locator('.chapterCard button:disabled').count(),9);
@@ -55,6 +56,7 @@ for(const [i,act,name] of [[1,1,'forest'],[2,1,'reef'],[3,0,'city'],[4,0,'sky'],
  await page.evaluate(([i,a])=>{const g=fishQA.game;g.s.campaign.clears.fill(true);g.beginCampaign(i,a,false);g.teleport(0,i===9?-24:-12);g.immune=999;fishQA.resume()},[i,act]);
  await page.waitForFunction(i=>fishQA.view.chapterScene?.serial===fishQA.game.campaign.serial&&fishQA.game.campaign.chapter===i,i,{timeout:60000});
  await page.screenshot({path:out+'/chapter-'+name+'.png'});
+ const stats=await page.evaluate(()=>({calls:fishQA.view.renderer.info.render.calls,triangles:fishQA.view.renderer.info.render.triangles,programs:fishQA.view.renderer.info.programs.length}));console.log('SCENE',name,JSON.stringify(stats));assert(stats.calls<300,'excessive draw calls in '+name);
  const hidden=await page.evaluate(()=>fishQA.view.chapterLegacy.every(([node])=>!node.visible));assert(hidden,'legacy world visible in '+name);
 }
 // Browser touch events and simulated Xbox devices route independently in chapter mode.
@@ -101,7 +103,7 @@ for(const [name,width,height] of [['phone',844,390],['portrait',390,844]]){
  await page.setViewportSize({width,height});await page.waitForTimeout(200);
  const bounds=await page.locator('.stick,#touch .tc,#touch .skills button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom}}));
  assert(bounds.every(r=>r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1));
- await page.evaluate(()=>fishQA.action('chapters'));await page.screenshot({path:out+'/chapter-'+name+'.png'});await page.evaluate(()=>fishQA.action('play'));
+ await page.evaluate(()=>fishQA.action('chapters'));await page.waitForTimeout(500);await page.screenshot({path:out+'/chapter-'+name+'.png'});await page.evaluate(()=>fishQA.action('play'));
 }
 assert.equal(errors.length,0,errors.join('\n'));
 // Offline download defaults to the chapter campaign too.

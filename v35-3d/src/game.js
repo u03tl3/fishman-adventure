@@ -177,7 +177,7 @@ function chapterMenu(){
  const c=game.s.campaign;
  show('chapters','Chapter Adventure','<p>Follow the story through ten chapters. Each contains three acts, one boss and three hidden crests.</p><div class="chapterGrid">'+modules.campaign.chapters.map((d,i)=>{
   const open=i===0||c.clears[i-1],cleared=c.clears[i],stars=[1,2,4].filter(bit=>c.medals[i]&bit).length;
-  return '<section class="chapterCard theme-'+d.theme+' '+(!open?'locked':'')+'"><small>'+String(i+1).padStart(2,'0')+' · '+d.tag+'</small><h3>'+d.name+'</h3><p>'+d.acts.map(a=>({sequence:'Rune puzzle',reactor:'Break the cores',defend:'Defend',climb:'Platform climb',rescue:'Rescue',escort:'Escort',platform:'Moving bridge',relay:'Co-op relays',stealth:'Stealth',run:'Current race',escape:'Escape',gauntlet:'Elite waves',boss:'Boss battle'})[a]).join(' → ')+'</p><span>'+('★'.repeat(stars)+'☆'.repeat(3-stars))+' · '+c.crests.slice(i*3,i*3+3).filter(Boolean).length+'/3 crests'+(c.best[i]?' · Best '+Math.round(c.best[i])+'s':'')+'</span><div class="row"><button data-do="chapter:'+i+'" '+(!open?'disabled':'')+' class="'+(open?'gold':'blue')+'">'+(open?cleared?'Replay chapter':'Start chapter':'Finish chapter '+i)+'</button>'+(cleared?btn((c.remixes[i]?'✓ ':'')+'Remix','remix:'+i):'')+'</div></section>';
+  return '<section class="chapterCard theme-'+d.theme+' '+(!open?'locked':'')+'"><small>'+String(i+1).padStart(2,'0')+' · '+d.tag+'</small><h3>'+d.name+'</h3><p>'+d.acts.map(a=>({sequence:'Rune puzzle',reactor:'Break the cores',defend:'Defend',climb:'Platform climb',rescue:'Rescue',escort:'Escort',platform:'Moving bridge',relay:'Co-op relays',stealth:'Stealth',run:'Current race',escape:'Escape',gauntlet:'Elite waves',boss:'Boss battle'})[a]).join(' → ')+'</p><span>'+('★'.repeat(stars)+'☆'.repeat(3-stars))+' · '+c.crests.slice(i*3,i*3+3).filter(Boolean).length+'/3 crests · '+c.trials.slice(i*3,i*3+3).filter(Boolean).length+'/3 skill trials'+(c.best[i]?' · Best '+Math.round(c.best[i])+'s':'')+'</span><div class="row"><button data-do="chapter:'+i+'" '+(!open?'disabled':'')+' class="'+(open?'gold':'blue')+'">'+(open?cleared?'Replay chapter':'Start chapter':'Finish chapter '+i)+'</button>'+(cleared?btn((c.remixes[i]?'✓ ':'')+'Remix','remix:'+i):'')+'</div></section>';
  }).join('')+'</div>'+row(btn(game.campaign.result?'Back to title':'Continue current act',game.campaign.result?'menu':'play','gold')+btn('Skills & gear','gear')));
 }
 function chapterResult(){
@@ -190,7 +190,7 @@ function chapterBoard(canvas){
  a.fillStyle='#648494';for(const [x,z,w,d] of c.floors)a.fillRect(px(x-w/2),pz(z-d/2),n*w/65,n*d/120);
  a.fillStyle='#cbb68c';for(const [x,z,w,d] of blocksForChart())a.fillRect(px(x-w/2),pz(z-d/2),n*w/65,n*d/120);
  const dot=(x,z,r,color)=>{a.fillStyle=color;a.beginPath();a.arc(px(x),pz(z),r,0,Math.PI*2);a.fill()};
- const o=game.objective();dot(o.x,o.z,n*.027,'#ffd56b');for(const p of game.party)dot(p.x,p.z,n*.022,p.id?'#dcaaff':'#8cffff');
+ const o=game.objective();dot(o.x,o.z,n*.027,'#ffd56b');dot(c.trial.x,c.trial.z,n*.022,c.trial.solved?'#6ef5af':'#a2b9ff');for(const p of game.party)dot(p.x,p.z,n*.022,p.id?'#dcaaff':'#8cffff');
  a.fillStyle='#fff7d9';a.font='bold '+Math.round(n*.065)+'px Arial';a.textAlign='center';a.fillText('ACT '+(c.act+1)+' / 3',n/2,n*.97);
 }
 function blocksForChart(){return modules.engine.blocks}
