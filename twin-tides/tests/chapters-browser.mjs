@@ -28,10 +28,10 @@ await page.waitForFunction(t=>fishQA.game.time>t+.7,time,{timeout:60000});
 await page.keyboard.up('KeyW');await page.keyboard.up('ArrowRight');
 const after=await page.evaluate(()=>fishQA.game.party.map(p=>({x:p.x,z:p.z})));assert(after[0].z<before[0].z-2);assert(after[1].x>before[1].x+2);
 // P2 uses actual keyboard interaction at all three formula consoles.
-for(const [x,z] of [[-3,-40],[-7,-18],[6,-27]]){
+for(const [step,[x,z]] of [[-3,-40],[-7,-18],[6,-27]].entries()){
  await page.evaluate(([x,z])=>{const g=fishQA.game;g.teleport(x,z);g.party[1].x=x;g.party[1].z=z;g.immune=999},[x,z]);
  await page.keyboard.press('KeyP');
- await page.waitForTimeout(200);
+ await page.waitForFunction(n=>fishQA.game.campaign.sequence===n,step+1,{timeout:60000});
 }
 assert.equal(await page.evaluate(()=>fishQA.game.campaign.done),true);
 await page.evaluate(()=>{const g=fishQA.game;g.teleport(0,-75);g.immune=999});await page.keyboard.press('KeyE');

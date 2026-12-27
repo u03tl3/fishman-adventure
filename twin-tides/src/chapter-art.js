@@ -26,7 +26,7 @@ function mat(color,kind='stone'){
    s.vertexShader='varying vec3 stonePosition;\n'+s.vertexShader;
    s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n stonePosition=(modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader='varying vec3 stonePosition;\nfloat grain(vec3 p){return fract(sin(dot(floor(p),vec3(127.1,311.7,74.7)))*43758.5453);}\n'+s.fragmentShader;
-   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fleck=grain(stonePosition*48.);float broad=grain(stonePosition*2.7);diffuseColor.rgb*=.91+.12*fleck+.06*broad;');
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fleck=grain(stonePosition*18.);float broad=grain(stonePosition*2.7);diffuseColor.rgb*=.94+.035*fleck+.05*broad;');
    s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(.5-grain(stonePosition*32.))*.17,.25,1.);')
   };m.customProgramCacheKey=()=>kind;
  }
@@ -92,15 +92,19 @@ function build(w,g){
  if(w.chapterScene)dispose(w.chapterScene.root);
  const c=g.campaign,p=themes[c.data.theme],root=group(w.scene),data={root,serial:c.serial,props:[],relays:[],consoles:[],lights:[],rings:[],moving:null,palette:p};w.chapterScene=data;
  const stone=mat(p.stone),floor=mat(p.floor,'ground'),metal=mat(0xc8b282,'metal'),accent=mat(p.accent,'glow'),dark=mat(0x243b50,'metal');
- for(const [x,z,width,depth,y] of c.floors){
-  cube(root,stone,x,y-2.8,z,width,5.6,depth);cube(root,floor,x,y-.12,z,width+.02,.24,depth+.02);
-  // Inlaid seams read as large paving slabs from the gameplay camera.
-  const seam=mat(new T.Color(p.floor).multiplyScalar(.67).getHex());
-  for(let iz=z-depth/2+3;iz<z+depth/2;iz+=3)cube(root,seam,x,y+.009,iz,width,.013,.025);
-  for(let ix=x-width/2+3;ix<x+width/2;ix+=3)cube(root,seam,ix,y+.01,z,.025,.014,depth);
+ // Union the floor rectangles before capping them to avoid coplanar faces at junctions.
+ const xs=[...new Set(c.floors.flatMap(r=>[r[0]-r[2]/2,r[0]+r[2]/2]))].sort((a,b)=>a-b),zs=[...new Set(c.floors.flatMap(r=>[r[1]-r[3]/2,r[1]+r[3]/2]))].sort((a,b)=>a-b);
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
+  const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2,r=c.floors.find(r=>Math.abs(x-r[0])<r[2]/2&&Math.abs(z-r[1])<r[3]/2);if(!r)continue;
+  cube(root,stone,x,r[4]-2.9,z,xs[i+1]-xs[i],5.4,zs[j+1]-zs[j]);cube(root,floor,x,r[4]-.1,z,xs[i+1]-xs[i],.2,zs[j+1]-zs[j]);
+ }
+ const seam=mat(new T.Color(p.floor).multiplyScalar(.74).getHex());
+ for(let x=-12;x<=24;x+=3)for(let z=-81;z<=15;z+=3){
+  const inside=c.floors.some(r=>Math.abs(x+1.5-r[0])<r[2]/2&&Math.abs(z+1.5-r[1])<r[3]/2);if(!inside)continue;
+  cube(root,seam,x,1.207,z+1.5,.018,.012,3);cube(root,seam,x+1.5,1.207,z,3,.012,.018)
  }
  for(const b of blocks){
-  const [x,z,width,depth,height,kind]=b,r=group(root,x,0,z);cube(r,stone,0,(height-1)/2,0,width,height+1,depth);cube(r,mat(kind==='secret'?0xb69b77:p.floor,'ground'),0,height-.1,0,width+.1,.2,depth+.1);
+  const [x,z,width,depth,height,kind]=b,r=group(root,x,0,z);cube(r,stone,0,(height-1.2)/2,0,width,height+.8,depth);cube(r,mat(kind==='secret'?0xb69b77:p.floor,'ground'),0,height-.1,0,width+.1,.2,depth+.1);
   for(const s of [-1,1])cube(r,metal,s*(width/2-.15),height-.18,0,.14,.12,depth);
   if(kind==='moving'){data.moving={r,b};ring(r,accent,0,height-.5,depth/2+.03,1.1);}
  }
@@ -123,7 +127,7 @@ function build(w,g){
  // Entrance and exit arches, with layered stonework and inset luminous channels.
  for(const z of [16,-78]){
   for(const x of [-9,9]){tube(root,stone,x,4.4,z,.95,8.8);tube(root,metal,x,7.7,z,1.12,.28);cube(root,accent,x,4.6,z+.88,.08,4.5,.04)}
-  cube(root,stone,0,8.7,z,20,1,1.6);cube(root,metal,0,8.13,z,18,.12,1.7);
+  if(z<0){cube(root,stone,0,8.7,z,20,1,1.6);cube(root,metal,0,8.13,z,18,.12,1.7)}
  }
  const exit=group(root,0,1.23,-75);ring(exit,metal,0,2.25,0,2.4,.065);data.portal=ring(exit,accent,0,2.25,0,2.23,.035);text(exit,'NEXT ACT',0,5.2,0,4.5);data.exit=exit;
  const cp=group(root,-10,1.2,-44);tube(cp,metal,0,1,0,.16,2);data.check=sphere(cp,accent,0,2.2,0,.4,.6,.4);
