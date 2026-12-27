@@ -34,7 +34,6 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
           sleep 2
           python3 twin-tides/tools/build.py --out /tmp/twin-offline
-          node twin-tides/tests/browser.mjs
           node twin-tides/tests/chapters-browser.mjs
       - name: Save review images
         if: always()

@@ -30,4 +30,7 @@ test('Ordinary movement and single jumps cross the chapter platform route',()=>{
  function leap(x,z){let landed=false;for(let frame=0;frame<180;frame++){const p=g.lead,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),speed=d<.2?0:Math.min(1,d/1.5);g.move(p,{x:dx/Math.max(.01,d)*speed,z:dz/Math.max(.01,d)*speed,jump:frame===0,glide:false},1/60);if(frame>15&&p.ground&&Math.hypot(x-p.x,z-p.z)<.55){landed=true;break}}assert(landed,'unreachable '+x+','+z+' at '+JSON.stringify(g.lead));}
  leap(-6,-25);assert(g.lead.y>=2.4);leap(-4,-30);assert(g.lead.y>=3.8);leap(1,-35);assert(g.lead.y>=3.2);leap(0,-42);assert.equal(g.lead.y,1.2);
 });
+test('Elite caches give separate P1/P2 drops and preserve an uncollected reward after reload',()=>{
+ const g=game(1,1),e=g.enemies.find(e=>e.bonusWeapon);g.hurt(e,10000);at(g.lead,18.7,-47);at(g.party[1],0,-45);g.chapterTick(.01);assert(g.armory(g.lead).owned.includes('charge'));assert(!g.armory(g.party[1]).owned.includes('charge'));const data=readSave(g.saveData());campaign.deactivate();const h=new Adventure(2,data);h.beginCampaign();assert(!h.enemies.some(e=>e.bonusWeapon));at(h.party[1],21.3,-47);h.chapterTick(.01);assert(h.armory(h.party[1]).owned.includes('charge'));assert(h.s.campaign.caches[0].every(Boolean));
+});
 console.log(`\n${passed} chapter gameplay tests passed`);

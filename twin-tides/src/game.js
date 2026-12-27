@@ -432,7 +432,8 @@ async function start(fresh,explore=false,legacy=false){
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  try{
   modules.campaign.deactivate();
-  if(!view)view=new World(canvas);else view.reset();toastUntil=miniAt=0;$('#toast').hidden=true;
+  if(view&&view.chapterOnly!==!legacy){view.renderer.dispose?.();view=null}
+  if(!view)view=new World(canvas,!legacy);else view.reset();toastUntil=miniAt=0;$('#toast').hidden=true;
   game=new Adventure(2,fresh?null:saved);game.setPartner(partner);if(!legacy)game.beginCampaign();view.qualityMode(quality);lastInput='';applyTouch();
   lastSave=0;events();view.render(game,.016);$('#title').hidden=true;
   if(game.campaign){if(explore)chapterMenu();else resume()}else if(explore){

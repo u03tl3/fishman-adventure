@@ -49,6 +49,27 @@ function realistic(node){
   o.material=converted.get(key);o.castShadow=o.receiveShadow=true
  })
 }
+// Merge immutable scenery per material. Detail density should not mean one draw
+// call for every window, paving seam, branch or pipe on a laptop GPU.
+function batchStatic(root,animated){
+ const excluded=new Set(animated.filter(Boolean)),buckets=new Map();root.updateWorldMatrix(true,true);
+ const inv=root.matrixWorld.clone().invert();
+ root.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh||o.material.transparent)return;
+  for(let p=o;p&&p!==root;p=p.parent)if(excluded.has(p))return;
+  const key=o.material.uuid;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(o)
+ });
+ for(const objects of buckets.values()){
+  let count=0,total=0;for(const o of objects){count+=o.geometry.attributes.position.count;total+=o.geometry.index?.count||o.geometry.attributes.position.count}
+  const ps=new Float32Array(count*3),ns=new Float32Array(count*3),idx=new Uint32Array(total),v=new T.Vector3();let base=0,at=0;
+  for(const o of objects){const m=inv.clone().multiply(o.matrixWorld),n=new T.Matrix3().getNormalMatrix(m),a=o.geometry.attributes,i=o.geometry.index;
+   for(let j=0;j<a.position.count;j++){v.fromBufferAttribute(a.position,j).applyMatrix4(m).toArray(ps,(base+j)*3);v.fromBufferAttribute(a.normal,j).applyNormalMatrix(n).toArray(ns,(base+j)*3)}
+   for(let j=0;j<(i?.count||a.position.count);j++)idx[at++]=base+(i?i.getX(j):j);base+=a.position.count;o.removeFromParent()
+  }
+  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(ps,3));geometry.setAttribute('normal',new T.BufferAttribute(ns,3));geometry.setIndex(new T.BufferAttribute(idx,1));geometry.computeBoundingSphere();
+  const m=shape(root,geometry,objects[0].material,0,0,0);m.userData.own=true
+ }
+}
 function dispose(root){root.traverse(o=>{if(o.userData.own)o.geometry?.dispose();if(o.userData.disposable){o.material?.map?.dispose();o.material?.dispose();o.geometry?.dispose()}});root.removeFromParent()}
 function leave(w){
  if(w.chapterScene)dispose(w.chapterScene.root);
@@ -133,6 +154,7 @@ function build(w,g){
  // Repeated tiny details use instancing so they do not multiply draw calls.
  const rubble=new T.InstancedMesh(geo('pebble',()=>new T.IcosahedronGeometry(1,0)),stone,180),matrix=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(),v=new T.Vector3();
  for(let i=0;i<180;i++){const side=i%2?1:-1;v.set(side*(11.7+rnd(i)*1.7),1.25,12-rnd(i+600)*88);sc.set(.08+rnd(i)*.14,.08+rnd(i+1)*.12,.09+rnd(i+2)*.2);matrix.compose(v,q,sc);rubble.setMatrixAt(i,matrix)}root.add(rubble);rubble.receiveShadow=true;
+ batchStatic(root,[data.moving?.r,data.exit,data.check,data.secret,...data.consoles.map(p=>p.a),...data.relays.map(p=>p.a),...data.lights.map(p=>p.a),...data.rings,data.friend,data.cage,data.heart,data.lens]);
  w.snap=true;w.yaw=0;w.pitch=.12;w.renderer.toneMapping=T.ACESFilmicToneMapping;w.renderer.toneMappingExposure=1.12;
  w.scene.background=new T.Color(p.sky);w.scene.fog=new T.Fog(p.fog,27,105);w.sun.color.setHex(p.sun);w.sun.intensity=2.6;w.hemi.intensity=1.85;w.hemi.color.setHex(p.sky).lerp(new T.Color(0xffffff),.7);w.hemi.groundColor.setHex(p.stone);w.rim.color.setHex(p.accent);w.rim.intensity=1.35;
  return data
@@ -159,6 +181,11 @@ function render(w,g,dt,paused){
  if(a.friend){const p=c.type==='escort'?c.escort:{x:0,z:-33};a.friend.position.set(p.x,1.4+Math.sin(t*2)*.08,p.z);a.friend.rotation.y=Math.PI;if(a.cage)a.cage.visible=!c.done}
  if(a.heart){a.heart.scale.setScalar(1+Math.sin(t*3)*.035);a.heart.rotation.y=t*.4}
  for(const [i,r] of a.rings.entries()){r.visible=i>=c.ring;r.material=mat(i===c.ring?0xffd477:0x80b6c8,'glow')}
+ for(const item of c.loot)for(let seat=0;seat<2;seat++){
+  if(g.s.campaign.caches[item.cache][seat])continue;
+  const pickup=w.thing('chapter-cache'+item.cache+'-'+seat,()=>{const r=group(w.scene),metal=mat(0xdbb874,'metal'),paint=mat(modules.combat.colors[item.weapon],'polish');cube(r,paint,0,0,0,.7,.5,1.1);tube(r,metal,0,0,.6,.23,.8).rotation.x=Math.PI/2;ring(r,paint,0,0,1.03,.22);cube(r,metal,0,-.4,-.2,.2,.6,.25);text(r,'P'+(seat+1),0,1.1,0,2.4);return r});
+  pickup.position.set(item.x+(seat?1.3:-1.3),surface(item.x,item.z)+1.2+Math.sin(t*2)*.1,item.z);pickup.rotation.y=t*.7
+ }
  for(const [j,b] of g.bullets.entries()){
   const m=w.thing('chapter-bullet'+j,()=>sphere(w.scene,mat(0xffffff,'glow'),0,0,0,.23));m.position.set(b.x,b.y,b.z);m.material=mat(b.evil?0xff596c:b.color,'glow');m.scale.setScalar(b.evil?.32:(b.size||1)*.23);
   const trail=w.thing('chapter-tail'+j,()=>sphere(w.scene,mat(b.color,'glow'),0,0,0,.1));trail.position.set(b.x-b.dx*.025,b.y,b.z-b.dz*.025);trail.material=m.material;trail.scale.set(.12,.12,.6);trail.rotation.y=Math.atan2(b.dx,b.dz)

@@ -147,7 +147,8 @@ function bright(c,opacity=1){
  const id=c+'-'+opacity;if(!sharedMats.has(id))sharedMats.set(id,lit(c,opacity));return sharedMats.get(id)
 }
 class World{
- constructor(canvas){
+ constructor(canvas,chapters=false){
+  this.chapterOnly=chapters;
   const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});const renderer=context?new T.WebGLRenderer({canvas,context,antialias:true,alpha:false}):new BayRasterizer(canvas);
   this.renderer=renderer;this.quality=0;renderer.outputColorSpace=T.SRGBColorSpace;
   const scene=this.scene=new T.Scene();scene.background=new T.Color(0x75d3f4);scene.fog=new T.Fog(0xb0e1fc,36,207);
@@ -161,15 +162,17 @@ class World{
    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   }
   const rim=this.rim=new T.DirectionalLight(0x96edff,1.41);rim.position.set(14,32,-62);scene.add(rim);
-  economy(!!renderer.software);this.env=atmosphere(scene);this.land=landscape(scene);this.story=sceneStory(scene);this.outer=frontierArt(scene,lit,shadow);this.prism=prismArt(scene,this);this.expeditionArt=modules.expeditionArt.create(scene);
+  economy(!!renderer.software);
+  if(!chapters){this.env=atmosphere(scene);this.land=landscape(scene);this.story=sceneStory(scene);this.outer=frontierArt(scene,lit,shadow);this.prism=prismArt(scene,this);this.expeditionArt=modules.expeditionArt.create(scene);
   this.sunlight(scene);
   this.flyer=enemy(scene,'manta');this.flyer.userData.armour.forEach(k=>k.visible=false);
   this.buoy=group(scene,3.54,terrain(3,30),30);this.buoy.scale.setScalar(.78);
   cyl(this.buoy,0xf94d47,0,.719,0,.814,1.32);cyl(this.buoy,cream,0,.79,0,.831,.486);
   orb(this.buoy,gold,0,1.769,0,.527);hoop(this.buoy,cream,0,1.444,0,.86,.117,true);pack(this.buoy);
+  }else this.land={palms:[],opaque:[],roots:[]};
   this.actors=new Map();this.fx=[];this.center=new T.Vector3();this.yaw=0;this.pitch=0;this.angle=0;this.snap=true;
   this.people=[];this.enemies=new Map();this.resize();
-  this.birds=Array.from({length:18},(_,j)=>{
+  this.birds=Array.from({length:chapters?0:18},(_,j)=>{
    const bird=group(scene),w=[];
    for(let f of [-1,1]){
     const a=group(bird);line(a,0xfef5e2,[[0,0,0],[.44*f,.283,-.072],[.973*f,.153,-.256]],.069);w.push(a)

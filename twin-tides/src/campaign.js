@@ -19,7 +19,7 @@ function clean(a){
  const integer=(n,max,fallback=0)=>Number.isInteger(n)?clamp(n,0,max):fallback;
  const finite=(n,max)=>Number.isFinite(n)?clamp(n,0,max):0;
  return {chapter:integer(a?.chapter,9),act:integer(a?.act,2),remix:a?.remix===true,
-  clears:bools(a?.clears,10),remixes:bools(a?.remixes,10),crests:bools(a?.crests,30),
+  clears:bools(a?.clears,10),remixes:bools(a?.remixes,10),crests:bools(a?.crests,30),elites:bools(a?.elites,2),caches:[bools(a?.caches?.[0],2),bools(a?.caches?.[1],2)],
   medals:Array.from({length:10},(_,i)=>integer(a?.medals?.[i],7)),
   best:Array.from({length:10},(_,i)=>finite(a?.best?.[i],99999)),time:finite(a?.time,99999),hurt:integer(a?.hurt,9999)}
 }
@@ -62,7 +62,7 @@ const methods={
    elapsed:0,done:false,phase:0,sequence:0,relays:[0,0],checkpoint:[0,10],check:false,
    waves:0,waveAt:0,hold:0,hull:7,escort:{x:0,z:-13},started:false,alarm:0,alarmCd:0,panels:[false,false],
    secret:{x:20,z:-43,y:5.1},rings:[[-5,-12],[4,-25],[-6,-38],[5,-52],[0,-65]],ring:0,remaining:45,
-   lights:[{x:-8,z:-20,phase:.7},{x:8,z:-43,phase:2.4}],cores:[]};
+   lights:[{x:-8,z:-20,phase:.7},{x:8,z:-43,phase:2.4}],cores:[],loot:[]};
   active=this.campaign;blocks.splice(0,blocks.length,...map.solid);
   this.modal=null;this.deciding=false;this.enemies=[];this.bullets=[];this.hazards=[];this.zones=[];this.effects=[];
   this.race=this.trial=this.defence=this.voyage=null;this.hunt=this.voyagePin=null;this.s.waypoint=null;this.s.drops=[];
@@ -76,6 +76,11 @@ const methods={
    spawn('crab',-5,-12,10);spawn('jelly',6,-45,10);
   }else if(!['defend','gauntlet','escort'].includes(type)){
    spawn(c.chapter%2?'crab':'jelly',-5,-16,10+c.chapter);spawn('urchin',6,-50,12+c.chapter);
+  }
+  if(c.act===1&&[1,2].includes(c.chapter)){
+   const cache=c.chapter-1,weapon=cache?'homing':'charge';
+   if(c.elites[cache])this.campaign.loot.push({x:20,z:-47,cache,weapon});
+   else this.chapterEnemy(cache?'crab':'urchin',20,-47,42,{bonusWeapon:weapon,cache,size:1.55})
   }
   this.effect('chapter',0,0);this.notice('CHAPTER '+(c.chapter+1)+' · '+data.name+' · Act '+(c.act+1)+'/3');this.checkpoint();
  },
@@ -149,6 +154,13 @@ const methods={
   if(!s.crests[crest]&&this.party.some(p=>distance(p,c.secret)<1.9&&Math.abs(p.y-c.secret.y)<1.2)){
    s.crests[crest]=true;this.addStars(1);this.effect('shell',c.secret.x,c.secret.z);this.notice('Hidden crest found · '+s.crests.slice(c.chapter*3,c.chapter*3+3).filter(Boolean).length+'/3');this.checkpoint()
   }
+  for(const item of c.loot)for(const p of this.party){
+   const x=item.x+(p.id?1.3:-1.3);
+   if(!s.caches[item.cache][p.id]&&distance(p,{x,z:item.z})<1.6&&Math.abs(p.y-surface(x,item.z))<1.5){
+    s.caches[item.cache][p.id]=true;const a=this.armory(p);if(!a.owned.includes(item.weapon))a.owned.push(item.weapon);a.weapon=item.weapon;
+    this.effect('shell',x,item.z);this.notice('P'+(p.id+1)+' found '+modules.combat.labels[item.weapon]);this.checkpoint()
+   }
+  }
   if(c.done)return;
   if(c.remix&&c.type!=='boss'&&Math.floor(c.elapsed/8)!==Math.floor((c.elapsed-dt)/8))this.hazard('ring',0,-35,32,3.8);
   if(c.type==='reactor'&&!this.enemies.some(e=>e.campaignProp&&e.hp>0))this.finishAct();
@@ -201,6 +213,7 @@ const methods={
    else this.notice('Final phase · jump the rings and dodge the marked blasts');
   }
   if(e.hp>0)return;e.hp=0;this.effect('burst',e.x,e.z,e.kind);
+  if(e.bonusWeapon){this.s.campaign.elites[e.cache]=true;this.campaign.loot.push({x:20,z:-47,weapon:e.bonusWeapon,cache:e.cache});this.notice('Elite defeated · collect your separate P1 and P2 weapon drops');this.checkpoint()}
   if(e.campaignBoss){this.hazards=[];this.bullets=[];for(const a of this.enemies)if(a!==e)a.hp=0;this.s.hp=this.maxHP}
  },
  chapterEnemyStep(e,dt){

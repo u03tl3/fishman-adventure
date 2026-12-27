@@ -32,9 +32,10 @@ shoot BOTH glowing shield cores before attacking the boss again.
 
 REWARDS AND ABILITIES
 Both players receive a chapter's weapon on its FIRST completion. Ten chapter
-rewards plus the Bubble Blaster make eleven obtainable weapon families in this
-campaign; the retained engine also contains Homing Pod and Charge Cannon for
-imported saves. First-clear, all-crests, and fast/flawless medals grant two stars
+rewards, the Bubble Blaster, and two optional elite caches provide all thirteen
+weapon families. In act two of the forest, the elite guards Charge Cannon; in
+act two of the reef, the elite guards Homing Pod. Each hero must collect their
+own marked drop. A collected item disappears and its weapon stays in inventory. First-clear, all-crests, and fast/flawless medals grant two stars
 each once; the first chapter clear gives two extra stars. Each new crest gives
 one star to every hero. Replaying a medal never duplicates its reward.
 Skills & gear lets each player equip weapons independently. Spend three stars to

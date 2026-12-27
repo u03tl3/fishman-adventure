@@ -48,6 +48,23 @@ for(const [i,act,name] of [[1,1,'forest'],[2,1,'reef'],[3,0,'city'],[4,0,'sky'],
  await page.screenshot({path:out+'/chapter-'+name+'.png'});
  const hidden=await page.evaluate(()=>fishQA.view.chapterLegacy.every(([node])=>!node.visible));assert(hidden,'legacy world visible in '+name);
 }
+// Browser touch events and simulated Xbox devices route independently in chapter mode.
+await page.setViewportSize({width:1024,height:768});
+const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+const fingers=await page.locator('.stick').evaluateAll(nodes=>nodes.map((n,i)=>{const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id:i+11}}));
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers});
+await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers.map((p,i)=>({...p,x:p.x+(i?0:30),y:p.y+(i?-30:0)}))});
+assert(await page.evaluate(()=>fishQA.fingers[0].x>.3&&fishQA.fingers[1].z<-.3));
+await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+assert(await page.evaluate(()=>fishQA.fingers.every(f=>f.x===0&&f.z===0&&f.pointer===null)));
+await cdp.detach();await page.setViewportSize({width:1440,height:900});
+await page.evaluate(()=>{window.mockPads=[4,11].map(index=>({index,id:'Xbox QA '+index,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))}));Object.defineProperty(navigator,'getGamepads',{value:()=>window.mockPads});});
+await page.waitForFunction(()=>fishQA.ports.slots[0]===4&&fishQA.ports.slots[1]===11,null,{timeout:60000});
+assert.equal(await page.locator('.stick').first().isVisible(),true);
+await page.evaluate(()=>{fishQA.game.party[1].skillCd=0;mockPads[1].buttons[6]={pressed:true,value:1}});
+await page.waitForFunction(()=>fishQA.game.party[1].skillCd>0,null,{timeout:60000});
+await page.evaluate(()=>{mockPads[1].buttons[6]={pressed:false,value:0}});
+const renderStats=await page.evaluate(()=>({...fishQA.view.renderer.info.render,geometries:fishQA.view.renderer.info.memory.geometries}));console.log('Chapter render statistics',JSON.stringify(renderStats));
 // All four sculpted heroes and weapon upgrade UI.
 for(const kind of [1,2,3]){
  await page.evaluate(k=>{const g=fishQA.game;g.beginCampaign(0,0,false);g.setPartner(k);g.s.mastery.forEach(m=>m.stars=20);g.teleport(0,-5);g.immune=999;fishQA.resume()},kind);
@@ -84,5 +101,5 @@ await page.waitForFunction(()=>window.fishQA,null,{timeout:60000});await page.ev
 await page.waitForFunction(()=>fishQA.game?.campaign&&fishQA.mode==='play',null,{timeout:120000});
 assert.equal(await page.evaluate(()=>fishQA.view.renderer.software),undefined);
 assert.equal(errors.length,0,errors.join('\n'));
-await fs.writeFile(out+'/chapters-result.json',JSON.stringify({passed:true,errors,checks:['chapter default and ten-card progression','both keyboards','P2 formula consoles','act transition and checkpoint reload','ten distinct chapter scenes','four sculpted heroes','weapon forge','simultaneous co-op relays','boss shield and clear rewards','responsive chapter book','offline chapter build']},null,2));
+await fs.writeFile(out+'/chapters-result.json',JSON.stringify({passed:true,errors,checks:['chapter default and ten-card progression','both keyboards','real multi-touch and cancellation','simulated Xbox seat routing','P2 formula consoles','act transition and checkpoint reload','ten distinct chapter scenes','four sculpted heroes','weapon forge','simultaneous co-op relays','boss shield and clear rewards','responsive chapter book','offline chapter build']},null,2));
 await browser.close();console.log('Chapter browser checks passed');
