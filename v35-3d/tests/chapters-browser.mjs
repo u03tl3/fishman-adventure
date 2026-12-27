@@ -34,6 +34,16 @@ await page.keyboard.press('KeyH');
 await page.waitForFunction(()=>fishQA.game.campaign.trial.solved,null,{timeout:60000});
 assert.equal(await page.evaluate(()=>modules.engine.surface(-19,-30)),2.4);
 await page.waitForTimeout(300);await page.screenshot({path:out+'/26-skill-shortcut.png'});
+// Rotate around a side room; scenery cutaways preserve the line to each hero.
+await page.evaluate(()=>{fishQA.view.yaw=-Math.PI/2});
+await page.waitForTimeout(350);await page.screenshot({path:out+'/27-side-room-camera.png'});
+assert(await page.evaluate(()=>{
+ const w=fishQA.view,g=fishQA.game,ray=new THREE.Ray(),hit=new THREE.Vector3();
+ return w.chapterScene.craft.occluders.every(e=>!e.node.visible||g.party.every(p=>{const target=new THREE.Vector3(p.x,p.y+1.6,p.z),length=target.distanceTo(w.camera.position);ray.set(w.camera.position,target.sub(w.camera.position).normalize());return !ray.intersectBox(e.box,hit)||hit.distanceTo(w.camera.position)>=length-.5}))
+}));
+await page.evaluate(()=>{fishQA.game.teleport(20,-43);fishQA.view.yaw=-Math.PI/2});
+await page.waitForTimeout(350);await page.screenshot({path:out+'/28-crest-camera.png'});
+await page.evaluate(()=>{fishQA.view.yaw=0});
 // P2 uses actual keyboard interaction at all three formula consoles.
 for(const [step,[x,z]] of [[-3,-40],[-7,-18],[6,-27]].entries()){
  await page.evaluate(([x,z])=>{const g=fishQA.game;g.teleport(x,z);g.party[1].x=x;g.party[1].z=z;g.immune=999},[x,z]);

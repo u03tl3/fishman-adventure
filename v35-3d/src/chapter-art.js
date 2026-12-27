@@ -139,7 +139,8 @@ function build(w,g){
  // Repeated tiny details use instancing so they do not multiply draw calls.
  const rubble=new T.InstancedMesh(geo('pebble',()=>new T.IcosahedronGeometry(1,0)),stone,180),matrix=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(),v=new T.Vector3();
  for(let i=0;i<180;i++){const side=i%2?1:-1;v.set(side*(11.7+rnd(i)*1.7),1.25,12-rnd(i+600)*88);sc.set(.08+rnd(i)*.14,.08+rnd(i+1)*.12,.09+rnd(i+2)*.2);matrix.compose(v,q,sc);rubble.setMatrixAt(i,matrix)}root.add(rubble);rubble.receiveShadow=true;
- batchStatic(root,[data.craft.atmosphere.m,data.craft.liquid,data.trial,data.shortcut,data.moving?.r,data.exit,data.check,data.secret,...data.consoles.map(p=>p.a),...data.relays.map(p=>p.a),...data.lights.map(p=>p.a),...data.rings,data.friend,data.cage,data.heart,data.lens]);
+ for(const node of data.craft.chunks){batchStatic(node,[]);data.craft.occluders.push({node,box:new T.Box3().setFromObject(node)})}
+ batchStatic(root,[...data.craft.chunks,data.craft.atmosphere.m,data.craft.liquid,data.trial,data.shortcut,data.moving?.r,data.exit,data.check,data.secret,...data.consoles.map(p=>p.a),...data.relays.map(p=>p.a),...data.lights.map(p=>p.a),...data.rings,data.friend,data.cage,data.heart,data.lens]);
  w.snap=true;w.yaw=0;w.pitch=.20;w.renderer.toneMapping=T.ACESFilmicToneMapping;w.renderer.toneMappingExposure=1.05;
  w.scene.background=new T.Color(p.sky);w.scene.fog=new T.Fog(p.fog,50,160);w.sun.color.setHex(p.sun);w.sun.intensity=3.1;w.hemi.intensity=.95;w.hemi.color.setHex(p.sky).lerp(new T.Color(0xffffff),.7);w.hemi.groundColor.setHex(p.stone);w.rim.color.setHex(p.accent);w.rim.intensity=.75;
  return data
@@ -147,7 +148,7 @@ function build(w,g){
 function render(w,g,dt,paused){
  const c=g.campaign,t=w.clock=(w.clock||0)+dt;
  const a=w.chapterScene?.serial===c.serial?w.chapterScene:build(w,g);
- w.cameraStep(g,dt);modules.stagecraft.animate(w,a,t);a.shortcut.visible=c.trial.solved;a.trialCore.visible=!c.trial.solved;if(a.rotor)a.rotor.rotation.z=c.trial.solved?0:t*2.7;for(const [o] of w.chapterLegacy)o.visible=false;
+ w.cameraStep(g,dt);modules.stagecraft.animate(w,a,t,g);a.shortcut.visible=c.trial.solved;a.trialCore.visible=!c.trial.solved;if(a.rotor)a.rotor.rotation.z=c.trial.solved?0:t*2.7;for(const [o] of w.chapterLegacy)o.visible=false;
  w.timer+=dt;w.wake=w.timer>.05;if(w.wake)w.timer=0;
  for(const m of w.actors.values())m.visible=false;
  w.people.forEach(b=>b.m.visible=b.s.visible=b.beacon.visible=false);

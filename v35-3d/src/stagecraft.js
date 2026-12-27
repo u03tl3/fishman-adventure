@@ -104,10 +104,11 @@ void main(){vec3 n=normalize(dir);float h=max(0.,n.y);vec3 c=mix(horizon,top,pow
 function edge(c,z,side){
  const r=c.floors.find(r=>Math.abs(r[0])<8&&Math.abs(z-r[1])<r[3]/2);return r?r[0]+side*(r[2]/2-.8):null
 }
-function landscape(g,theme,p,c){
+function landscape(root,theme,p,c){
+ const chunks=[];
  // The surrounding scenery closes each stage into a finite place.
  for(let side of [-1,1])for(let i=0;i<10;i++){
-  const z=16-i*11,x=side*(21+rnd(i+21)*5),seed=i+(side+1)*20;
+  const z=16-i*11,sideRoom=side<0?z>-51&&z<8:z>-61&&z< -17,x=side*((sideRoom?33:21)+rnd(i+21)*5),seed=i+(side+1)*20,g=group(root);chunks.push(g);
   if(theme==='lab'||theme==='city'||theme==='prison')facade(g,x,z,theme==='prison'?11:8+rnd(i+3)*17,theme,i,p);
   else if(theme==='forest'||theme==='fortress'){
    rock(g,0x59644b,x,-4,z,10,7,9);tree(g,x,z,seed,.8+rnd(seed)*.55);
@@ -123,10 +124,11 @@ function landscape(g,theme,p,c){
    if(theme==='crown'){const gem=mesh(g,geometry('crystal',()=>new T.OctahedronGeometry(1)),material(p.accent,'glass'),x,6,z,1.4,3,1.4);gem.rotation.z=.3}
   }
  }
+ const g=root;
  if(theme==='lab'){
   // Layered laboratory walls, observation glass, overhead conduits and experiment vessels.
   for(let i=0;i<7;i++){const z=9-i*13;
-   for(const side of [-1,1]){box(g,0x324d61,side*13.4,2.3,z,1,4.6,7);box(g,0x86b9c9,side*12.85,3.1,z,.08,1.8,5.3,'glass');box(g,0x9cbbbe,side*12.8,1.3,z,.12,.14,6);
+   for(const side of [-1,1]){if(side<0&&z<1&&z>-52||side>0&&z<-23&&z>-62)continue;box(g,0x324d61,side*13.4,2.3,z,1,4.6,7);box(g,0x86b9c9,side*12.85,3.1,z,.08,1.8,5.3,'glass');box(g,0x9cbbbe,side*12.8,1.3,z,.12,.14,6);
     for(let n=-1;n<=1;n++){cyl(g,0x879a9b,side*14.1,3.6,z+n*1.8,.4,7.2);tor(g,0x6de5de,side*14.1,5.3,z+n*1.8,.48,'glow').rotation.x=Math.PI/2}
    }
   }
@@ -145,7 +147,7 @@ function landscape(g,theme,p,c){
   // Small parked vehicles carry the city story beyond repeated building blocks.
   for(let i=0;i<5;i++){const side=i%2?1:-1,r=group(g,side*15.3,1.2,-4-i*18);box(r,i%2?0xa96651:0x4d7e8d,0,.65,0,2,1.1,4.1,'metal');box(r,0x6c9aa8,0,1.5,-.4,1.7,.8,2,'glass');for(let x of [-1,1])for(let z of [-1.2,1.2])cyl(r,0x243440,x,.35,z,.4,.25).rotation.z=Math.PI/2;for(let x of [-.65,.65])box(r,0xffde9d,x,.8,2.1,.4,.25,.08,'glow')}
  }else if(theme==='prison'){
-  for(let i=0;i<8;i++){const z=5-i*11;for(let side of [-1,1]){
+  for(let i=0;i<8;i++){const z=5-i*11;for(let side of [-1,1]){if(side<0&&z<1&&z>-52||side>0&&z<-23&&z>-62)continue;
    box(g,0x2d4857,side*12.8,3,z,.6,5.5,8);for(let j=0;j<7;j++)cyl(g,0x8c9693,side*12.2,3.4,z-3+j,.055,4.2);lantern(g,side*11.5,5.8,z,0xf4b969);
   }}
  }else if(theme==='library'){
@@ -156,6 +158,7 @@ function landscape(g,theme,p,c){
  }else{
   for(let i=0;i<9;i++)for(let side of [-1,1]){const z=11-i*12;box(g,0xb9ad91,side*12.3,1.5,z,.7,.7,5.2);cyl(g,0xbbaf8e,side*12.3,2.4,z,.15,1.7);orb(g,p.accent,side*12.3,3.3,z,.2,.2,.2,'glow')}
  }
+ return chunks
 }
 function water(root,p,theme){
  if(!['reef','cavern','city'].includes(theme))return null;
@@ -163,7 +166,7 @@ function water(root,p,theme){
  const m=new T.Mesh(geometry('water',()=>new T.PlaneGeometry(130,160)),material);m.rotation.x=-Math.PI/2;m.position.set(0,-4,-35);m.userData.disposable=true;root.add(m);return m
 }
 function decorate(w,root,c,p){
- landscape(root,c.data.theme,p,c);
+ const chunks=landscape(root,c.data.theme,p,c);
  const atmosphere=sky(w,root,p,c.data.theme),liquid=water(root,p,c.data.theme);
  // Repeated ground accents: actual blades rather than flat green rectangles.
  const natural=['forest','fortress','reef','cavern'].includes(c.data.theme);
@@ -174,10 +177,19 @@ function decorate(w,root,c,p){
  const motes=new T.BufferGeometry(),coords=new Float32Array(240*3);
  for(let i=0;i<240;i++){coords[i*3]=(rnd(i)-.5)*34;coords[i*3+1]=1+rnd(i+240)*12;coords[i*3+2]=15-rnd(i+480)*105}
  motes.setAttribute('position',new T.BufferAttribute(coords,3));const dust=new T.Points(motes,new T.PointsMaterial({color:p.accent,size:.06,transparent:true,opacity:.5,depthWrite:false}));dust.userData.disposable=true;root.add(dust);
- return {atmosphere,liquid,dust}
+ return {atmosphere,liquid,dust,chunks,occluders:[]}
 }
-function animate(w,a,t){
+const ray=new T.Ray(),hit=new T.Vector3(),target=new T.Vector3();
+function animate(w,a,t,g){
  const f=a.craft;if(!f)return;f.atmosphere.m.position.copy(w.camera.position);f.atmosphere.uniforms.time.value=t;
+ for(const entry of f.occluders){
+  entry.node.visible=true;
+  for(const p of g.party){
+   target.set(p.x,p.y+1.6,p.z);const length=w.camera.position.distanceTo(target);
+   ray.set(w.camera.position,target.sub(w.camera.position).normalize());
+   if(ray.intersectBox(entry.box,hit)&&hit.distanceTo(w.camera.position)<length-.5){entry.node.visible=false;break}
+  }
+ }
  if(f.liquid)f.liquid.material.uniforms.time.value=t;f.dust.position.y=Math.sin(t*.3)*.15;
 }
 return {material,decorate,animate,box,orb,tor,cyl,beam,group};
