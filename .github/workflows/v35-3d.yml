@@ -1,0 +1,43 @@
+name: Fishman V35 3D chapters
+on:
+  push:
+    branches: [main, v35-3d-chapters]
+    paths: ['v35-3d/**', '.github/workflows/v35-3d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify combat and saved progress
+        run: |
+          node v35-3d/tests/gameplay.cjs
+          node v35-3d/tests/coop.cjs
+          node v35-3d/tests/evolution.cjs
+          node v35-3d/tests/chapters.cjs
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.56.1
+          if command -v google-chrome >/dev/null; then
+            echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Play both heroes and review layouts
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
+          sleep 2
+          python3 v35-3d/tools/build.py --out /tmp/v35-offline
+          node v35-3d/tests/chapters-browser.mjs
+      - name: Save review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v35-3d-review
+          path: /tmp/v35-3d-review
