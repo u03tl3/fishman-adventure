@@ -173,7 +173,7 @@ function landscape(root,theme,p,c){
 }
 function water(root,p,theme){
  if(!['reef','cavern','city'].includes(theme))return null;
- const material=new T.ShaderMaterial({uniforms:{time:{value:0},deep:{value:new T.Color(theme==='city'?0x2b5260:0x236b7b)},shallow:{value:new T.Color(p.accent)}},side:T.DoubleSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;uniform float time;uniform vec3 deep,shallow;void main(){float a=sin(pos.x*1.7+time*.7+cos(pos.y*1.2))*sin(pos.y*2.1-time*.5);float b=pow(max(0.,a),12.);vec3 c=mix(deep,shallow,b*.3)+vec3(.05,.09,.11)*sin(pos.x*.3+pos.y*.5+time);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
+ const material=new T.ShaderMaterial({uniforms:{time:{value:0},deep:{value:new T.Color(theme==='city'?0x347e8c:0x2592ac)},shallow:{value:new T.Color(theme==='city'?0x94c9cc:0x9de8e1)}},side:T.DoubleSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;uniform float time;uniform vec3 deep,shallow;void main(){float a=sin(pos.x*1.7+time*.7+cos(pos.y*1.2))*sin(pos.y*2.1-time*.5);float b=pow(max(0.,a),12.);float swell=.5+.5*sin(pos.x*.3+pos.y*.5+time);vec3 c=mix(deep,shallow,.10+.16*swell+b*.16);c+=vec3(.06,.08,.08)*b;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
  const m=new T.Mesh(geometry('water',()=>new T.PlaneGeometry(130,160)),material);m.rotation.x=-Math.PI/2;m.position.set(0,-4,-35);m.userData.disposable=true;root.add(m);return m
 }
 function backdrop(root,p,theme){
