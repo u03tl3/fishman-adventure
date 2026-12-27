@@ -7,7 +7,7 @@ const assets={surfaces:false,scenes:false},surfaceReady={value:0};
 const surfaceAtlas=new T.TextureLoader().load('assets/crafted-surfaces.webp',()=>{assets.surfaces=true;surfaceReady.value=1});
 const sceneAtlas=new T.TextureLoader().load('assets/crafted-scenes.webp',()=>{assets.scenes=true});
 for(const t of [surfaceAtlas,sceneAtlas]){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}
-const swatches={grass:[0,.5,.92,.19],stone:[.5,.5,.42,.18],paving:[.5,.5,.88,.18],sand:[0,0,.87,.17],alloy:[.5,0,.94,.13]};
+const swatches={grass:[0,.5,.92,.19],leaf:[0,.5,.52,.25],stone:[.5,.5,.28,.18],paving:[.5,.5,.88,.18],sand:[0,0,.87,.17],alloy:[.5,0,.94,.13]};
 const rnd=n=>{const f=Math.sin(n*127.1+31.7)*43758.5453;return f-Math.floor(f)};
 function geometry(key,make){if(!geos.has(key))geos.set(key,make());return geos.get(key)}
 // World-space PBR detail survives batching without seams or giant stretched UVs.
@@ -43,9 +43,9 @@ float noiseCraft(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(m
 function mesh(g,geo,mat,x,y,z,sx=1,sy=sx,sz=sx){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;g.add(m);return m}
 const box=(g,c,x,y,z,w,h,d,k='stone')=>mesh(g,geometry('box',()=>new T.BoxGeometry()),material(c,k),x,y,z,w,h,d);
 const orb=(g,c,x,y,z,w,h=w,d=w,k='stone')=>mesh(g,geometry('sphere',()=>new T.SphereGeometry(1,20,12)),material(c,k),x,y,z,w,h,d);
-const rock=(g,c,x,y,z,w,h=w,d=w)=>mesh(g,geometry('rock',()=>{
+const rock=(g,c,x,y,z,w,h=w,d=w,kind='stone')=>mesh(g,geometry('rock',()=>{
  const a=new T.IcosahedronGeometry(1,2),p=a.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.1*Math.sin(x*9+y*11+z*13);p.setXYZ(i,x*n,y*n,z*n)}a.computeVertexNormals();return a
-}),material(c),x,y,z,w,h,d);
+}),material(c,kind),x,y,z,w,h,d);
 const cyl=(g,c,x,y,z,r,h,k='metal')=>mesh(g,geometry('cylinder',()=>new T.CylinderGeometry(1,1,1,16)),material(c,k),x,y,z,r,h,r);
 const tor=(g,c,x,y,z,r,k='metal')=>mesh(g,geometry('torus',()=>new T.TorusGeometry(1,.08,8,32)),material(c,k),x,y,z,r,r,r);
 function beam(g,c,a,b,r=.1,kind='metal'){
@@ -57,7 +57,7 @@ function tree(g,x,z,seed,scale=1){
  const trunk=cyl(r,bark,0,4,0,.65,8,'wood');trunk.rotation.z=.08*Math.sin(seed);
  for(let j=0;j<7;j++){const a=j*2.4+seed,tip=[Math.sin(a)*(2+j*.24),6.2+rnd(j+seed)*3,Math.cos(a)*(2+j*.24)];
   beam(r,bark,[0,3+j*.35,0],tip,.2,'wood');
-  for(let n=0;n<6;n++){const q=a+n*2.3;rock(r,leaf[(n+j)%3],tip[0]+Math.sin(q)*1.1,tip[1]+rnd(n+seed),tip[2]+Math.cos(q)*1.2,1.7,1.1,1.6)}
+  for(let n=0;n<6;n++){const q=a+n*2.3;rock(r,leaf[(n+j)%3],tip[0]+Math.sin(q)*1.1,tip[1]+rnd(n+seed),tip[2]+Math.cos(q)*1.2,1.7,1.1,1.6,'leaf')}
  }
  for(let j=0;j<5;j++){const a=j*1.256;beam(r,bark,[Math.sin(a)*2.1,-.3,Math.cos(a)*2.1],[0,2,0],.22,'wood')}
 }

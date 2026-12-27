@@ -78,7 +78,7 @@ function build(w,g){
  if(!w.chapterLegacy)w.chapterLegacy=w.scene.children.map(o=>[o,o.visible]).filter(([o])=>!o.isLight&&o!==w.sun.target&&!w.particles.includes(o));
  if(w.chapterScene)dispose(w.chapterScene.root);
  const c=g.campaign,p=themes[c.data.theme],root=group(w.scene),data={root,serial:c.serial,props:[],relays:[],consoles:[],lights:[],rings:[],moving:null,palette:p};w.chapterScene=data;
- const stone=mat(p.stone),floor=mat(p.floor,['forest','fortress'].includes(c.data.theme)?'grass':['reef','cavern'].includes(c.data.theme)?'sand':['lab','prison'].includes(c.data.theme)?'alloy':'paving'),metal=mat(0xc8b282,'metal'),accent=mat(p.accent,'glow'),dark=mat(0x243b50,'metal');
+ const stone=mat(p.stone,['lab','prison'].includes(c.data.theme)?'alloy':'stone'),floor=mat(p.floor,['forest','fortress'].includes(c.data.theme)?'grass':['reef','cavern'].includes(c.data.theme)?'sand':['lab','prison'].includes(c.data.theme)?'alloy':'paving'),metal=mat(0xc8b282,'metal'),accent=mat(p.accent,'glow'),dark=mat(0x243b50,'metal');
  // Union the floor rectangles before capping them to avoid coplanar faces at junctions.
  const xs=[...new Set(c.floors.flatMap(r=>[r[0]-r[2]/2,r[0]+r[2]/2]))].sort((a,b)=>a-b),zs=[...new Set(c.floors.flatMap(r=>[r[1]-r[3]/2,r[1]+r[3]/2]))].sort((a,b)=>a-b);
  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
