@@ -25,7 +25,7 @@ float noiseCraft(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(m
     `float detail=noiseCraft(craftP*2.4);float micro=noiseCraft(craftP*22.);diffuseColor.rgb*=.72+.33*detail+.1*micro;`;
    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pattern);
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat relief=noiseCraft(craftP*12.);normal=normalize(normal+vec3(dFdx(relief),dFdy(relief),0.)*.26);');
-  };m.customProgramCacheKey=()=>key;
+  };m.customProgramCacheKey=()=>kind;
  }
  cache.set(key,m);return m
 }

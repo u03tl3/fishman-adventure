@@ -57,4 +57,14 @@ test('Chargers and snipers telegraph before attacking and cancel windups on stag
 test('A perfect dash rewards skill recovery once, while guarding alone does not',()=>{
  const g=game();g.immune=0;g.lead.skillCd=9;g.lead.guard=2;g.wound(g.lead);assert.equal(g.lead.skillCd,9);g.lead.dash=.2;g.wound(g.lead);assert.equal(g.lead.skillCd,6);g.wound(g.lead);assert.equal(g.lead.skillCd,6);assert.equal(g.s.hp,g.maxHP)
 });
+test('Every supply crate sits on real stage ground',()=>{
+ for(let i=0;i<10;i++)for(let a=0;a<3;a++){const g=game(i,a);for(const e of g.enemies.filter(e=>e.supply))assert(surface(e.x,e.z)>=1.2,i+':'+a)}
+});
+test('The shifted platform routes remain reachable with ordinary single jumps',()=>{
+ for(let i=0;i<10;i++)for(let a=0;a<2;a++){
+  const g=game(i,a);if(!['climb','relay','escape'].includes(g.campaign.type))continue;
+  g.enemies=[];const steps=blocks.filter(b=>b[5]==='step').slice(0,3);at(g.lead,steps[0][0],-21);
+  for(const target of [...steps.map(b=>[b[0],b[1]]),[0,-42]]){let landed=false;for(let frame=0;frame<180;frame++){const p=g.lead,dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz),speed=d<.2?0:Math.min(1,d/1.5);g.move(p,{x:dx/Math.max(.01,d)*speed,z:dz/Math.max(.01,d)*speed,jump:frame===0,glide:false},1/60);if(frame>15&&p.ground&&d<.55){landed=true;break}}assert(landed,'chapter '+i+' act '+a+' target '+target)}
+ }
+});
 console.log(`\n${passed} chapter gameplay tests passed`);

@@ -102,7 +102,7 @@ const methods={
    if(c.elites[cache])this.campaign.loot.push({x:20,z:-47,cache,weapon});
    else this.chapterEnemy(cache?'crab':'urchin',20,-47,42,{bonusWeapon:weapon,cache,size:1.55})
   }
-  if(type!=='boss')for(const [x,z] of [[7,-8],[-8,-53]])this.chapterEnemy('bot',x,z,7,{campaignProp:true,supply:true});
+  if(type!=='boss')for(const [x,z] of [[2,-8],[5,-53]])this.chapterEnemy('bot',x,z,7,{campaignProp:true,supply:true});
   this.effect('chapter',0,0);this.notice('CHAPTER '+(c.chapter+1)+' · '+data.name+' · Act '+(c.act+1)+'/3');this.checkpoint();
  },
  chapterEnemy(kind,x,z,hp,extra={}){
