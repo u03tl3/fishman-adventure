@@ -228,7 +228,7 @@ class World{
   const fight=game.boss;
   const spread=clamp((breadth-2.25)/9,0,1);
   const widthFit=(breadth+2.25)/(Math.tan(this.camera.fov*PI/360)*this.camera.aspect*.8);
-  const desired=clamp(max(9.9+max(0,breadth-1)*1.79+(fight?5.56:0),p.length>1?widthFit:0),10.2,82);
+  const desired=clamp(max((game.campaign?14.1:9.9)+max(0,breadth-1)*1.79+(fight?5.56:0),p.length>1?widthFit:0),10.2,82);
   if(this.snap){this.dist=desired;this.snap=false}
   this.dist+=(desired-this.dist)*(1-Math.exp(-dt*(desired>this.dist?9:4)));
   if(p.length>1)this.dist=max(this.dist,radius*2.42,widthFit*.94);

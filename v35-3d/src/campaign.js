@@ -19,7 +19,7 @@ function clean(a){
  const integer=(n,max,fallback=0)=>Number.isInteger(n)?clamp(n,0,max):fallback;
  const finite=(n,max)=>Number.isFinite(n)?clamp(n,0,max):0;
  return {chapter:integer(a?.chapter,9),act:integer(a?.act,2),remix:a?.remix===true,
-  clears:bools(a?.clears,10),remixes:bools(a?.remixes,10),crests:bools(a?.crests,30),elites:bools(a?.elites,2),caches:[bools(a?.caches?.[0],2),bools(a?.caches?.[1],2)],
+  clears:bools(a?.clears,10),remixes:bools(a?.remixes,10),crests:bools(a?.crests,30),trials:bools(a?.trials,30),elites:bools(a?.elites,2),caches:[bools(a?.caches?.[0],2),bools(a?.caches?.[1],2)],
   medals:Array.from({length:10},(_,i)=>integer(a?.medals?.[i],7)),
   best:Array.from({length:10},(_,i)=>finite(a?.best?.[i],99999)),time:finite(a?.time,99999),hurt:integer(a?.hurt,9999)}
 }
@@ -31,14 +31,32 @@ function terrain(x,z){
  for(const r of active.floors)if(Math.abs(x-r[0])<=r[2]/2&&Math.abs(z-r[1])<=r[3]/2)h=Math.max(h,r[4]);
  return h
 }
-function layout(type){
+function layout(type,chapter=0,act=0){
  const floors=[[0,8,24,18,1.2],[0,-72,26,22,1.2],[19,-42,12,14,1.2]],solid=[];
  const jumping=['climb','platform','relay','escape'].includes(type);
  if(jumping){
   floors.push([0,-14,24,24,1.2],[0,-48,24,22,1.2]);
   solid.push([-6,-25,7,5,2.4,'step'],[-4,-30,6,5,3.8,'step'],[1,-35,7,6,3.2,'step'],[3,-57,8,5,2.5,'step'],[1,-62,7,6,3.8,'step']);
   if(type==='platform')solid[2]=[0,-35,7,7,3.2,'moving'];
+ }else if(type==='boss'){
+  floors.push([0,-8,14,24,1.2],[0,-38,26,34,1.2],[0,-60,14,22,1.2]);
+ }else if(chapter===0){
+  floors.push([-4,-12,16,30,1.2],[0,-32,24,20,1.2],[4,-52,16,28,1.2]);
+ }else if(chapter===1||chapter===8){
+  floors.push([0,-9,16,20,1.2],[0,-31,26,30,1.2],[3,-55,18,24,1.2]);
+ }else if(chapter===5||chapter===6){
+  floors.push([0,-13,22,28,1.2],[-3,-37,18,24,1.2],[1,-56,24,20,1.2]);
  }else floors.push([0,-30,24,64,1.2]);
+ // A finite optional skill chamber and raised shortcut; the exit is always fixed.
+ floors.push([-18,-16,12,12,1.2],[-11,-16,8,7,1.2]);
+ if(type!=='boss'&&!jumping){
+  solid.push([-8,-7,3.8,4,2.4,'cover'],[8,-58,4,4,2.8,'cover']);
+  if(chapter===5)solid.push([-1,-25,3,7,4.2,'cover'],[3,-45,3,6,3.6,'cover']);
+ }
+ if(jumping&&chapter!==1){
+  const offset=[0,0,-1.3,1.5,0,-1,1.1,-.8,1.8,-1.3][chapter];
+  for(const b of solid)if(b[5]!=='moving')b[0]+=offset;
+ }
  floors.push([12,-42,12,8,1.2]);
  solid.push([12,-41,4,5,2.5,'secret'],[16,-42,4,5,3.8,'secret'],[20,-43,5,5,5.1,'secret']);
  if(type==='relay')solid.push([0,-70,5,5,4.2,'lens'],[5,-65,5,5,2.7,'step']);
@@ -57,13 +75,15 @@ const methods={
   this.loadChapterAct();
  },
  loadChapterAct(){
-  const c=this.s.campaign,data=chapters[c.chapter],type=data.acts[c.act],map=layout(type);
+  const c=this.s.campaign,data=chapters[c.chapter],type=data.acts[c.act],map=layout(type,c.chapter,c.act);
   this.campaign={chapter:c.chapter,act:c.act,remix:c.remix,type,data,...map,serial:++serial,
    elapsed:0,done:false,phase:0,sequence:0,relays:[0,0],checkpoint:[0,10],check:false,
    waves:0,waveAt:0,hold:0,hull:7,escort:{x:0,z:-13},started:false,alarm:0,alarmCd:0,panels:[false,false],
    secret:{x:20,z:-43,y:5.1},rings:[[-5,-12],[4,-25],[-6,-38],[5,-52],[0,-65]],ring:0,remaining:45,
-   lights:[{x:-8,z:-20,phase:.7},{x:8,z:-43,phase:2.4}],cores:[],loot:[]};
-  active=this.campaign;blocks.splice(0,blocks.length,...map.solid);
+   lights:[{x:-8,z:-20,phase:.7},{x:8,z:-43,phase:2.4}],cores:[],loot:[],dodgeCd:0,
+   trial:{x:-19,z:-16,kind:(c.chapter+c.act)%4,solved:c.trials[c.chapter*3+c.act]},
+   shortcut:[[-19,-28,6,16,2.4,'shortcut'],[-15,-39,10,7,2.4,'shortcut']]};
+  active=this.campaign;blocks.splice(0,blocks.length,...map.solid,...(this.campaign.trial.solved?this.campaign.shortcut:[]));
   this.modal=null;this.deciding=false;this.enemies=[];this.bullets=[];this.hazards=[];this.zones=[];this.effects=[];
   this.race=this.trial=this.defence=this.voyage=null;this.hunt=this.voyagePin=null;this.s.waypoint=null;this.s.drops=[];
   this.s.hp=this.maxHP;this.teleport(0,10);this.party.forEach(p=>{p.skillCd=0;p.double=false});
@@ -82,6 +102,7 @@ const methods={
    if(c.elites[cache])this.campaign.loot.push({x:20,z:-47,cache,weapon});
    else this.chapterEnemy(cache?'crab':'urchin',20,-47,42,{bonusWeapon:weapon,cache,size:1.55})
   }
+  if(type!=='boss')for(const [x,z] of [[7,-8],[-8,-53]])this.chapterEnemy('bot',x,z,7,{campaignProp:true,supply:true});
   this.effect('chapter',0,0);this.notice('CHAPTER '+(c.chapter+1)+' · '+data.name+' · Act '+(c.act+1)+'/3');this.checkpoint();
  },
  chapterEnemy(kind,x,z,hp,extra={}){
@@ -94,7 +115,7 @@ const methods={
   const c=this.campaign,d=c.data;let target={x:0,z:-72},goal=d.goals[c.act];
   if(c.done)goal='Act clear! Both heroes: reach the glowing exit';
   else if(c.type==='sequence'){const coords=[[-7,-18],[6,-27],[-3,-40]],order=[2,0,1];target={x:coords[order[c.sequence]][0],z:coords[order[c.sequence]][1]};goal+=' · '+c.sequence+'/3'}
-  else if(c.type==='reactor'||c.type==='rescue'){const alive=this.enemies.find(e=>e.campaignProp&&e.hp>0);target=alive||{x:0,z:-33};goal+=(alive?' · '+this.enemies.filter(e=>e.campaignProp&&e.hp>0).length+' locks left':' · Press Use at Pip’s cage')}
+  else if(c.type==='reactor'||c.type==='rescue'){const alive=this.enemies.find(e=>e.campaignProp&&!e.supply&&e.hp>0);target=alive||{x:0,z:-33};goal+=(alive?' · '+this.enemies.filter(e=>e.campaignProp&&!e.supply&&e.hp>0).length+' locks left':' · Press Use at Pip’s cage')}
   else if(c.type==='defend'||c.type==='gauntlet'){target={x:0,z:-30};goal+=c.started?' · Wave '+c.waves+'/3 · '+Math.max(0,Math.ceil(24-c.hold))+'s':' · Press Use at the beacon'}
   else if(c.type==='escort'){target=c.escort;goal+=' · Hull '+c.hull+'/7 · '+Math.round(clamp((-c.escort.z-13)/53,0,1)*100)+'%'}
   else if(c.type==='stealth'){const j=c.panels[0]?1:0;target=c.panels.every(Boolean)?{x:0,z:-72}:{x:j?7:-7,z:j?-52:-28};goal+=' · '+c.panels.filter(Boolean).length+'/2 · Alarms '+c.alarm}
@@ -107,9 +128,10 @@ const methods={
  chapterPrompt(actor){
   const c=this.campaign,near=(x,z,r=3.2)=>actor?distance(actor,{x,z})<r:this.near({x,z},r);
   if(c.done&&near(0,-75,5))return ['chapter-exit','Finish act together'];
+  if(!c.trial.solved&&near(c.trial.x,c.trial.z,5))return ['chapter-trial',['Use Bubble Dome on the fountain','Use Time Flask on the rotor','Use Thunder Roar on the brambles','Shell Dash into the cracked crystal'][c.trial.kind]];
   if(c.done)return null;
   if(c.type==='sequence')for(let i=0;i<3;i++){const [x,z]=[[-7,-18],[6,-27],[-3,-40]][i];if(near(x,z))return ['chapter-sequence',['Wave console','Sun console','Moon console'][i],i]}
-  if(c.type==='rescue'&&near(0,-33)&&!this.enemies.some(e=>e.campaignProp&&e.hp>0))return ['chapter-rescue','Free Pip'];
+  if(c.type==='rescue'&&near(0,-33)&&!this.enemies.some(e=>e.campaignProp&&!e.supply&&e.hp>0))return ['chapter-rescue','Free Pip'];
   if(['defend','gauntlet'].includes(c.type)&&!c.started&&near(0,-30,5))return ['chapter-defend','Start the defence'];
   if(c.type==='relay'&&!c.phase)for(let i=0;i<2;i++)if(near(i?4:-4,-17))return ['chapter-relay','Latch relay '+(i+1),i];
   if(c.type==='stealth')for(let i=0;i<2;i++)if(!c.panels[i]&&near(i?7:-7,i?-52:-28))return ['chapter-panel','Disable security panel '+(i+1),i];
@@ -117,6 +139,7 @@ const methods={
  },
  chapterUse(actor){
   const a=this.chapterPrompt(actor),c=this.campaign;if(!a)return;
+  if(a[0]==='chapter-trial'){this.notice(['Fishman’s Bubble Dome fills the fountain · H / LT','Kai’s Time Flask stops the rotor · change partner in Controllers','Roxy’s Thunder Roar burns the brambles · change partner in Controllers','Humpty’s Shell Dash breaks the crystal · change partner in Controllers'][c.trial.kind]);return}
   if(a[0]==='chapter-exit'){
    if(!this.party.every(p=>distance(p,{x:0,z:-75})<8)){this.notice('Bring both heroes to the exit · RB to regroup');return}
    if(c.act<2){this.s.campaign.act++;this.loadChapterAct()}else this.completeChapter();return
@@ -129,6 +152,12 @@ const methods={
   if(a[0]==='chapter-defend'){c.started=true;c.waveAt=0}
   if(a[0]==='chapter-relay'){c.relays[a[2]]=8;if(c.relays.every(t=>t>0)){c.phase=1;this.notice('Relays locked! Reach the upper lens.')}}
   if(a[0]==='chapter-panel'){c.panels[a[2]]=true;this.effect('bell',actor?.x||0,actor?.z||-28);if(c.panels.every(Boolean))this.finishAct()}
+ },
+ solveTrial(){
+  const c=this.campaign,t=c.trial;if(t.solved)return;
+  t.solved=true;blocks.push(...c.shortcut);this.s.campaign.trials[c.chapter*3+c.act]=true;
+  this.addStars(2);this.s.hp=Math.min(this.maxHP,this.s.hp+1);this.chargeWave(12);
+  this.effect('win',t.x,t.z);this.notice('Skill trial mastered · raised shortcut opened · +2 stars for every hero');this.checkpoint()
  },
  finishAct(){const c=this.campaign;if(c.done)return;c.done=true;this.hazards=[];this.bullets=this.bullets.filter(b=>!b.evil);this.effect('win',this.lead.x,this.lead.z);this.notice('Challenge complete · find the glowing exit');this.checkpoint()},
  completeChapter(){
@@ -145,7 +174,15 @@ const methods={
  },
  chapterTick(dt){
   const c=this.campaign,s=this.s.campaign;if(c.result)return;
-  c.elapsed+=dt;s.time+=dt;s.chapter=c.chapter;s.act=c.act;c.alarmCd=Math.max(0,c.alarmCd-dt);
+  c.elapsed+=dt;s.time+=dt;s.chapter=c.chapter;s.act=c.act;c.alarmCd=Math.max(0,c.alarmCd-dt);c.dodgeCd=Math.max(0,c.dodgeCd-dt);
+  if(!c.trial.solved){
+   const t=c.trial;
+   if(t.kind===3&&this.party.some(p=>p.shellDash>0&&distance(p,t)<2.7))this.solveTrial();
+   const matches=[['basic','spread','ray'],['lunar'],['nova','fuse'],['charge','thorn']][t.kind];
+   for(const b of this.bullets)if(b.life>0&&!b.evil&&matches.includes(b.weapon)&&distance(b,t)<2.1&&Math.abs(b.y-2.8)<2.2){
+    t.hits=(t.hits||0)+1;b.life=0;if(t.hits>=4){this.solveTrial();break}
+   }
+  }
   if(!c.check&&this.party.some(p=>p.z<-40&&p.ground&&p.y>0)){c.check=true;c.checkpoint=[0,-45];this.notice('Checkpoint reached');this.checkpoint()}
   for(const p of this.party)if(p.y<-5||Math.abs(p.x)>27||p.z>22||p.z<-91){
    s.hurt++;this.s.hp=Math.max(1,this.s.hp-1);Object.assign(p,{x:c.checkpoint[0]+(p.id?-2:0),z:c.checkpoint[1],y:surface(...c.checkpoint),vx:0,vz:0,vy:0,ground:true,guard:2});this.effect('pop',p.x,p.z);this.notice('Back to the checkpoint · jump, then hold Jump to glide')
@@ -163,7 +200,7 @@ const methods={
   }
   if(c.done)return;
   if(c.remix&&c.type!=='boss'&&Math.floor(c.elapsed/8)!==Math.floor((c.elapsed-dt)/8))this.hazard('ring',0,-35,32,3.8);
-  if(c.type==='reactor'&&!this.enemies.some(e=>e.campaignProp&&e.hp>0))this.finishAct();
+  if(c.type==='reactor'&&!this.enemies.some(e=>e.campaignProp&&!e.supply&&e.hp>0))this.finishAct();
   if(c.type==='boss'&&!this.enemies.some(e=>e.campaignBoss&&e.hp>0))this.finishAct();
   if(['climb','platform'].includes(c.type)&&this.near({x:0,z:-72},5))this.finishAct();
   if(c.type==='run'){const [x,z]=c.rings[c.ring];if(this.party.some(p=>distance(p,{x,z})<3.1)){c.ring++;this.effect('bell',x,z);if(c.ring===5)this.finishAct()}}
@@ -185,7 +222,7 @@ const methods={
     for(let i=0;i<4;i++){const a=i*Math.PI/2+c.waves*.6;this.chapterEnemy(i%2?'jelly':'crab',Math.sin(a)*9,-30+Math.cos(a)*10,10+c.chapter*2,{defender:true})}
     this.notice('Wave '+c.waves+'/3 · protect the heart')
    }
-   if(c.hold>=24&&!this.enemies.some(e=>e.hp>0))this.finishAct();
+   if(c.hold>=24&&!this.enemies.some(e=>e.hp>0&&!e.supply))this.finishAct();
    if(c.hull<=0){this.loadChapterAct();this.notice('The heart needs another try · use shields and area skills');return}
   }
   if(c.type==='escort'){
@@ -206,6 +243,10 @@ const methods={
  chapterHurt(e,n){
   if(e.hp<=0||!Number.isFinite(n)||n<=0)return;
   if(e.campaignBoss&&e.shield&&this.enemies.some(a=>a.shieldCore&&a.hp>0))return;
+  if(!e.campaignProp){
+   if(e.stagger>0)n*=1.35;
+   else if(n>=4){e.balance=(e.balance||0)+Math.min(n,12);if(e.balance>=(e.campaignBoss?36:14)){e.balance=0;e.stagger=2.2;e.warn=0;this.effect('bell',e.x,e.z);this.notice('BREAK! Heavy hits stagger enemies · attack now')}}
+  }
   e.shield=false;e.hp-=n;e.hit=.12;this.chargeWave(Math.min(2.4,n*.65));
   if(e.campaignBoss&&e.stage<2&&e.hp<=e.max*(2-e.stage)/3){
    e.hp=e.max*(2-e.stage)/3;e.stage++;e.cool=1;this.hazards=[];this.bullets=[];
@@ -213,11 +254,13 @@ const methods={
    else this.notice('Final phase · jump the rings and dodge the marked blasts');
   }
   if(e.hp>0)return;e.hp=0;this.effect('burst',e.x,e.z,e.kind);
+  if(e.supply){this.s.hp=Math.min(this.maxHP,this.s.hp+1);this.chargeWave(5);this.effect('shell',e.x,e.z)}
   if(e.bonusWeapon){this.s.campaign.elites[e.cache]=true;this.campaign.loot.push({x:20,z:-47,weapon:e.bonusWeapon,cache:e.cache});this.notice('Elite defeated · collect your separate P1 and P2 weapon drops');this.checkpoint()}
   if(e.campaignBoss){this.hazards=[];this.bullets=[];for(const a of this.enemies)if(a!==e)a.hp=0;this.s.hp=this.maxHP}
  },
  chapterEnemyStep(e,dt){
   if(e.campaignProp){e.hit=Math.max(0,e.hit-dt);return}
+  if(e.stagger>0){e.stagger=Math.max(0,e.stagger-dt);e.hit=Math.max(0,e.hit-dt);return}
   if(e.frozen>0){e.frozen=Math.max(0,e.frozen-dt);e.hit=Math.max(0,e.hit-dt);return}
   const c=this.campaign,p=this.nearest(e,this.party),d=distance(e,p);e.t+=dt;e.hit=Math.max(0,e.hit-dt);
   if(d>32){e.active=false;return}e.active=true;e.angle=Math.atan2(p.x-e.x,p.z-e.z);e.cool-=dt;
@@ -239,12 +282,27 @@ const methods={
    }
    if(e.stage===2&&e.seq%4===0)for(let j=0;j<2;j++)this.chapterEnemy('jelly',j?8:-8,-36,10+c.chapter);
   }else{
-   const target=e.defender?{x:0,z:-30}:e.boarder?c.escort:p,dd=distance(e,target),speed=e.defender||e.boarder?1.9:2.8;
-   if(dd>1.8){e.x+=(target.x-e.x)/dd*speed*dt;e.z+=(target.z-e.z)/dd*speed*dt}
-   if((e.defender||e.boarder)&&dd<2.8&&e.cool<=0){
-    if(!this.zones.some(z=>z.kind==='dome'&&distance(z,target)<z.r))c.hull--;
-    e.cool=2.1;this.effect('danger',target.x,target.z)
-   }else if(e.cool<=0){if(e.kind==='jelly')this.orb(e,e.angle,6);else this.hazard('blast',p.x,p.z,2.5,1.3);e.cool=3}
+   if(e.defender||e.boarder){
+    const target=e.defender?{x:0,z:-30}:c.escort,dd=distance(e,target);
+    if(dd>1.8){e.x+=(target.x-e.x)/dd*1.9*dt;e.z+=(target.z-e.z)/dd*1.9*dt}
+    if(dd<2.8&&e.cool<=0){if(!this.zones.some(z=>z.kind==='dome'&&distance(z,target)<z.r))c.hull--;e.cool=2.1;this.effect('danger',target.x,target.z)}
+   }else if(e.warn>0){
+    e.warn-=dt;
+    if(e.warn<=0){
+     if(e.kind==='crab'){e.rush=.65;e.rushAngle=Math.atan2(e.aimX-e.x,e.aimZ-e.z)}
+     else for(let j=-1;j<=1;j++)this.orb(e,Math.atan2(e.aimX-e.x,e.aimZ-e.z)+j*.16,e.kind==='urchin'?6:11);
+     e.cool=e.kind==='crab'?2.8:3.3
+    }
+   }else if(e.rush>0){
+    e.rush-=dt;const nx=e.x+Math.sin(e.rushAngle)*dt*13,nz=e.z+Math.cos(e.rushAngle)*dt*13;
+    if(terrain(nx,nz)>.2){e.x=nx;e.z=nz}else e.rush=0;
+    if(e.rush<=0)e.stagger=.9
+   }else if(e.cool<=0){
+    e.warn=e.kind==='crab'?.8:1.05;e.aimX=p.x;e.aimZ=p.z;
+   }else if(e.kind!=='urchin'){
+    const wanted=e.kind==='jelly'?10:4,dir=d>wanted?1:d<wanted-2?-1:0;
+    if(d>.1){const nx=e.x+(p.x-e.x)/d*2.7*dt*dir,nz=e.z+(p.z-e.z)/d*2.7*dt*dir;if(terrain(nx,nz)>.2){e.x=nx;e.z=nz}}
+   }
    if(d<1.6)this.wound(p)
   }
  }
@@ -258,7 +316,12 @@ Adventure.prototype.hurt=function(e,n){return this.campaign?this.chapterHurt(e,n
 Adventure.prototype.enemyStep=function(e,dt){return this.campaign?this.chapterEnemyStep(e,dt):base.enemyStep.call(this,e,dt)};
 Adventure.prototype.wound=function(p){
  if(!this.campaign)return base.wound.call(this,p);
- if(this.immune>0||p.guard>0||p.dash>0||p.y-surface(p.x,p.z)>1.05)return;
+ if(this.immune>0||p.y-surface(p.x,p.z)>1.05)return;
+ if(p.dash>0){
+  if(!this.campaign.dodgeCd){this.campaign.dodgeCd=2;p.skillCd=Math.max(0,(p.skillCd||0)-3);this.chargeWave(7);for(const e of this.enemies)if(e.hp>0&&distance(e,p)<6)e.stagger=1.2;this.effect('bell',p.x,p.z);this.notice('Perfect dodge · skill cooldown -3s · nearby foes staggered')}
+  return
+ }
+ if(p.guard>0)return;
  this.s.campaign.hurt++;this.s.hp--;this.heal=0;this.immune=1.45;this.effect('hit',p.x,p.z);
  if(this.s.hp<=0){this.loadChapterAct();this.notice('Retry from this act · your upgrades and crests are safe')}
 };
@@ -266,6 +329,11 @@ Adventure.prototype.step=function(dt,inputs){
  if(this.campaign?.result)return;
  if(this.campaign){const b=blocks.find(b=>b[5]==='moving');if(b){const old=b[0],now=Math.sin((this.time+dt)*.85)*3;b[0]=now;for(const p of this.party)if(p.ground&&Math.abs(p.x-old)<3.8&&Math.abs(p.z-b[1])<3.8&&Math.abs(p.y-b[4])<.15)p.x+=now-old}}
  return base.step.call(this,dt,inputs)
+};
+const cast=Adventure.prototype.castSkill;
+Adventure.prototype.castSkill=function(p){
+ const ready=!(p.skillCd>0),c=this.campaign;cast.call(this,p);
+ if(c&&ready&&p.skillCd>0&&!c.trial.solved&&c.trial.kind===p.kind&&p.kind!==3&&distance(p,c.trial)<6)this.solveTrial()
 };
 return {chapters,clean,layout,deactivate,terrain,get active(){return active}};
 })();

@@ -1,5 +1,6 @@
 FISHMAN V35 3D — CHAPTER ADVENTURE
 Ten focused chapters · thirty acts · two-player campaign
+CRAFTED STAGES UPDATE
 
 PLAY
 Choose Play together to start or continue. Choose a chapter to open the stage book.
@@ -29,6 +30,19 @@ Each act hides a raised side route and one golden crest. Secret routes are optio
 Defence and escort enemies are capped. Repeated Use cannot spawn duplicate waves.
 At one-third and two-thirds damage, bosses change attacks. At the armour phase,
 shoot BOTH glowing shield cores before attacking the boss again.
+
+NEW STAGE CHALLENGES
+Each act has a left-hand skill chamber. Match the fountain with Fishman's Bubble
+Dome, the rotor with Kai's Time Flask, brambles with Roxy's Thunder Roar, or smash
+the crystal with Humpty's Shell Dash. Change P2 in Controllers when needed.
+Four matching weapon hits also work: Bubble/Spread/Ray, Lunar, Fuse/Nova, or
+Charge/Thorn respectively. Mastering a trial raises a shortcut and gives every
+hero two stars, once per act. Trials and shortcuts persist in existing saves.
+Crabs wind up a charge. Jellies mark an aimed burst. Urchins hold their ground.
+Watch their marked attack line. Repeated heavy hits stagger a foe and increase
+damage for a short window. A perfect dash through an attack recovers three
+seconds of skill cooldown and staggers nearby enemies. Medical crates heal one
+heart and are optional. The main campaign still follows chapter progression.
 
 REWARDS AND ABILITIES
 Both players receive a chapter's weapon on its FIRST completion. Ten chapter
@@ -82,6 +96,10 @@ This edition uses its own Fishman V35 3D chapter save slot. Pause > Save files
 exports and imports chapter backups. The original v35 2D save format is different.
 
 GRAPHICS
+Detailed finite stage sets: glass-and-pipe laboratories, woodland canopy, city
+shopfronts and vehicles, prison cells, archive bookshelves and crystal ruins.
+World-space material grain, procedural skies, environment reflections, foliage,
+animated water and a wider co-op camera add depth.
 Newer sculpted Fishman cast with curved hair, fins, cloth, facial expressions and
 hand-mounted weapons. Each chapter has its own architecture, materials, lighting
 and fog. Physical lighting, granular stone, metal highlights, soft shadows and
