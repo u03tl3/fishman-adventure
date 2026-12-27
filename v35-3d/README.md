@@ -1,6 +1,6 @@
 FISHMAN V35 3D — CHAPTER ADVENTURE
 Ten focused chapters · thirty acts · two-player campaign
-CRAFTED STAGES UPDATE
+ILLUSTRATED STAGES UPDATE
 
 PLAY
 Choose Play together to start or continue. Choose a chapter to open the stage book.
@@ -96,6 +96,11 @@ This edition uses its own Fishman V35 3D chapter save slot. Pause > Save files
 exports and imports chapter backups. The original v35 2D save format is different.
 
 GRAPHICS
+Original AI-generated material atlases add detailed grass, limestone paving,
+shell sand and laboratory panels to the actual 3D surfaces. Four generated
+woodland, reef, city and research-hall matte paintings add distant scenery.
+These are background artwork; the playable levels and heroes stay fully 3D.
+Softer clearcoat highlights improve the existing sculpted cast.
 Detailed finite stage sets: glass-and-pipe laboratories, woodland canopy, city
 shopfronts and vehicles, prison cells, archive bookshelves and crystal ruins.
 World-space material grain, procedural skies, environment reflections, foliage,

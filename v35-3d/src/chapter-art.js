@@ -32,7 +32,7 @@ function text(g,str,x,y,z,width=4){
 function realistic(node){
  node.traverse(o=>{if(!o.isMesh||!o.material?.isMeshLambertMaterial||o.material.transparent)return;
   const src=o.material,key=src.uuid;
-  if(!converted.has(key)){const m=new T.MeshStandardMaterial({color:src.color,vertexColors:src.vertexColors,side:src.side,roughness:.4,metalness:.03,envMapIntensity:.35});converted.set(key,m)}
+  if(!converted.has(key)){const m=new T.MeshPhysicalMaterial({color:src.color,vertexColors:src.vertexColors,side:src.side,roughness:.38,metalness:.03,clearcoat:.22,clearcoatRoughness:.4,envMapIntensity:.5});converted.set(key,m)}
   o.material=converted.get(key);o.castShadow=o.receiveShadow=true
  })
 }
@@ -78,7 +78,7 @@ function build(w,g){
  if(!w.chapterLegacy)w.chapterLegacy=w.scene.children.map(o=>[o,o.visible]).filter(([o])=>!o.isLight&&o!==w.sun.target&&!w.particles.includes(o));
  if(w.chapterScene)dispose(w.chapterScene.root);
  const c=g.campaign,p=themes[c.data.theme],root=group(w.scene),data={root,serial:c.serial,props:[],relays:[],consoles:[],lights:[],rings:[],moving:null,palette:p};w.chapterScene=data;
- const stone=mat(p.stone),floor=mat(p.floor,['forest','fortress'].includes(c.data.theme)?'grass':['reef','cavern'].includes(c.data.theme)?'sand':'ground'),metal=mat(0xc8b282,'metal'),accent=mat(p.accent,'glow'),dark=mat(0x243b50,'metal');
+ const stone=mat(p.stone),floor=mat(p.floor,['forest','fortress'].includes(c.data.theme)?'grass':['reef','cavern'].includes(c.data.theme)?'sand':['lab','prison'].includes(c.data.theme)?'alloy':'paving'),metal=mat(0xc8b282,'metal'),accent=mat(p.accent,'glow'),dark=mat(0x243b50,'metal');
  // Union the floor rectangles before capping them to avoid coplanar faces at junctions.
  const xs=[...new Set(c.floors.flatMap(r=>[r[0]-r[2]/2,r[0]+r[2]/2]))].sort((a,b)=>a-b),zs=[...new Set(c.floors.flatMap(r=>[r[1]-r[3]/2,r[1]+r[3]/2]))].sort((a,b)=>a-b);
  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
@@ -140,7 +140,7 @@ function build(w,g){
  const rubble=new T.InstancedMesh(geo('pebble',()=>new T.IcosahedronGeometry(1,0)),stone,180),matrix=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(),v=new T.Vector3();
  for(let i=0;i<180;i++){const side=i%2?1:-1;v.set(side*(11.7+rnd(i)*1.7),1.25,12-rnd(i+600)*88);sc.set(.08+rnd(i)*.14,.08+rnd(i+1)*.12,.09+rnd(i+2)*.2);matrix.compose(v,q,sc);rubble.setMatrixAt(i,matrix)}root.add(rubble);rubble.receiveShadow=true;
  for(const node of data.craft.chunks){batchStatic(node,[]);data.craft.occluders.push({node,box:new T.Box3().setFromObject(node)})}
- batchStatic(root,[...data.craft.chunks,data.craft.atmosphere.m,data.craft.liquid,data.trial,data.shortcut,data.moving?.r,data.exit,data.check,data.secret,...data.consoles.map(p=>p.a),...data.relays.map(p=>p.a),...data.lights.map(p=>p.a),...data.rings,data.friend,data.cage,data.heart,data.lens]);
+ batchStatic(root,[...data.craft.chunks,data.craft.atmosphere.m,data.craft.painting,data.craft.liquid,data.trial,data.shortcut,data.moving?.r,data.exit,data.check,data.secret,...data.consoles.map(p=>p.a),...data.relays.map(p=>p.a),...data.lights.map(p=>p.a),...data.rings,data.friend,data.cage,data.heart,data.lens]);
  w.snap=true;w.yaw=0;w.pitch=.20;w.renderer.toneMapping=T.ACESFilmicToneMapping;w.renderer.toneMappingExposure=1.05;
  w.scene.background=new T.Color(p.sky);w.scene.fog=new T.Fog(p.fog,50,160);w.sun.color.setHex(p.sun);w.sun.intensity=3.1;w.hemi.intensity=.95;w.hemi.color.setHex(p.sky).lerp(new T.Color(0xffffff),.7);w.hemi.groundColor.setHex(p.stone);w.rim.color.setHex(p.accent);w.rim.intensity=.75;
  return data

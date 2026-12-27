@@ -1,19 +1,29 @@
 modules.stagecraft=(()=>{
 'use strict';
 const T=THREE,cache=new Map(),geos=new Map(),environments=new Map();
+// Original generated atlases are shared by all ten chapters. World-space mapping
+// keeps their grain at a fixed scale on merged geometry and uneven platforms.
+const assets={surfaces:false,scenes:false},surfaceReady={value:0};
+const surfaceAtlas=new T.TextureLoader().load('assets/crafted-surfaces.webp',()=>{assets.surfaces=true;surfaceReady.value=1});
+const sceneAtlas=new T.TextureLoader().load('assets/crafted-scenes.webp',()=>{assets.scenes=true});
+for(const t of [surfaceAtlas,sceneAtlas]){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}
+const swatches={grass:[0,.5,.92,.19],stone:[.5,.5,.42,.18],paving:[.5,.5,.88,.18],sand:[0,0,.87,.17],alloy:[.5,0,.94,.13]};
 const rnd=n=>{const f=Math.sin(n*127.1+31.7)*43758.5453;return f-Math.floor(f)};
 function geometry(key,make){if(!geos.has(key))geos.set(key,make());return geos.get(key)}
 // World-space PBR detail survives batching without seams or giant stretched UVs.
 function material(color,kind='stone'){
  const key=color+':'+kind;if(cache.has(key))return cache.get(key);
  const shiny=['metal','glass','wet'].includes(kind);
- const m=new T.MeshStandardMaterial({color,roughness:kind==='metal'?.32:kind==='glass'?.13:kind==='wet'?.25:kind==='leaf'?.8:.88,metalness:kind==='metal'?.72:kind==='glass'?.3:0,
+ const m=new T.MeshStandardMaterial({color,roughness:kind==='alloy'?.52:kind==='metal'?.32:kind==='glass'?.13:kind==='wet'?.25:kind==='leaf'?.8:.88,metalness:kind==='alloy'?.24:kind==='metal'?.72:kind==='glass'?.3:0,
   emissive:kind==='glow'?color:0,emissiveIntensity:kind==='glow'?1.5:0});
  if(!['glow','glass','metal'].includes(kind)){
   m.onBeforeCompile=s=>{
-   s.vertexShader='varying vec3 craftP;\n'+s.vertexShader;
-   s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvec4 cp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ncp=instanceMatrix*cp;\n#endif\ncraftP=(modelMatrix*cp).xyz;');
-   s.fragmentShader=`varying vec3 craftP;
+   s.uniforms.craftAtlas={value:surfaceAtlas};s.uniforms.craftReady=surfaceReady;
+   s.vertexShader='varying vec3 craftP;varying vec3 craftN;\n'+s.vertexShader;
+   s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvec4 cp=vec4(transformed,1.);\nvec3 cn=normal;\n#ifdef USE_INSTANCING\ncp=instanceMatrix*cp;cn=mat3(instanceMatrix)*cn;\n#endif\ncraftP=(modelMatrix*cp).xyz;craftN=normalize(mat3(modelMatrix)*cn);');
+   s.fragmentShader=`varying vec3 craftP;varying vec3 craftN;uniform sampler2D craftAtlas;uniform float craftReady;
+vec3 craftSample(vec2 uv,vec2 cell){vec2 tile=1.-abs(fract(uv*.5)*2.-1.);return texture2D(craftAtlas,cell+vec2(.003)+tile*.494).rgb;}
+vec3 craftSurface(vec3 p,vec2 cell){vec3 w=pow(abs(normalize(craftN)),vec3(4.));w/=max(.001,w.x+w.y+w.z);return craftSample(p.yz,cell)*w.x+craftSample(p.xz,cell)*w.y+craftSample(p.xy,cell)*w.z;}
 float hashCraft(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float noiseCraft(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hashCraft(i),hashCraft(i+vec3(1,0,0)),f.x),mix(hashCraft(i+vec3(0,1,0)),hashCraft(i+vec3(1,1,0)),f.x),f.y),mix(mix(hashCraft(i+vec3(0,0,1)),hashCraft(i+vec3(1,0,1)),f.x),mix(hashCraft(i+vec3(0,1,1)),hashCraft(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `+s.fragmentShader;
@@ -23,9 +33,10 @@ float noiseCraft(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(m
     k==='ground'?`vec2 uv=craftP.xz*.38;vec2 cell=abs(fract(uv)-.5);float grout=smoothstep(.467,.49,max(cell.x,cell.y));float detail=noiseCraft(craftP*4.);diffuseColor.rgb*=.82+.25*detail;diffuseColor.rgb*=1.-grout*.28;`:
     k==='sand'?`float detail=noiseCraft(craftP*22.);diffuseColor.rgb*=.86+.25*detail+.035*sin(craftP.z*5.+sin(craftP.x*1.7));`:
     `float detail=noiseCraft(craftP*2.4);float micro=noiseCraft(craftP*22.);diffuseColor.rgb*=.72+.33*detail+.1*micro;`;
-   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pattern);
+   const tile=swatches[k],finish=tile?`vec3 painted=craftSurface(craftP*${tile[3]},vec2(${tile[0].toFixed(1)},${tile[1].toFixed(1)}));diffuseColor.rgb=mix(diffuseColor.rgb,painted*mix(vec3(1.),diffuseColor.rgb,.14),${tile[2]}*craftReady);`:'';
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+pattern+'\n'+finish);
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat relief=noiseCraft(craftP*12.);normal=normalize(normal+vec3(dFdx(relief),dFdy(relief),0.)*.26);');
-  };m.customProgramCacheKey=()=>kind;
+  };m.customProgramCacheKey=()=>'illustrated-v1:'+kind;
  }
  cache.set(key,m);return m
 }
@@ -69,7 +80,7 @@ function lantern(g,x,y,z,c){
 }
 function facade(g,x,z,h,theme,seed,p){
  const side=x>0?1:-1,r=group(g,x,-2,z),paint=theme==='city'?[0x71777d,0x8c8172,0x667d82][seed%3]:p.stone;
- box(r,paint,0,h/2,0,7,h,8);box(r,0xb7af9c,0,h+.25,0,7.6,.5,8.6);
+ box(r,paint,0,h/2,0,7,h,8,['lab','prison'].includes(theme)?'alloy':'paving');box(r,0xb7af9c,0,h+.25,0,7.6,.5,8.6);
  for(let y=2;y<h-1;y+=3){box(r,0x9e9a87,-side*3.53,y-.95,0,.18,.18,8.2);
   for(let j=-1;j<=1;j++){const xx=-side*3.57;box(r,0x263e48,xx,y,j*2.2,.18,1.85,1.4,'glass');box(r,seed%3?0xacc9d5:0xe6bb78,xx-side*.13,y,j*2.2,.045,1.55,1.1,'glass');box(r,0x514f47,xx-side*.17,y,j*2.2,.035,1.65,.065);box(r,0x514f47,xx-side*.17,y,j*2.2,.035,.065,1.2)}
  }
@@ -165,9 +176,18 @@ function water(root,p,theme){
  const material=new T.ShaderMaterial({uniforms:{time:{value:0},deep:{value:new T.Color(theme==='city'?0x2b5260:0x236b7b)},shallow:{value:new T.Color(p.accent)}},side:T.DoubleSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;uniform float time;uniform vec3 deep,shallow;void main(){float a=sin(pos.x*1.7+time*.7+cos(pos.y*1.2))*sin(pos.y*2.1-time*.5);float b=pow(max(0.,a),12.);vec3 c=mix(deep,shallow,b*.3)+vec3(.05,.09,.11)*sin(pos.x*.3+pos.y*.5+time);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
  const m=new T.Mesh(geometry('water',()=>new T.PlaneGeometry(130,160)),material);m.rotation.x=-Math.PI/2;m.position.set(0,-4,-35);m.userData.disposable=true;root.add(m);return m
 }
+function backdrop(root,p,theme){
+ const cell=['forest','fortress'].includes(theme)?[0,.5]:['reef','cavern','sky'].includes(theme)?[.5,.5]:theme==='city'?[0,0]:[.5,0];
+ const dark=['prison','cavern','library','crown'].includes(theme);
+ const material=new T.ShaderMaterial({depthWrite:true,uniforms:{art:{value:sceneAtlas},cell:{value:new T.Vector2(...cell)},haze:{value:new T.Color(p.fog)},shade:{value:dark?.52:1}},vertexShader:'varying vec2 artUV;void main(){artUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 artUV;uniform sampler2D art;uniform vec2 cell;uniform vec3 haze;uniform float shade;
+void main(){vec3 c=texture2D(art,cell+vec2(.001)+artUV*.498).rgb*shade;float edge=smoothstep(0.,.09,artUV.x)*smoothstep(0.,.09,1.-artUV.x)*smoothstep(0.,.08,artUV.y)*smoothstep(0.,.08,1.-artUV.y);c=mix(haze,mix(c,haze,.15),edge);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
+ // This matte sits beyond the bounded stage. All platforms, actors and props
+ // remain real 3D geometry with their own depth, shadows and moving camera.
+ const m=new T.Mesh(new T.PlaneGeometry(300,150),material);m.position.set(0,30,-133);m.userData.disposable=true;m.visible=assets.scenes;root.add(m);return m
+}
 function decorate(w,root,c,p){
  const chunks=landscape(root,c.data.theme,p,c);
- const atmosphere=sky(w,root,p,c.data.theme),liquid=water(root,p,c.data.theme);
+ const atmosphere=sky(w,root,p,c.data.theme),liquid=water(root,p,c.data.theme),painting=backdrop(root,p,c.data.theme);
  // Repeated ground accents: actual blades rather than flat green rectangles.
  const natural=['forest','fortress','reef','cavern'].includes(c.data.theme);
  if(natural){
@@ -177,11 +197,11 @@ function decorate(w,root,c,p){
  const motes=new T.BufferGeometry(),coords=new Float32Array(240*3);
  for(let i=0;i<240;i++){coords[i*3]=(rnd(i)-.5)*34;coords[i*3+1]=1+rnd(i+240)*12;coords[i*3+2]=15-rnd(i+480)*105}
  motes.setAttribute('position',new T.BufferAttribute(coords,3));const dust=new T.Points(motes,new T.PointsMaterial({color:p.accent,size:.06,transparent:true,opacity:.5,depthWrite:false}));dust.userData.disposable=true;root.add(dust);
- return {atmosphere,liquid,dust,chunks,occluders:[]}
+ return {atmosphere,liquid,painting,dust,chunks,occluders:[]}
 }
 const ray=new T.Ray(),hit=new T.Vector3(),target=new T.Vector3();
 function animate(w,a,t,g){
- const f=a.craft;if(!f)return;f.atmosphere.m.position.copy(w.camera.position);f.atmosphere.uniforms.time.value=t;
+ const f=a.craft;if(!f)return;f.atmosphere.m.position.copy(w.camera.position);f.atmosphere.uniforms.time.value=t;f.painting.visible=assets.scenes;
  for(const entry of f.occluders){
   entry.node.visible=true;
   for(const p of g.party){
@@ -192,5 +212,5 @@ function animate(w,a,t,g){
  }
  if(f.liquid)f.liquid.material.uniforms.time.value=t;f.dust.position.y=Math.sin(t*.3)*.15;
 }
-return {material,decorate,animate,box,orb,tor,cyl,beam,group};
+return {material,decorate,animate,box,orb,tor,cyl,beam,group,assets};
 })();

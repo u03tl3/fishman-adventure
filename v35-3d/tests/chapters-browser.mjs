@@ -7,6 +7,7 @@ const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFa
 const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('CHAPTER ERROR',e)});page.on('console',m=>{if(m.type()==='error')console.error('BROWSER CONSOLE',m.text());if(/Shader Error|VALIDATE_STATUS|GL_INVALID/.test(m.text()))errors.push(m.text())});
 await page.goto((process.env.GAME_URL||'http://127.0.0.1:8765/v35-3d/')+'?qa=1',{waitUntil:'networkidle'});
 await page.waitForFunction(()=>window.fishQA);
+await page.waitForFunction(()=>modules.stagecraft.assets.surfaces&&modules.stagecraft.assets.scenes,null,{timeout:60000});
 await page.screenshot({path:out+'/20-chapter-title.png'});
 await page.locator('#start').click();
 await page.waitForTimeout(1200);console.log('AFTER START',await page.evaluate(()=>({mode:fishQA.mode,issue:document.querySelector('#issue')?.textContent,time:fishQA.game?.time,chapter:fishQA.game?.campaign?.chapter})));await page.screenshot({path:out+'/startup-check.png'});
@@ -14,6 +15,7 @@ await page.waitForFunction(()=>fishQA.mode==='error'||fishQA.game?.campaign&&fis
 console.log('START STATE',await page.evaluate(()=>({mode:fishQA.mode,issue:document.querySelector('#issue')?.textContent})));
 await page.screenshot({path:out+'/startup.png'});assert.equal(await page.evaluate(()=>fishQA.mode),'play');
 assert.equal(await page.evaluate(()=>fishQA.game.campaign.chapter),0);
+assert.equal(await page.evaluate(()=>fishQA.view.chapterScene.craft.painting.visible),true);
 assert.equal(await page.locator('.stick').count(),2);
 assert.equal(await page.locator('.stick').first().isVisible(),true);
 assert(await page.evaluate(()=>[...fishQA.view.actors].every(([key,o])=>!key.startsWith('champ-base')||!o.visible)),'retired world pedestals must be absent');
@@ -120,6 +122,8 @@ assert.equal(errors.length,0,errors.join('\n'));
 await page.goto('file:///tmp/v35-offline/Fishman_V35_3D.html?qa=1',{waitUntil:'load'});
 await page.waitForFunction(()=>window.fishQA,null,{timeout:60000});await page.evaluate(()=>fishQA.start(true));
 await page.waitForFunction(()=>fishQA.game?.campaign&&fishQA.mode==='play',null,{timeout:120000});
+await page.waitForFunction(()=>modules.stagecraft.assets.surfaces&&modules.stagecraft.assets.scenes,null,{timeout:60000});
+assert.equal(await page.evaluate(()=>fishQA.view.chapterScene.craft.painting.visible),true);
 assert.equal(await page.evaluate(()=>fishQA.view.renderer.software),undefined);
 assert.equal(errors.length,0,errors.join('\n'));
 await fs.writeFile(out+'/chapters-result.json',JSON.stringify({passed:true,errors,checks:['chapter default and ten-card progression','actual hero skill opens a raised shortcut','both keyboards','real multi-touch and cancellation','simulated Xbox seat routing','P2 formula consoles','act transition and checkpoint reload','ten distinct chapter scenes','four sculpted heroes','weapon forge','simultaneous co-op relays','boss shield and clear rewards','responsive chapter book','offline chapter build']},null,2));
