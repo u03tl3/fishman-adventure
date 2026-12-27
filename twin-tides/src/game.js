@@ -223,7 +223,7 @@ function chart(page){
  const goals=['Restore hearts','Rescue Pip','Save the city','Ring the bells',game.clues<3?'Answer 3 calls':'Save Barky',game.s.best?'Best '+game.s.best.toFixed(1)+' s':'Ring race','Pair the lights','Climb the peak','Guard the mill',game.keys<3?'Restore 3 beacons':'Free the ray',
   'Lotus Fan','Gale Cutter','Solar Mortar','Lunar Swarm','Glide to the altar','Surf the gates','Play the crystals','Find the fireflies'];
  const list=arr=>arr.map(i=>'<button data-do="track'+i+'" class="'+(selected&&i===j?'sel':'')+'"><b>'+(q[i]===3?'✓':portSymbols[i])+'</b><span>'+places[i].name+'<small>'+(q[i]===3&&i!==5?'Restored':goals[i])+' · '+Math.round(distance(game.lead,places[i]))+' m</small></span></button>').join('');
- const caption=game.boss?'Leave the battle area to travel.':game.defence?'Finish guarding the mill to travel.':active?'Track another port to leave the race.':game.s.waypoint?'Blue diamond placed. Choose Sail to follow it.':'Tap open water to drop a pin. Purple dots mark weapon champions.';
+ const caption=game.boss?'Leave the battle area to travel.':game.defence?'Finish guarding the mill to travel.':active?'Track another port to leave the race.':game.s.waypoint?'Blue diamond placed. Choose Sail to follow it.':'Tap open water to drop a pin. Purple dots mark weapon champions; amber diamonds mark expeditions.';
  const selection=page?'<h3>Guardians <small>'+q.slice(10,14).filter(v=>v===3).length+'/4 colours</small></h3>'+list([10,11,12,13])+
  '<h3>Island trials <small>'+q.slice(14,18).filter(v=>v===3).length+'/4</small></h3>'+list([14,15,16,17])+'<p class="small">Ride a current to any guardian, even on your first trip.</p>':
  '<h3>The Stolen Tide <small>'+game.clues+'/3 calls</small></h3>'+list([1,2,3,4])+'<h3>Song of the Storm <small>'+game.keys+'/3 beacons</small></h3>'+list([6,7,8,9])+'<h3>Free sailing</h3>'+list([5,0]);
@@ -496,7 +496,7 @@ function updateHud(force){
  reward.hidden=!(g.treasureTime>g.time||g.starTime>g.time);
  if(!reward.hidden)set(reward,g.treasureTime>g.time?'★ '+g.treasure+' · Equipped by both heroes':'+'+g.starCount+' ★ for every hero');
  updateGearHud();
- set($('#questTitle'),job.title+(job.id>0&&job.id<4?'  ·  Calls '+g.clues+'/3':job.id>=10&&job.id<14?'  ·  '+g.s.progress.slice(10,14).filter(x=>x===3).length+'/4 colours':job.id>=6&&job.id<=9?'  ·  Beacons '+g.keys+'/3':''));
+ set($('#questTitle'),job.title+(job.champion?'':job.id>0&&job.id<4?'  ·  Calls '+g.clues+'/3':job.id>=10&&job.id<14?'  ·  '+g.s.progress.slice(10,14).filter(x=>x===3).length+'/4 colours':job.id>=6&&job.id<=9?'  ·  Beacons '+g.keys+'/3':''));
  set($('#questGoal'),job.goal);
  if(game.time>toastUntil)$('#toast').hidden=true;
  const trigger=g.prompt(),pr=$('#prompt');

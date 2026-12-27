@@ -51,9 +51,6 @@ function create(scene){
   for(let n=0;n<4;n++){const a=n*PI/2;spike(g,0x7bece0,sin(a)*1.1,1,cos(a)*1.1,.2,.7)}
   label(g,'RELAY '+(i+1),'#d0fff5',3.3).position.y=2;return {g,ring}
  });
- const stairs=group(scene);
- for(const [x,z,w,d,h] of platforms){box(stairs,0x2a7196,x,h/2,z,w,h,d);box(stairs,gold,x,h-.14,z,w+.14,.28,d+.14);box(stairs,0xa7f0e2,x,h+.025,z,w-.3,.07,d-.3);for(const side of [-1,1])box(stairs,0x165578,x+side*(w/2+.01),h/2,z,.06,h-.7,d-.4)}
- pack(stairs);
  const lens=group(scene,-109,7.3,33),lensCore=group(lens);
  cyl(lensCore,ink,0,.45,0,.75,.9);for(const s of [-1,1])line(lensCore,gold,[[s*.65,.3,0],[s*1.4,2,0],[s*.75,3.3,0]],.12);
  pack(lensCore);const lensRing=hoop(lens,lit(0x69edff),0,2.4,0,1.25,.09);const gem=crystal(lens,lit(0x6cebe2),0,2.4,0,.55);
@@ -77,7 +74,7 @@ function create(scene){
   cones.forEach(({g,head,cone},j)=>{g.visible=distance(g.position,game.lead)<85;head.rotation.y=cone.rotation.y=t*.68+lights[j].phase;cone.visible=v?.i===1&&v.stage===0&&!v.switches[j]});
   consoles.forEach(({g,screen},j)=>{g.visible=distance(g.position,game.lead)<85;screen.material.color.setHex(v?.i===1&&v.switches[j]?0x65ffbf:0xff9c66)});
   relays.forEach(({g,ring},j)=>{g.visible=distance(g.position,game.lead)<85;ring.material.color.setHex(v?.i===2&&(v.stage>0||v.relays[j]>0)?0x63ffe5:0xff9d65);ring.scale.setScalar(1+sin(t*4)*.03)});
-  stairs.visible=lens.visible=distance(lens.position,game.lead)<90;finish.visible=distance(finish.position,game.lead)<90;
+  lens.visible=distance(lens.position,game.lead)<90;finish.visible=distance(finish.position,game.lead)<90;
   lensRing.rotation.y=t*.7;gem.rotation.y=-t;gem.scale.setScalar(v?.i===2?.55+v.charge*.045:.55);
  }
 }

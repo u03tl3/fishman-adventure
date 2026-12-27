@@ -22,6 +22,20 @@ test('Convoy cannot skip its locks; escort and captain complete one persistent r
 test('Dome protects the rescue boat and distant players do not move it',()=>{const g=game();begin(g,0);g.enemies=[];g.voyage.stage=1;g.voyage.cool=100;const b=g.voyage.boat,x=b.x;g.party.forEach(p=>{p.x=60;p.z=27});g.voyageStep(.1);assert.equal(b.x,x);g.party.forEach(p=>Object.assign(p,b));g.castSkill(g.lead);const e=g.voyageEnemy('near','crab',b.x,b.z,50);g.voyageStep(.1);assert.equal(g.voyage.hull,6);g.zones=[];g.voyageStep(.1);assert.equal(g.voyage.hull,5)});
 test('Stealth consoles, escape timer and bounded alarms work',()=>{const g=game();begin(g,1);const l=ex.lights[0];g.time=0;g.party.forEach(p=>{p.x=l.x;p.z=l.z+5;p.guard=0});for(let i=0;i<90;i++)g.voyageStep(.1);assert(g.voyage.alarms>=2);assert(g.enemies.filter(e=>e.voyageEnemy&&e.hp>0).length<=8);for(let k=0;k<2;k++){const [x,z]=ex.routes[1].points[k];g.lead.x=x;g.lead.z=z;g.use(g.lead)}assert.equal(g.voyage.stage,1);const [x,z]=ex.routes[1].points[2];g.lead.x=x;g.lead.z=z;g.voyageStep(.1);assert.equal(g.s.voyages[1].medal,1)});
 test('Foundry requires overlapping relays, a real climb and lens charging',()=>{const g=game();begin(g,2);g.voyageUse('voyage-relay',0);g.voyageStep(6.1);g.voyageUse('voyage-relay',1);g.voyageStep(.1);assert.equal(g.voyage.stage,0);g.voyageUse('voyage-relay',0);g.voyageStep(.1);assert.equal(g.voyage.stage,1);const [x,z]=ex.routes[2].points[2];Object.assign(g.lead,{x,z,y:1});g.voyageStep(.1);assert.equal(g.voyage.stage,1);g.lead.y=surface(x,z);assert.equal(g.lead.y,7.3);for(let i=0;i<85&&g.voyage;i++)g.voyageStep(.1);assert.equal(g.voyage,null);assert.equal(g.s.voyages[2].medal,3)});
+test('Both players can press Use in the same simulation frame',()=>{
+ const g=game();begin(g,2);g.party.forEach((p,i)=>{const [x,z]=ex.routes[2].points[i];Object.assign(p,{x,z,y:surface(x,z)})});
+ g.step(1/60,[{x:0,z:0,use:true},{x:0,z:0,use:true}]);assert(g.voyage.relays.every(v=>v>0));
+ g.step(1/60,[{x:0,z:0},{x:0,z:0}]);assert.equal(g.voyage.stage,1)
+});
+test('Foundry platforms can be climbed with ordinary movement and single jumps',()=>{
+ const g=game();at(g,-119,46);const goals=[[-119,41,3.8],[-115,36,5.6],[-109,33,7.3]];let n=0;
+ for(let f=0;f<1200&&n<3;f++){
+  const p=g.lead,[x,z,y]=goals[n],d=Math.hypot(x-p.x,z-p.z);
+  if(d<1.6&&p.ground&&p.y>=y-.03){n++;continue}
+  g.step(1/60,[{x:(x-p.x)/Math.max(1,d),z:(z-p.z)/Math.max(1,d),jump:p.ground&&d<5.4},{x:0,z:0}]);g.modal=null;
+ }
+ assert.equal(n,3)
+});
 test('Replaying a medal cannot duplicate stars or first-clear upgrades',()=>{const g=game();begin(g,2);g.voyage.elapsed=40;g.finishVoyage();const stars=g.s.mastery[0].stars,level=g.armory(g.lead).levels.basic;g.modal=null;begin(g,2);g.voyage.elapsed=35;g.finishVoyage();assert.equal(g.s.mastery[0].stars,stars);assert.equal(g.armory(g.lead).levels.basic,level);assert.equal(g.s.voyages[2].best,35)});
 test('Storm Surge needs wet enemies and respects its reaction cooldown',()=>{const g=game();at(g,0,-28);const e=foe(g,2,-28);g.castSkill(g.lead);g.combatStep(.01);assert(e.wet>0);g.fireWeapon(g.lead,'electric',1,0,0);assert(g.s.reactions.includes('storm'));const hp=e.hp;g.reaction('storm',e,20);assert.equal(e.hp,hp)});
 test('Icebreak damages a group; Gale Cutter ignites a persistent fire spiral',()=>{const g=game();at(g,0,-28);const e=foe(g,2,-28),other=foe(g,3,-28);e.frozen=3;g.combatImpact({weapon:'charge',damage:10,owner:0},e);assert(other.hp<100);assert(g.s.reactions.includes('shatter'));g.zones.push({kind:'ember',x:0,z:-28,r:4,life:2,max:2});g.fireWeapon(g.lead,'gale',1,0,0);g.combatStep(.01);assert(g.zones.some(z=>z.kind==='spiral'));assert(g.s.reactions.includes('spiral'));const saved=readSave(g.saveData());assert(saved.reactions.includes('spiral'))});

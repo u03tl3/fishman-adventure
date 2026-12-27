@@ -574,7 +574,7 @@ class Adventure{
   }
   this.combatStep(dt);this.fight(dt);if(this.modal)return;
   this.advanceWorld(dt);
-  if(!this.modal&&inputs.some(a=>a.use))this.use(this.party[inputs.findIndex(a=>a.use)])
+  for(let i=0;i<this.party.length&&!this.modal;i++)if(inputs[i]?.use)this.use(this.party[i]);
  }
 }
 
