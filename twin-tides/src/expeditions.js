@@ -1,7 +1,7 @@
 modules.expeditions=(()=>{
 // Optional, replayable v35-style adventures in the shared open world.
 const routes=[
- {name:'Rescue Convoy',x:87,z:27,color:0xffae57,kind:'Escort',par:100,tip:'Break the two anchor locks, escort the rescue boat, then defeat its pursuers.',steps:['Break both glowing anchor locks','Stay beside the boat · protect its hull','Defeat the boarding captain'],points:[[87,27],[99,26],[104,12],[99,-3],[88,-12]]},
+ {name:'Rescue Convoy',x:100,z:35,color:0xffae57,kind:'Escort',par:100,tip:'Break the two anchor locks, escort the rescue boat, then defeat its pursuers.',steps:['Break both glowing anchor locks','Stay beside the boat · protect its hull','Defeat the boarding captain'],points:[[100,35],[111,28],[116,12],[108,-5],[95,-13]]},
  {name:'Moonlit Infiltration',x:-33,z:-76,color:0xbe9bff,kind:'Stealth',par:65,tip:'Avoid the rotating searchlights, disable two consoles, then escape along the lantern trail.',steps:['Disable both consoles · avoid the searchlights','Escape to the blue lantern'],points:[[-36,-87],[-30,-101],[-36,-112]]},
  {name:'Tideglass Foundry',x:-113,z:58,color:0x5de9dd,kind:'Co-op / platforming',par:60,tip:'Latch both relays within six seconds. Climb the platforms, then charge the sky lens while dodging pulses.',steps:['Latch both relays within six seconds','Jump up the three steps to the sky lens','Stay near the lens · jump the pulse rings'],points:[[-119,49],[-107,49],[-109,33]]}
 ];
@@ -12,7 +12,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),point=([x,z])=>({x,z});
 function clean(value){return routes.map((_,i)=>({medal:[1,2,3].includes(value?.[i]?.medal)?value[i].medal:0,best:Number.isFinite(value?.[i]?.best)&&value[i].best>0?Math.min(9999,value[i].best):null,clears:Number.isInteger(value?.[i]?.clears)?Math.max(0,Math.min(99,value[i].clears)):0}))}
 const methods={
  initVoyages(){this.s.voyages=clean(this.s.voyages);this.voyage=null;this.voyagePin=null},
- plotVoyage(i){if(!routes[i])return;this.voyagePin=i;this.s.waypoint=null;this.hunt=null;this.notice('Follow the diamond to '+routes[i].name)},
+ plotVoyage(i){if(!routes[i])return;if(this.voyage&&this.voyage.i!==i)this.leaveVoyage();this.voyagePin=i;this.s.waypoint=null;this.hunt=null;this.notice('Follow the diamond to '+routes[i].name)},
  voyageGoal(){
   const v=this.voyage,i=v?.i??this.voyagePin;if(i==null)return null;const r=routes[i];let p=r,goal='Find the compass · '+r.kind;
   if(v){goal=r.steps[v.stage];

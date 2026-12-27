@@ -114,12 +114,12 @@ assert.equal(await page.evaluate(()=>fishQA.game.voyage.i),2);
 await page.screenshot({path:out+'/13-foundry.png'});
 await page.evaluate(()=>{const g=fishQA.game;for(const [i,p] of g.party.entries()){const [x,z]=modules.expeditions.routes[2].points[i];Object.assign(p,{x,z,y:modules.ocean.surface(x,z)})}});
 await page.keyboard.down('KeyE');await page.keyboard.down('KeyP');
-await page.waitForFunction(()=>fishQA.game.voyage.stage===1,null,{timeout:60000});
+await page.waitForFunction(()=>fishQA.game.voyage?.stage===1,null,{timeout:60000});
 await page.keyboard.up('KeyE');await page.keyboard.up('KeyP');
 await page.evaluate(()=>{const g=fishQA.game;g.leaveVoyage();g.teleport(-33,-76);g.use(g.lead);g.modal=null;g.party.forEach(p=>p.guard=0);fishQA.resume()});
 await page.screenshot({path:out+'/14-searchlights.png'});
-await page.evaluate(()=>{const g=fishQA.game;g.leaveVoyage();g.teleport(87,27);g.use(g.lead);g.modal=null;for(const e of [...g.enemies])if(e.voyageProp)g.hurt(e,99);fishQA.resume()});
-await page.waitForFunction(()=>fishQA.game.voyage.stage===1,null,{timeout:60000});
+await page.evaluate(()=>{const g=fishQA.game;g.leaveVoyage();g.teleport(modules.expeditions.routes[0].x,modules.expeditions.routes[0].z);g.use(g.lead);g.modal=null;for(const e of [...g.enemies])if(e.voyageProp)g.hurt(e,99);fishQA.resume()});
+await page.waitForFunction(()=>fishQA.game.voyage?.stage===1,null,{timeout:60000});
 await page.screenshot({path:out+'/15-rescue-convoy.png'});
 assert.equal(errors.length,0,errors.join('\n'));
 
