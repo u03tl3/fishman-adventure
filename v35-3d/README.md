@@ -91,7 +91,7 @@ Auto/High/Performance graphics are in Controllers; High costs more GPU time.
 DEVELOPMENT
 Source: v35-3d/ in u03tl3/fishman-adventure.
 Build: python v35-3d/tools/build.py --out /absolute/path
-Tests: gameplay.cjs, coop.cjs, evolution.cjs, chapters.cjs; Playwright browser.mjs
-and chapters-browser.mjs. The playable release is a chapter campaign only.
+Tests: gameplay.cjs, coop.cjs, evolution.cjs, chapters.cjs; Playwright
+chapters-browser.mjs. The playable release is a chapter campaign only.
 Fishman character art, music, sounds and fonts are retained from user-provided files.
 No Nintendo assets or music are included. Three.js and font licences stay embedded.

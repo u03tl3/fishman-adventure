@@ -274,8 +274,6 @@ function action(id){
  if(id.startsWith('gear'))return gearMenu(+id.at(-1),id);
  if(id.startsWith('level')){if(game.upgrade(+id.at(-1))){save();playEffect('bell')}return gearMenu(0,id)}
  if(id.startsWith('path')){const m=game.s.mastery[+id.at(-2)];if(m.level>=3){m.path=+id.at(-1);save()}return gearMenu(0,id)}
- if(id.startsWith('seas')){chart(+id.at(-1));if(usingPad)select(+id.at(-1));return}
- if(id==='unpin'){game.s.waypoint=null;save();return chart(mapPage)}
  if(id.startsWith('equip:')){const [,seat,w]=id.split(':');const p=game.party[+seat],a=game.armory(p);if(a.owned.includes(w)){a.weapon=w;p.charge=0;p.fireCd=0;save()}return gearMenu(1,id)}
  if(id.startsWith('profile')){const i=+id.at(-1);ports.config[i].profile=(ports.config[i].profile+1)%3;store(slot+'.padcfg',ports.config);partyMenu();return}
  if(id.startsWith('remap')){beginRemap(+id.at(-1));return}
@@ -293,7 +291,7 @@ function action(id){
    try{
     if(!f.files.length||f.files[0].size>30000)throw new Error();
     const next=readSave(JSON.parse(await f.files[0].text()));if(mode!=='backup')return;
-    pendingSave=next;show('loadbackup','Load this adventure?','<p>Fishman and '+names[next.partner]+' · '+next.shells.length+'/74 shells</p><p>Loading this backup will replace the current progress on this device.</p>'+row(btn('Cancel','backup','gold')+btn('Load','apply')))
+    pendingSave=next;show('loadbackup','Load this chapter backup?','<p>Fishman and '+names[next.partner]+' · Chapter '+(next.campaign.chapter+1)+' · Act '+(next.campaign.act+1)+'/3</p><p>'+next.campaign.crests.filter(Boolean).length+'/30 hidden crests</p><p>Loading this backup will replace the current progress on this device.</p>'+row(btn('Cancel','backup','gold')+btn('Load','apply')))
    }catch{if($('#result'))$('#result').textContent='Choose a valid Fishman V35 3D backup. Your current progress is safe.'}
   };
   f.click();return
