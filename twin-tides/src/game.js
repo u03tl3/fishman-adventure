@@ -509,7 +509,7 @@ function marker(o){
  if(!$('#toast').hidden&&y>.42&&Math.abs(x)<.54)y=.32;
  m.className=edge?'marker edge':'marker';
  m.style.left=(50+x*50)+'%';m.style.top=(50-y*50)+'%';
- const title=(innerWidth>=920&&d>=25?(o.champion?o.title:places[o.id].name)+' · ':'')+Math.ceil(d)+' m';
+ const title=(innerWidth>=920&&d>=25?(o.chapter?(game.campaign.done?'Exit':'Objective'):o.champion?o.title:places[o.id]?.name||o.title)+' · ':'')+Math.ceil(d)+' m';
  if(m.firstChild.textContent!==title)m.firstChild.textContent=title;
  m.lastChild.style.rotate=edge?Math.atan2(v,u)*180/Math.PI-135+'deg':'-45deg';
  m.lastChild.firstChild.style.rotate=edge?135-Math.atan2(v,u)*180/Math.PI+'deg':'45deg';
