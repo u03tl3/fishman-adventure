@@ -24,7 +24,8 @@ jobs:
             echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
           else
             npx playwright install --with-deps chromium
-            echo "CHROME_PATH=$(node -e \"console.log(require('playwright').chromium.executablePath())\")" >> "$GITHUB_ENV"
+            browser_path=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+            echo "CHROME_PATH=$browser_path" >> "$GITHUB_ENV"
           fi
       - name: Build offline game and play four-player checkpoints
         run: |
