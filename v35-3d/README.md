@@ -1,120 +1,71 @@
-FISHMAN V35 3D — CHAPTER ADVENTURE
-Ten focused chapters · thirty acts · two-player campaign
-ILLUSTRATED STAGES UPDATE
+Fishman V35 Checkpoint Adventure — 3D Workshop Edition
 
-PLAY
-Choose Play together to start or continue. Choose a chapter to open the stage book.
-This edition starts in Kai's Laboratory, with a clear route and an act objective.
-Complete the challenge, bring BOTH heroes to the glowing exit, then press Use.
-Every chapter has three acts and ends with a boss. Completing a chapter unlocks
-its successor and a harder Remix, with stronger enemies and extra pulse hazards.
+Open Fishman_V35_3D.html in Edge or Chrome. In the Windows ZIP, extract the
+whole folder and double-click Start_Fishman.cmd. This is a portable offline
+browser game, not a native Windows executable. No installation or internet
+connection is required for local play.
 
-WINDOWS DOWNLOAD
-Extract All, open the extracted Fishman-V35-3D folder, then double-click
-Start_Fishman.cmd or open Fishman_V35_3D.html directly in Edge or Chrome.
-This is a portable offline browser-powered game. No server, login or internet
-is needed. The included command file only opens the adjacent game HTML.
+This edition uses the actual V35 story engine and mission layouts, original
+character artwork, six heroes, weapons, tracker rewards and music. The world,
+weapons and jump platforms use a fully 3D camera. Original character art is
+preserved on rounded relief meshes; it is not newly modelled from all angles.
 
-CHAPTERS
-1. Kai's Laboratory: ordered formula consoles, reactor cores, Reactor Sentinel.
-2. Naughty's Forest: woodland defence, canopy platforms, Thorn Guardian.
-3. Shark Family Rescue: cage locks, Pip escort and ambushes, Reef Marauder.
-4. Roxy's City Battle: broken boulevard, puffer escort, Bomb Captain.
-5. Cloudrail Crossing: moving bridge, timed co-op relays, Zephyr Roc.
-6. Yellow Submarine Prison: searchlights, security sequence, Admiral Clamp.
-7. Sunken Library: rune puzzle, upper mirror lens, Moth of Midnight.
-8. Whirlpool Caverns: current rings, timed escape, Tempest Eel.
-9. Barky's Root Fortress: surveillance, root engines, Crown Guardian.
-10. The Star-Crowned Heart: elite defence, collapsing bridge, Star-Crowned Titan.
-Each act hides a raised side route and one golden crest. Secret routes are optional.
-Defence and escort enemies are capped. Repeated Use cannot spawn duplicate waves.
-At one-third and two-thirds damage, bosses change attacks. At the armour phase,
-shoot BOTH glowing shield cores before attacking the boss again.
+Ten original chapters, two mission runs in regular chapters, four checkpoint
+zones, the three McTreeFace trials, chapter bosses and the nine-boss final
+arena. Golden checkpoint beacons lead to Fishman's own workshop. This is a
+stage-based adventure, with no open-world map.
 
-NEW STAGE CHALLENGES
-Each act has a left-hand skill chamber. Match the fountain with Fishman's Bubble
-Dome, the rotor with Kai's Time Flask, brambles with Roxy's Thunder Roar, or smash
-the crystal with Humpty's Shell Dash. Change P2 in Controllers when needed.
-Four matching weapon hits also work: Bubble/Spread/Ray, Lunar, Fuse/Nova, or
-Charge/Thorn respectively. Mastering a trial raises a shortcut and gives every
-hero two stars, once per act. Trials and shortcuts persist in existing saves.
-Crabs wind up a charge. Jellies mark an aimed burst. Urchins hold their ground.
-Watch their marked attack line. Repeated heavy hits stagger a foe and increase
-damage for a short window. A perfect dash through an attack recovers three
-seconds of skill cooldown and staggers nearby enemies. Medical crates heal one
-heart and are optional. The main campaign still follows chapter progression.
+At the workshop choose P1, P2, P3 or P4. Upgrade the selected hero's attack,
+special ability or current weapon using the displayed team-star cost. Each
+player keeps separate equipment, skill levels and character choices.
 
-REWARDS AND ABILITIES
-Both players receive a chapter's weapon on its FIRST completion. Ten chapter
-rewards, the Bubble Blaster, and two optional elite caches provide all thirteen
-weapon families. In act two of the forest, the elite guards Charge Cannon; in
-act two of the reef, the elite guards Homing Pod. Each hero must collect their
-own marked drop. A collected item disappears and its weapon stays in inventory. First-clear, all-crests, and fast/flawless medals grant two stars
-each once; the first chapter clear gives two extra stars. Each new crest gives
-one star to every hero. Replaying a medal never duplicates its reward.
-Skills & gear lets each player equip weapons independently. Spend three stars to
-raise the equipped weapon one level (maximum five). Weapons visually evolve at
-levels three and five. Each hero skill has five ranks and two specialisations:
-- Fishman: Bubble Dome, with reflected shots or team healing.
-- Kai: Time Flask, with stronger shattering hits or the ally's cooldown reset.
-- Roxy: Thunder Roar, with a burning field or team speed.
-- Humpty: Shell Dash, with impact shockwaves or a shield for the partner.
-Storm Surge: Bubble Dome wets enemies; Electric Arc creates a lightning burst.
-Icebreak: freeze enemies, then hit them with Charge, Fuse or Solar Mortar.
-Fire Spiral: Gale Cutter through Roxy's embers creates a fire vortex.
-The hero cast and v35 weapon/skill identities are preserved in dimensional 3D.
+Three optional dungeon contracts are available at each of the eight regular
+chapters. Each contract has three rooms: 24 contracts / 72 optional rooms.
+Rescue Relay: rescue, escort and defence. Tracker Stronghold: hunts, stealth
+and escape. Ancient Mechanisms: timed alignment, sequences and shooting.
+Completing a dungeon returns to the exact original stage checkpoint. First
+completion grants 12 team stars and one skill level to every active player.
+Replay rewards are 3 team stars. Leave Dungeon returns early with collected
+equipment. Original story progress is preserved while inside a dungeon.
 
-CONTROLS
-Action             Xbox                  P1 keys           P2 keys
-Move               Left stick            WASD              Arrows
-Shoot              X / RT                J or F            K
-Jump / hold glide  A                     Space             L
-Dash               B                     Shift             O
-Use                Y                     E                 P
-Hero skill         LT                    H                 Semicolon
-Change weapon      LS / D-pad left/right  G                 ]
-Skills & gear      D-pad down            V                 V
-Team Burst          LB                    U                 I
-Rejoin partner     RB                    T                 N
-Look               Right stick           Q / R             Drag view
-Chapter book       View                  M                 M
-Pause              Menu                  Esc               Esc
-Both transparent touch decks stay visible by default. Controllers allows opacity,
-visibility, seat swaps, partner selection, Joy-Con profiles and button remapping.
-Connect Xbox pads and press a button on each. Connect Joy-Con in the OS first;
-a combined pair is one pad, separate Joy-Con require two OS/browser devices.
-Physical controller hardware was unavailable; device routing is simulated in QA.
+All six heroes are available to all players: Fishman, Kai, Roxy, Humpty,
+Gozilla and Yellow Submarine. Roxy floats in water; the submarine hovers on
+land. Fishman has his Aqua Hover Pod on land. The original hero attack,
+passive movement and special-ability families remain distinct.
 
-CHECKPOINTS AND SAVES
-Hearts are shared; equipment is independent. A fall returns that hero to a safe
-act checkpoint. Losing all hearts restarts the current act, keeping upgrades and
-found crests. Reloading resumes the current act from its entrance. Chapter times,
-medals, best times, crests and equipment are saved. Finished chapters resume at
-the next chapter. Beyond 25 metres the crew automatically regroups; RB rejoins
-sooner from over 9 metres away. Both heroes are kept in the camera frame.
-This edition uses its own Fishman V35 3D chapter save slot. Pause > Save files
-exports and imports chapter backups. The original v35 2D save format is different.
+Trackers retain V35's specific drops:
+ROOT — Electric core + Vine Guard
+JELLY — Homing core + Riptide Dash
+MINE — Charge core + EMP Pulse
+Each active player can claim their own upgrade; a reward disappears after
+all active players have claimed it.
 
-GRAPHICS
-Original AI-generated material atlases add detailed grass, limestone paving,
-shell sand and laboratory panels to the actual 3D surfaces. Four generated
-woodland, reef, city and research-hall matte paintings add distant scenery.
-These are background artwork; the playable levels and heroes stay fully 3D.
-Softer clearcoat highlights improve the existing sculpted cast.
-Detailed finite stage sets: glass-and-pipe laboratories, woodland canopy, city
-shopfronts and vehicles, prison cells, archive bookshelves and crystal ruins.
-World-space material grain, procedural skies, environment reflections, foliage,
-animated water and a wider co-op camera add depth.
-Newer sculpted Fishman cast with curved hair, fins, cloth, facial expressions and
-hand-mounted weapons. Each chapter has its own architecture, materials, lighting
-and fog. Physical lighting, granular stone, metal highlights, soft shadows and
-instanced rubble enrich the scene. The visual style remains a Fishman cartoon.
-Auto/High/Performance graphics are in Controllers; High costs more GPU time.
+Controls
+P1: WASD or arrows; Space fire; E use/dodge; Q/Shift skill; Z jump.
+P2: TFGH move; R fire; Y skill; C jump.
+P3: IJKL move; O fire; semicolon skill; U jump.
+P4: 8456 move; 0 fire; 9 skill; / jump.
+Use each transparent touch panel for independent movement, aim, fire,
+interaction, weapon switching and special ability. Use the character menu
+for each player. V adds a player, minus removes the last player.
 
-DEVELOPMENT
-Source: v35-3d/ in u03tl3/fishman-adventure.
-Build: python v35-3d/tools/build.py --out /absolute/path
-Tests: gameplay.cjs, coop.cjs, evolution.cjs, chapters.cjs; Playwright
-chapters-browser.mjs. The playable release is a chapter campaign only.
-Fishman character art, music, sounds and fonts are retained from user-provided files.
-No Nintendo assets or music are included. Three.js and font licences stay embedded.
+Xbox / standard browser-mapped controllers: left stick or D-pad moves,
+right stick aims, RT fires, A interacts/dodges, B/RB changes weapon,
+X uses the special ability, Y changes character, LT jumps, Menu pauses.
+Connect controllers then press a button on each. Supports up to four pads.
+Joy-Con support depends on the operating system/browser exposing them as a
+standard gamepad; paired Joy-Cons are preferable. Physical hardware cannot
+be guaranteed by browser simulation tests.
+
+Saved checkpoint: return through Resume Checkpoint on the main menu.
+Your original fishmanV9 upgrades are retained. Extra local-player equipment
+and checkpoint progress use separate save entries. Browser storage is local
+to the device and origin. Online and downloaded copies have separate saves.
+
+Music: enable Music in the top bar. All regular stages keep the exact V35
+procedural soundtrack. The final gauntlet has the new original 96-second
+recording 'Fishman — Tower Rush', generated with Sound for this game.
+It contains no Nintendo recording or reconstructed Nintendo melody.
+
+Graphics: Rotate Camera changes the 3D view; Camera High gives a clearer
+team view. A graphics failure falls back to V35's original renderer.

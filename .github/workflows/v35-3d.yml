@@ -1,7 +1,7 @@
-name: Fishman V35 3D chapters
+name: Fishman V35 checkpoint workshop
 on:
   push:
-    branches: [main, v35-3d-chapters]
+    branches: [main, v35-faithful-workshop]
     paths: ['v35-3d/**', '.github/workflows/v35-3d.yml']
   workflow_dispatch:
 permissions:
@@ -15,12 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify combat and saved progress
-        run: |
-          node v35-3d/tests/gameplay.cjs
-          node v35-3d/tests/coop.cjs
-          node v35-3d/tests/evolution.cjs
-          node v35-3d/tests/chapters.cjs
+      - name: Verify original tracker rewards
+        run: node v35-3d/tests/trackers.mjs
       - name: Install browser
         run: |
           npm install --no-save playwright@1.56.1
@@ -28,16 +24,15 @@ jobs:
             echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
           else
             npx playwright install --with-deps chromium
+            echo "CHROME_PATH=$(node -e \"console.log(require('playwright').chromium.executablePath())\")" >> "$GITHUB_ENV"
           fi
-      - name: Play both heroes and review layouts
+      - name: Build offline game and play four-player checkpoints
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
-          sleep 2
-          python3 v35-3d/tools/build.py --out /tmp/v35-offline
-          node v35-3d/tests/chapters-browser.mjs
+          python3 v35-3d/tools/build.py --out ../release
+          node v35-3d/tests/workshop.cjs
       - name: Save review images
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v35-3d-review
+          name: v35-checkpoint-review
           path: /tmp/v35-3d-review
