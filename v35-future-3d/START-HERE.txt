@@ -23,7 +23,7 @@ art is displayed on rounded, lit relief meshes that face the camera; these
 are not newly modelled characters that can be inspected from every angle.
 Weapons, vehicles, scenery, platforms, jumping and camera use 3D geometry.
 
-Ten V35 chapters; two runs in regular chapters; six checkpoint zones per
+Ten chapters with V16 story missions; two runs in regular chapters; four checkpoint zones per
 run; chapter bosses; the Three Trials; and a nine-boss final gauntlet.
 Three optional dungeon contracts at each regular chapter retain V35's
 rescue, defence, hunt, stealth, escape and puzzle mechanics. Each contract
@@ -36,11 +36,11 @@ more of the arena. Camera framing includes all active heroes and the boss.
 Pink warning lanes show the boss's attack areas.
 
 ATTACKS — starting basic weapon, before upgrades
-Roxy:     every 0.12 seconds,  5 damage — rapid neon darts.
-Kai:      every 0.72 seconds, 39 damage — heavy energy spears.
+Roxy:     every 0.12 seconds,  6 damage — rapid neon darts.
+Kai:      every 0.96 seconds, 48 damage — heavy energy spears.
 Fishman:  every 0.32 seconds, 16 damage — balanced plasma shots.
-Humpty:   every 0.64 seconds, 23 damage — discs with up to six wall bounces.
-Godzilla: every 0.42 seconds, 19 damage — broad energy waves, larger hit area.
+Humpty:   every 0.60 seconds, 30 damage — discs with up to six wall bounces.
+Godzilla: every 0.42 seconds, 21 damage — broad energy waves, larger hit area.
 The Yellow Submarine remains available. Weapon and skill upgrades change
 these values and effects. All six heroes can be chosen by every player.
 
@@ -156,3 +156,14 @@ Weapon and hero upgrades scale proportionally. Rapid-fire rate limits also
 scale shot damage, preserving equivalent sustained damage without adding
 extra projectiles. Real encounter damage still depends on accuracy, piercing,
 area damage and ricochets. Each controller now states the hero's attack role.
+
+V16 MISSION RESTORATION — 29 DECEMBER 2026
+Main chapters again use V16's ingredient/seed/shark/pearl/device/scroll/core
+objectives and manual B-button exits. The submarine requires capturing
+Naughty, collecting security passes, then collecting cells in its second run.
+Each run has the same four zones as V16. All players contribute to objectives;
+P1 confirms multiplayer exits with a second B press, as in V16.
+Older puzzle checkpoints restart their current area with V16 rules, retaining
+unlocked chapters, equipment, upgrades and active players. New checkpoints
+retain collected objects and disabled devices. Workshop dungeons are optional.
+Checks: node tests/fishman-v16-story-missions.mjs

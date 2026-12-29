@@ -2227,8 +2227,11 @@ function rewardModel(kind,type){const r=new T.Group();if(kind==='weapon'){
  else if(kind==='star'){const shape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,rad=i%2?.28:.65;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(!i)shape.moveTo(x,y);else shape.lineTo(x,y);}shape.closePath();if(!geometries.star)geometries.star=new T.ExtrudeGeometry(shape,{depth:.19,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.06,bevelThickness:.05});const m=new T.Mesh(geometries.star,mat(0xffd66a,true));m.position.y=1.1;r.add(m);}
  else if(kind==='skill'||kind==='sky')crystal(r,0,.6,0,.48,0x8fffee);
  else if(type==='shark'){r.add(enemyModel('shark'));r.scale.setScalar(.6);}
+ else if(type==='naughty'){const prisoner=enemyModel('naughty');prisoner.scale.setScalar(.85);r.add(prisoner);}
+ else if(type==='pass'){mesh(r,'box',0xffdc62,0,.8,0,.8,1.05,.12,true);mesh(r,'box',0x163f62,0,.9,.08,.54,.12,.1);}
  else if(type==='bomb'){mesh(r,'sphere',0x485572,0,.6,0,.6,.6,.6);mesh(r,'cylinder',0xff9a78,0,1.3,0,.07,.45,.07,true);}
  else{mesh(r,'sphere',kind==='food'?0xffb591:0xffe9ad,0,.8,0,.4,.45,.4);mesh(r,'box',0x6dd6c2,0,1.3,0,.4,.15,.25);}
+ if(kind==='item'){const titles={naughty:'NAUGHTY · B CAPTURE',bomb:'DEVICE · B DISARM',pass:'SECURITY PASS',battery:'POWER CELL',shark:'SHARK ALLY',flask:'INGREDIENT',crystal:'ENERGY CORE',seed:'ROOT SEED',pearl:'PEARL',relic:'ANCIENT SCROLL'};const title=label(titles[type]||'COLLECT','#fff2ab');title.position.y=2.4;title.scale.set(3.2,.65,1);r.add(title);}
  return r;
 }
 function equip(model,type){const holder=model.userData.weapon;if(holder.userData.equipped===type)return;window.FishmanArmory?.dispose(holder);holder.clear();holder.userData.equipped=type;const gun=window.FishmanArmory?.create(T,type);if(gun){gun.scale.setScalar(.64);holder.add(gun);holder.userData.armory=gun;}}
@@ -2367,7 +2370,7 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
  for(const [key,kind] of [['items','item'],['stars','star'],['awards','food'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const r of g[key]||[]){if(r.got||(kind!=='item'&&!s.pickupVisible(r)))continue;const m=entity(r,kind+':'+r.type,()=>rewardModel(kind,r.type));at(m,r.x,r.y,.15+Math.sin(time*2+r.x)*.12);m.rotation.y=kind==='weapon'?.3+Math.sin(time*.6)*.35:time*.8;if(m.userData.armory)window.FishmanArmory.animate(m.userData.armory,time);}
  for(const gem of skyGems){if(g.skyCollected?.[gem.id])continue;const m=entity(gem.id,'sky',()=>rewardModel('sky'));m.position.set(gem.x,gem.height+.4+Math.sin(time*2)*.12,gem.z);m.rotation.y=time;}
  for(const n of g.adventureMission?.nodes||[]){if(n.done)continue;const m=entity(n,'mission:'+n.kind,()=>missionModel(n));const pos=window.FishmanAdventureV35.targetPosition(n);at(m,pos.x,pos.y);if(m.userData.dial){m.userData.dial.rotation.y=n.angle;m.userData.target.rotation.y=n.goalAngle;}if(n.kind==='escort'&&n.active){at(m,n.escortX,n.escortY);effectRing(n.escortGoal,n.y,45,0xa0ffcd);}}
- const gate=s.gate;if(gate&&!g.challenge&&s.level!==4){const m=entity('gate','gate',()=>{const r=new T.Group();mesh(r,'box',0xe5dcb6,-1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,0,3.8,0,3.3,.45,.7);const tag=label('EXIT · USE');tag.position.y=4.5;r.add(tag);return r;});at(m,gate.x,gate.y);mesh(effects,'box',s.gateReady?0x8cffcc:0x9c86cd,sx(gate.x),1.8,sz(gate.y),2.3,3.2,.14,true,.4);}
+ const gate=s.gate;if(gate&&!g.adventureMission&&!g.challenge&&s.level!==4){const m=entity('gate','gate',()=>{const r=new T.Group();mesh(r,'box',0xe5dcb6,-1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,0,3.8,0,3.3,.45,.7);const tag=label(s.level===5?'PRISON DOCK · B':s.level===0?'MIXER · B':'EXIT · B');tag.position.y=4.5;r.add(tag);return r;});at(m,gate.x,gate.y);mesh(effects,'box',s.gateReady?0x8cffcc:0x9c86cd,sx(gate.x),1.8,sz(gate.y),2.3,3.2,.14,true,.4);}
  const boss=g.challenge||g.arena;if(boss){const type=boss.def?.type||(boss.phase===0?'barkship':'naughty'),m=entity('boss',type+':'+(boss.phase||0),()=>enemyModel(type,true,true,boss.phase||0));at(m,boss.x??boss.bossX,boss.y??boss.bossY);m.scale.setScalar(2.4+(boss.phase||0)*.15);m.rotation.y=m.userData.illustrated?Math.atan2(camera.position.x-m.position.x,camera.position.z-m.position.z):-.75;if(boss.barrier>0||boss.shield>0)mesh(effects,'sphere',0xc2aaff,m.position.x,2,m.position.z,3.5,4,3.5,true,.18);}
  for(const p of [...(g.proj||[]),...(g.shots||[])])photonShot(p);for(const p of g.challenge?.bullet||g.arena?.orbs||[])photonShot(p,true);
  if(g.strike)effectRing(g.strike.x,g.strike.y,g.strike.r||55,0xff4c80);
@@ -2381,7 +2384,7 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
  for(const [k,m] of entities){if(m.userData.seen!==frame){if(typeof k==='object'&&k.defeated){m.userData.deathAt??=time;const age=time-m.userData.deathAt;if(age<.45){m.position.y=age*3;m.rotation.z+=dt*8;m.scale.setScalar(Math.max(.02,1-age/.45));continue;}}releaseLabels(m);dynamic.remove(m);entities.delete(k);}}
 }
 function updateHUD(s){const g=s.g,party=s.players.map((p,i)=>'<div class="world3d-player">'+(window.FishmanV35Cast.files[p.hero]?'<img alt="" src="'+window.FishmanV35Cast.files[p.hero]+'">':'')+'<b>P'+(i+1)+' '+names[p.hero]+'</b> '+Math.ceil(p.hp)+'/'+p.maxHp+' ♥<small>'+String(p.weapon||'basic').toUpperCase()+' L'+(p.weaponLevels?.[p.weapon||'basic']||1)+' · '+((p.skillCooldown||0)>0?'Skill '+Math.ceil(p.skillCooldown)+'s':'Skill ready')+'</small></div>').join('');
- const boss=g.challenge||g.arena,mission=g.adventureMission?window.FishmanAdventureV35.message(g.adventureMission):boss?'Watch the pink warnings. Aim, fire and dodge!':s.gateReady?'Exit is open — go to the arch and USE.':'Complete the chapter objectives · '+g.collect+'/'+g.total;
+ const boss=g.challenge||g.arena,mission=g.adventureMission?window.FishmanAdventureV35.message(g.adventureMission):boss?'Watch the pink warnings. Aim, fire and dodge!':s.objective||'Complete the chapter objectives';
  const signature=party+'|'+mission+'|'+s.level+'|'+s.players.length+'|'+Math.ceil(g.timer)+'|'+(boss?.hp??g.boss);
  if(signature!==lastHUD){lastHUD=signature;ui.querySelector('.world3d-chapter').textContent=(s.level+1)+' / '+themes[s.level][0]+(g.dungeon?' · DUNGEON '+(g.dungeon.room+1)+'/3':g.challenge?' · Boss '+(g.challenge.index+1)+(g.challenge.final?'/9':''):g.arena?' · Trial '+(g.arena.phase+1)+'/3':' · Checkpoint '+(g.checkpointIndex||0)+'/'+(Math.ceil((g.runLength||6000)/1000)-1));ui.querySelector('.world3d-party').innerHTML=party;const o=ui.querySelector('.world3d-objective');o.textContent=mission+(g.timer>0?' · '+Math.ceil(g.timer)+'s':'');const help=document.createElement('small');help.textContent=s.online?'Online co-op · shared ground movement':('Z / LT jump · Space fire · E use · Shift skill · Tap world to aim'+' · Golden beacons = workshop');o.append(help);
   const b=ui.querySelector('.world3d-boss');b.hidden=!boss;if(boss){b.textContent=boss.def?.name||'Naughty McTreeFace';const meter=document.createElement('meter');meter.max=boss.maxHp||s.bossMax||100;meter.value=boss.hp??g.boss;b.append(meter);}
@@ -2448,15 +2451,15 @@ const cv=document.getElementById('game'),c=cv.getContext('2d'),W=1000,H=620,over
 const net=()=>window.FishmanNet;let coopAimOverride=null;
 if(window.FishmanVisuals)window.FishmanVisuals.initHiDPI(cv,c);
 const chapters=[
- {title:'The Fishman Experiment',short:'The Experiment',icon:'🧪',lead:'Something extraordinary is brewing.',story:'Kai experiments with an aquatic formula. Cross two laboratory wings, prime Kai’s mixer, repair coolant relays and stabilise the formula that will turn Finn into Fishman.',task:'Prime the reactor, shoot a leaking valve, and time the formula dial; then perform a three-pad mixing sequence. No exit-key collection.',ending:'The glowing fish gulps down the mixture and bites Finn. WHOOSH! Finn transforms into Fishman!'},
- {title:'Naughty’s Secret Power',short:'Forest Escape',icon:'🌳',lead:'The forest has come alive.',story:'Naughty McTreeFace steals Kai’s potion to rescue Barky, and his roots take over the forest. Fight the living root hearts to stop the forest takeover.',task:'Hunt moving roots, defend a woodland clearing, destroy power sources, and escape the forest collapse. Stars are optional.',ending:'Kai escapes the roots. Naughty is stronger than ever, and his next target is the city.'},
- {title:'Underwater Allies',short:'Shark Family',icon:'🦈',lead:'Recruit the ocean heroes.',story:'Fishman enters the coral reef to find the Shark Family and protect their family from attacking jellyfish. Watch out for jellyfish!',task:'Free a trapped shark, escort it through jellyfish territory, and defend the family against real attackers.',ending:'The Shark Family is reunited! They race toward the city after hearing Naughty’s dangerous threat.'},
- {title:'Roxy’s City Battle',short:'City Rescue',icon:'🦖',lead:'The countdown is ticking.',story:'Roxy and Kai must rescue civilians, destroy root generators and defuse bombs across two city districts before Naughty can damage the city.',task:'Rescue civilians, destroy root generators, escort the spiky puffer fish and disarm Naughty’s bomb; defend the shelter.',ending:'The city is safe! CRACK! Humpty’s egg shell bursts open and GODZILLA hatches — a powerful little monster with a mighty laser beam!'},
+ {title:'The Fishman Experiment',short:'The Experiment',icon:'🧪',lead:'Something extraordinary is brewing.',story:'Kai experiments with an aquatic formula. Explore a continuous laboratory run with four zones in each of two wings for ingredients, then complete the mixture that will turn Finn into Fishman.',task:'Travel through two long laboratory runs, each with four scrolling zones. Collect every ingredient in each, then press B at the mixer.',ending:'The glowing fish gulps down the mixture and bites Finn. WHOOSH! Finn transforms into Fishman!'},
+ {title:'Naughty’s Secret Power',short:'Forest Escape',icon:'🌳',lead:'The forest has come alive.',story:'Naughty McTreeFace steals Kai’s potion to rescue Barky, and his roots take over the forest. Collect anti-root seeds to escape the tangled glades.',task:'Explore two forest clearings, collecting all the seeds in each. Shield with A; escape at the golden gate with B.',ending:'Kai escapes the roots. Naughty is stronger than ever, and his next target is the city.'},
+ {title:'Underwater Allies',short:'Shark Family',icon:'🦈',lead:'Recruit the ocean heroes.',story:'Fishman enters the coral reef to find the Shark Family and gather bubble pearls for their journey. Watch out for jellyfish!',task:'Recruit the sharks in Area 1, then collect the pearls in Area 2. Aim the bubble blaster with A; collect stars and upgrade treats. Press B at the coral arch.',ending:'The Shark Family is reunited! They race toward the city after hearing Naughty’s dangerous threat.'},
+ {title:'Roxy’s City Battle',short:'City Rescue',icon:'🦖',lead:'The countdown is ticking.',story:'Roxy and Kai must disarm dangerous devices across TWO long city districts, each containing four connected zones before Naughty can damage the city.',task:'Disarm every device across all four zones of each district by pressing B near them. Switch between Roxy and Humpty. Use A to aim fire breath or roll into roots. Beat the timer!',ending:'All devices disabled! Humpty Dumpty cracks open and transforms into tiny GODZILLA, whose powerful laser can fight Naughty at the fortress!'},
  {title:'McTreeFace: The Three Trials',short:'McTreeFace Boss',icon:'⚡',lead:'A spectacular three-act showdown!',story:'Trial I: Fight Naughty’s flying BARKSHIP and dodge its leaf blades and seed volleys. Trial II: Naughty opens portals and summons giant roots. Trial III: He wears a crackling THORN CROWN and unleashes cannons and gravity vortices.',task:'Move with the joystick. HOLD A to attack and drag A or tap the battlefield to AIM. TAP B for a short invincible dodge, then wait for it to recharge. Watch the RED telegraphs, swap heroes automatically at phase transitions, and break the crown shield in the final act.',ending:'Fishman, Kai and Roxy shatter the Thorn Crown! The puffer-fish army arrives, and Naughty tumbles into a heap of bandages.'},
- {title:'The Yellow Submarine',short:'Submarine Rescue',icon:'🚤',lead:'YOU pilot the BRIGHT YELLOW SUBMARINE!',story:'The large, glowing yellow submarine marked YOU is your character. Steer it with the left thumbstick, approach bandaged Naughty, and press B to capture him. Get Naughty to the prison dock. In Part 2, disable the locks, use sonar and seal his cell.',task:'Part 1: capture Naughty using B and physically pilot the submarine to the prison dock. Part 2: shoot locks, switch on sonar, defend against mines and seal three pressure pads.',ending:'The cell locks shut with Naughty McTreeFace safely inside. But his father Barky has vanished into the depths…'},
- {title:'The Sunken Library',short:'Sunken Library',icon:'📚',lead:'An ancient secret beneath the waves.',story:'The old ocean library may reveal where Barky has gone. Restore ancient mirrors and decipher the mechanisms that reveal Barky’s location.',task:'Time an ancient rotating star chart, aim at magical mirrors and activate three numbered runes to reveal Barky’s map.',ending:'A magical map reveals Barky’s hidden route through the dangerous Whirlpool Caverns.'},
- {title:'Whirlpool Caverns',short:'Whirlpool Caverns',icon:'🌀',lead:'Follow the swirling current.',story:'Dive into twisting tunnels where strong currents carry Fishman toward dangerous whirlpools. Bubble pulses can stun the jellyfish guarding them.',task:'Navigate moving current rings, fight strong currents and escape collapsing whirlpools; no collectible-key gates.',ending:'Fishman escapes the whirlpools and spots an enormous green fortress among the mangrove roots.'},
- {title:'Barky’s Root Fortress',short:'Barky’s Fortress',icon:'🌲',lead:'The true troublemaker is revealed.',story:'Roxy smashes through Barky’s fortress. Sneak past sentries and disable magical root controls before Barky can rebuild Naughty’s tree army.',task:'Sneak past moving sentries, disable root engine controls and escape before Barky seals the fortress. Running raises alarms.',ending:'The root machines are quiet! Barky flees into a secret tunnel. The ocean is safe for now.'},
+ {title:'The Yellow Submarine',short:'Submarine Rescue',icon:'🚤',lead:'YOU pilot the BRIGHT YELLOW SUBMARINE!',story:'The large, glowing yellow submarine marked YOU is your character. Steer it with the left thumbstick, approach bandaged Naughty, and press B to capture him. Collect the yellow security passes, then dock at the prison. In Part 2, collect all the power cells to open his cell.',task:'FOLLOW THE YELLOW SUBMARINE MARKED YOU. PART 1: Approach Naughty and press B, collect all the passes, then press B at the prison dock. PART 2: Collect all the cells and press B at the dock.',ending:'The cell locks shut with Naughty McTreeFace safely inside. But his father Barky has vanished into the depths…'},
+ {title:'The Sunken Library',short:'Sunken Library',icon:'📚',lead:'An ancient secret beneath the waves.',story:'The old ocean library may reveal where Barky has gone. Find the lost scrolls in each of its two chambers.',task:'Explore both library chambers. Collect every ancient scroll and activate the glowing archive with B.',ending:'A magical map reveals Barky’s hidden route through the dangerous Whirlpool Caverns.'},
+ {title:'Whirlpool Caverns',short:'Whirlpool Caverns',icon:'🌀',lead:'Follow the swirling current.',story:'Dive into twisting tunnels where glowing pearls mark a safe path. Bubble pulses can stun the jellyfish guarding them.',task:'Collect all the current pearls over two caverns. Use A for bubble pulses and B to enter the next tunnel.',ending:'Fishman escapes the whirlpools and spots an enormous green fortress among the mangrove roots.'},
+ {title:'Barky’s Root Fortress',short:'Barky’s Fortress',icon:'🌲',lead:'The true troublemaker is revealed.',story:'Roxy smashes through Barky’s fortress. Shut down two sets of magical root generators before Barky can rebuild Naughty’s tree army.',task:'Collect all the glowing root cores in two fortress areas. Press A to stun roots and B at the fortress gate.',ending:'The root machines are quiet! Barky flees into a secret tunnel. The ocean is safe for now.'},
  {title:'The Final Boss Arena',short:'Boss Gauntlet',icon:'🏆',lead:'Nine villains. One ocean champion.',story:'All nine bosses return for a final showdown. Defeat every challenger in the boss arena to earn the title Ocean Champion.',task:'Survive nine sequential boss battles. Use your twin-stick aim, upgraded skills, and remaining lives to defeat them all!',ending:'ALL NINE BOSSES ARE DEFEATED! The Shark Family cheers as Fishman, Kai, Roxy, Humpty and Godzilla celebrate beneath the ocean lights!'}
 ];
 const N=chapters.length;let BOSS_MAX=240;
@@ -2701,7 +2704,7 @@ function intro(n){level=n;scene='intro';g=null;cameraX=0;particles=[];toastLife=
  const xboxTip=window.FishmanGamepad?.current?.().connected?'<br><strong style="color:#aff6ff">🎮 XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A USE/DODGE · B WEAPON · X SKILL · Y HERO · MENU PAUSE</strong>':'';
  const goal=n===9?'FINAL BOSS RUSH: Defeat all nine bosses. Dodge, aim carefully and use each hero’s unique strengths.':
  n===4?'MCTREEFACE THREE TRIALS: Read the warning marks, dodge the BARKSHIP, ROOT PORTALS and THORN CROWN. On Xbox use RT to fire and A to dodge; on touch hold A to fire and tap B to dodge.':
- n===5?'YELLOW SUBMARINE: Capture Naughty and escort him to prison. Then torpedo magnetic locks, defend the dock and seal the cell with a three-pad sequence.':
+ n===5?d.task:
  d.task;
  showScreen(`<div class="chapter-top">Chapter ${n+1} of ${N} • ${difficultyTitle()}</div><div class="portrait" aria-hidden="true">${d.icon}</div><h1>${d.title}</h1><p><strong style="color:var(--gold)">${d.lead}</strong><br>${d.story}</p><div class="goals"><strong>Your mission</strong><div>${goal}${xboxTip}${n===4?'<br><strong style="color:#9af6e9">Boss tip: the red marks show where the NEXT attack will hit. Dodge BEFORE they turn solid.</strong>':nightmare()?'<br><strong style="color:#ffaeab">TRACKING STRIKES: Move away from the warning circle!</strong>':''}</div></div><div class="buttonrow">${button('▶ Play Chapter '+(n+1),'play')}${button('Chapter Select','menu','secondary')}</div>`);
 }
@@ -3478,7 +3481,7 @@ function drawChallengeArena(){
  if(window.FishmanComicArt)window.FishmanComicArt.onTop(c,t,level);
 }
 
-const RUN_SECTORS=6;
+const RUN_SECTORS=4;
 function worldGate(){const b=gates[level];if(!b)return null;return (g&&g.runLength&&level!==4)?{x:g.runLength-135,y:b.y,type:b.type}:b;}
 function makeLongRun(){
  if(level===4)return;
@@ -3503,7 +3506,7 @@ function makeLongRun(){
  g.checkpointIndex=0;g.checkpointState=null;
  if(hardMode){g.timer*=RUN_SECTORS;g.maxTimer=g.timer;}
  if(level===3&&!hardMode){g.deadline=RUN_SECTORS*80;}
- say('LONG RUN '+(g.wave+1)+'/2 — SIX CHECKPOINT ZONES! COLLECT '+g.total+' OBJECTIVES.',4);
+ say('LONG RUN '+(g.wave+1)+'/2 — FOUR CHECKPOINT ZONES! COLLECT '+g.total+' OBJECTIVES.',4);
 }
 function saveRunCheckpoint(){
  if(!g?.runLength)return;
@@ -3524,13 +3527,14 @@ function restoreRunCheckpoint(){
  switchEl.style.display=level>=3&&level!==5?'flex':'none';updateHeroSwitch();
  say('REVIVED! FULL HEALTH · '+g.lives+' LIVES LEFT. KEEP MOVING!',3);
 }
-/* v33 interactive chapter missions replace the repetitive collect-to-open progression. */
+/* Main chapters use v16 objectives. The optional workshop dungeons retain their own puzzles. */
 function setupAdventureMission(){
- g.adventureMission=window.FishmanAdventureV35?.create(level,g.wave,W*1.5)||null;
- if(!g.adventureMission)return;
- // Stars, weapon cores and skill food remain optional exploration rewards.
- g.items=[];g.collect=0;g.total=g.adventureMission.nodes.length;g.storyExitClock=null;
- say(window.FishmanAdventureV35.message(g.adventureMission),4);
+ g.adventureMission=null;g.storyExitClock=null;g.exitConfirmUntil=0;g.storyRules='v16';
+}
+function storyObjective(){
+ if(level===5)return g.wave===0?(!g.captured?'FIND NAUGHTY · PRESS B TO CAPTURE':g.collect<g.total?`SECURITY PASSES ${g.collect-1}/${g.total-1} · COLLECT THEM ALL`:'ALL PASSES FOUND · PRISON DOCK ON RIGHT · PRESS B'):g.collect<g.total?`POWER CELLS ${g.collect}/${g.total} · COLLECT THEM ALL`:'ALL CELLS FOUND · PRISON DOCK ON RIGHT · PRESS B';
+ const names={flask:'INGREDIENTS',crystal:level===0?'FORMULA CRYSTALS':'ROOT CORES',seed:level===8?'ROOT CORES':'ANTI-ROOT SEEDS',shark:'SHARK ALLIES',pearl:'PEARLS',bomb:'DEVICES',relic:'SCROLLS'};
+ return g.collect<g.total?`AREA ${g.wave+1}/2 · ${names[itemType(level,g.wave)]||'ITEMS'} ${g.collect}/${g.total}`+(level===3?' · PRESS B NEAR EACH DEVICE':' · COLLECT THEM ALL'):(level===0?'MIXER': 'EXIT GATE')+' ON RIGHT · PRESS B';
 }
 function tickAdventure(dt,motion){
  if(!g?.adventureMission||g.challenge)return false;
@@ -3611,11 +3615,13 @@ function setupArea(w){cameraX=0;g.proj=[];g.shots=[];g.skillCooldown=0;g.skillEf
 }
 function setupSub(w){cameraX=0;g.hero='sub';g.skillCooldown=0;g.skillEffect=0;g.freezeTime=0;g.sonarTime=0;g.speedBoost=0;g.proj=[];g.shots=[];g.lastAim={x:1,y:0};g.moveIntensity=0;g.attackFlash=0;g.stepPhase=0;g.wave=w;g.collect=0;g.x=167;g.y=455;window.FishmanHeroMotionV35.reset(g);g.hp=Math.min(g.maxHp,g.hp+1);g.inv=nightmare()?2.2:1.4;
  g.total=nightmare()?(w?8:7):hardMode?(w?6:5):(w?4:3);
- if(w===0){g.captured=false;g.items=[item(327,349,'naughty')];
+ if(w===0){g.captured=false;g.items=[item(327,349,'naughty'),item(510,261,'pass'),item(731,443,'pass')];
+  if(hardMode)g.items.push(item(350,477,'pass'),item(755,259,'pass'));
+  if(nightmare())g.items.push(item(284,275,'pass'),item(678,327,'pass'));
   g.hazards=[hazard(458,416,28,56,nightmare()?2.9:hardMode?2.2:1,0,'mine'),hazard(610,353,35,58,nightmare()?2.8:hardMode?2.1:1.1,2,'mine'),hazard(818,443,28,52,nightmare()?2.9:hardMode?2.3:1.4,4,'mine')];}
  else{g.captured=true;g.items=[[350,466],[486,260],[646,450],[763,265]].concat(hardMode?[[267,279],[708,325]]:[],nightmare()?[[385,349],[833,379]]:[]).map(([x,y])=>item(x,y,'battery'));
   g.hazards=[hazard(445,349,27,55,nightmare()?3.1:hardMode?2.4:1.1,0,'mine'),hazard(602,359,36,58,nightmare()?3.1:hardMode?2.6:1.1,2,'mine'),hazard(761,410,30,43,nightmare()?3.1:hardMode?2.6:1.4,4,'mine')];
-  say('PRISON BREAK-IN! TORPEDO THE LOCKS, ACTIVATE SONAR AND SEAL THE CELL!',5);}
+  say('PRISON CHECKPOINT! Collect all power cells, then press B at the dock.',5);}
  if(hardMode){g.hazards.push(hazard(515,355,45,90,2.2,w+4,'mine',true));g.hazards.push(hazard(695,463,37,42,2.3,w+1,'mine'));}
  if(nightmare()){g.hazards.push(hazard(379,415,35,20,2.8,w+1,'mine',true));g.hazards.push(hazard(809,273,33,22,3.4,w+2,'mine'));}
  if(hardMode){g.timer=nightmare()?(w?88:93):(w?90:93);g.maxTimer=g.timer;}
@@ -3637,6 +3643,14 @@ function start(checkpoint=0,remainingLives=null){if(g)saveParty();scene='playing
 function say(message,seconds=2.4){toast=message;toastLife=seconds;}
 function burst(x,y,color='#82f4e6',n=15){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-140,140),vy:rand(-150,90),life:rand(.35,.9),color,r:rand(2,6)});}
 function near(o,r=78){return Math.hypot(g.x-o.x,g.y-o.y)<r;}
+function collectStoryItems(){
+ if(g.adventureMission||g.challenge||level===3||level===4)return;
+ for(const i of g.items||[]){
+  if(i.got||i.type==='naughty'||(i.type==='pass'&&!g.captured)||!near(i,g.hero==='sub'?65:54))continue;
+  i.got=true;g.collect++;sfx('collect');burst(i.x,i.y,'#b4f6c3',17);
+  say(storyObjective(),gateReady()?4:1.5);
+ }
+}
 function gateReady(){if(g?.adventureMission)return window.FishmanAdventureV35.complete(g.adventureMission);return g.collect>=g.total&&(level!==5||g.wave===1||g.captured);}
 function interact(){if(net()?.role==='guest'){net()?.sendAction('interact');return;}if(scene!=='playing')return;
  if(g.challenge){const a=g.challenge;
@@ -3648,13 +3662,17 @@ function interact(){if(net()?.role==='guest'){net()?.sendAction('interact');retu
  }
  if(level===4){if(g.dodgeCool>0){say('B DODGE RECHARGING: '+g.dodgeCool.toFixed(1)+'s',1);return;}g.dodgeCool=nightmare()?3.35:hardMode?2.5:1.35;g.dodge=.55;g.inv=Math.max(g.inv,nightmare()?.72:hardMode?.79:1.0);const dirX=Math.abs(stick.x)>.1?stick.x:((keys.right?1:0)-(keys.left?1:0)),dirY=Math.abs(stick.y)>.1?stick.y:((keys.down?1:0)-(keys.up?1:0));const d=Math.max(1,Math.hypot(dirX,dirY));g.x=clamp(g.x+dirX/d*77,63,676);g.y=clamp(g.y+dirY/d*77,172,538);g.arena.dodgeFlash=.55;burst(g.x,g.y,'#aefaff',25);sfx('power');say('BUBBLE DASH! INVINCIBLE FOR A MOMENT.',1);return;}
 
-if(level===5&&g.wave===0&&!g.captured){if(g.items?.[0]&&near(g.items[0],135)){g.captured=true;g.items[0].got=true;g.collect=1;g.shield=1.4;burst(g.items[0].x,g.items[0].y,'#ffd465',25);sfx('collect');say('NAUGHTY CAPTURED! ESCORT HIM IN THE SUBMARINE TO THE PRISON DOCK ON THE RIGHT!',4);}else say('YOU are the big yellow submarine! Steer to bandaged Naughty and press B.',2);return;}
+if(level===5&&g.wave===0&&!g.captured&&!g.adventureMission){if(g.items?.[0]&&near(g.items[0],135)){g.captured=true;g.items[0].got=true;g.collect=1;g.shield=1.4;burst(g.items[0].x,g.items[0].y,'#ffd465',25);sfx('collect');say('NAUGHTY CAPTURED! Collect '+(g.total-1)+' yellow security passes, then press B at the prison dock.',4);}else say('YOU are the big yellow submarine! Steer to bandaged Naughty and press B.',2);return;}
  if(interactAdventureMission())return;
- if(level===5&&g.wave===0&&g.captured){say('ESCORT NAUGHTY TO THE PRISON DOCK! THE SUBMARINE MUST REACH THE RIGHT SIDE.',2.6);return;}
  if(g.adventureMission){say(window.FishmanAdventureV35.message(g.adventureMission),2.1);return;}
  if(level===3&&!g.adventureMission){const b=g.items.find(i=>!i.got&&near(i,87));if(b){b.got=true;g.collect++;sfx('collect');burst(b.x,b.y,'#ffca61',22);say('Device disabled! '+g.collect+'/'+g.total+' in this district.',1.6);if(g.collect===g.total)say('DISTRICT CLEAR! Get to the EXIT GATE and press B.',4);return;}}
  const gate=worldGate();if(gate&&near(gate,125)){
   if(gateReady()){
+   if(coopAimOverride){say('EXIT READY · P1 press B at the gate to advance the team.',3);return;}
+   if(localCount>1||net()?.connected){
+    if(!g.exitConfirmUntil||Date.now()>g.exitConfirmUntil){g.exitConfirmUntil=Date.now()+4500;say('EXIT READY · P1 press B again to advance everyone.',4.2);return;}
+    g.exitConfirmUntil=0;
+   }
    burst(gate.x,gate.y,'#ffe8a3',31);sfx('win');
    if(level===5){if(g.wave===0){setupSub(1);return;}startChapterArena(false,5);return;}
    if(g.wave===0){setupArea(1);return;}startChapterArena(false,level);return;
@@ -3806,21 +3824,14 @@ function tick(dt){t+=dt;if(toastLife>0)toastLife-=dt;for(let i=particles.length-
  if(g.challenge){tickChallenge(dt);return;}
  updateEnemySceneVisits();
  if(g.runLength)saveRunCheckpoint();
- if(level===5&&g.wave===0&&g.captured&&g.runLength&&Math.max(g.x,g.coopP2?.x||0)>=g.runLength-265){
-  say('NAUGHTY DELIVERED TO THE PRISON! NOW SEAL HIS CELL.',3);sfx('win');setupSub(1);return;
- }
- if(hardMode){if(g.freezeTime<=0)g.timer-=dt;if(g.timer<=0){die('TIME IS UP! Retry this checkpoint, move faster and use your powers.');return;}}else if(level===3){g.deadline-=dt;if(g.deadline<=0){die('The countdown reached zero. Restart from your latest checkpoint.');return;}}
+ if(!g.dungeon&&hardMode){if(g.freezeTime<=0)g.timer-=dt;if(g.timer<=0){die('TIME IS UP! Retry this checkpoint, move faster and use your powers.');return;}}else if(!g.dungeon&&level===3){g.deadline-=dt;if(g.deadline<=0){die('The countdown reached zero. Restart from your latest checkpoint.');return;}}
  sweepDefeatedEnemies();
  for(const h of g.hazards){h.stun=Math.max(0,h.stun-dt);if((g.freezeTime||0)>0)h.stun=Math.max(h.stun,dt+.16);if(h.stun<=0){
  if(h.hunter&&Math.hypot(g.x-h.x,g.y-h.y)<(nightmare()?360:285)){const angle=Math.atan2(g.y-h.y,g.x-h.x);const chase=nightmare()?171:115;h.x=clamp(h.x+Math.cos(angle)*chase*dt,95,(g.runLength||W)-95);h.y=clamp(h.y+Math.sin(angle)*chase*dt,170,540);}
  else if(h.hunter){const tx=h.bx+Math.sin(t*h.rate+h.phase)*h.ax,ty=h.by+Math.cos(t*h.rate*.83+h.phase)*h.ay;h.x+=(tx-h.x)*Math.min(1,dt*1.3);h.y+=(ty-h.y)*Math.min(1,dt*1.3);}
  else{h.x=h.bx+Math.sin(t*h.rate+h.phase)*h.ax;h.y=h.by+Math.cos(t*h.rate*.83+h.phase)*h.ay;}}if(h.stun<=0&&Math.hypot(g.x-h.x,g.y-h.y)< (g.hero==='sub'?39:29))hit();if(scene!=='playing')return;}
  if(tickAdventure(dt,motion))return;
- if(level!==3&&level!==4){for(const i of g.items){if(i.got||i.type==='naughty'||(i.type==='pass'&&!g.captured))continue;if(near(i,g.hero==='sub'?65:54)){i.got=true;g.collect++;sfx('collect');burst(i.x,i.y,'#b4f6c3',17);
-  const name=i.type==='shark'?'Shark friend':i.type==='pass'?'Security pass':i.type==='battery'?'Power cell':i.type==='seed'?'Anti-root seed':i.type==='lantern'?'Lantern':i.type==='pearl'?'Pearl':i.type==='relic'?'Ancient scroll':i.type==='crystal'?'Crystal':'Formula';
-  say(name+' collected! '+g.collect+'/'+g.total,1.5);
-  if(gateReady())say(level===5?'ALL ITEMS FOUND! Pilot your SUBMARINE to the PRISON DOCK and tap B.':'ALL ITEMS FOUND! Head to the glowing EXIT on the RIGHT and tap B.',4);
- }} }
+ collectStoryItems();
  collectRewards();collectWeapons();tickProjectiles(dt);tickStrikes(dt);if(scene!=='playing')return;
  if(level===4){tickBossCombat(dt);if(scene!=='playing')return;
  for(let i=g.shots.length-1;i>=0;i--){const s=g.shots[i];s.life+=dt;let f;
@@ -4282,9 +4293,7 @@ function tickCoopSecond(dt){
  }
  if(keys.fire&&p.cool<=0)withCoopPlayer(()=>weaponFire());
  // Both players contribute to the same shared objectives and reward meter.
- if(level!==3&&level!==4&&!g.challenge){for(const it of g.items||[]){if(it.got||it.type==='naughty'||(it.type==='pass'&&!g.captured))continue;
-  if(Math.hypot(p.x-it.x,p.y-it.y)<(p.hero==='sub'?65:54)){it.got=true;g.collect++;burst(it.x,it.y,'#aeffe2',12);sfx('collect');}}
- }
+ withCoopPlayer(()=>collectStoryItems());
  withCoopPlayer(()=>{collectRewards();collectWeapons();});
  if(p.shield<=0){
   for(const h of g.hazards||[]){if(!h.defeated&&h.stun<=0&&Math.hypot(h.x-p.x,h.y-p.y)<(p.hero==='sub'?38:29)){coopHitSecond();break;}}
@@ -4611,9 +4620,7 @@ function objective(){let message='';
  if(g.adventureMission)message=window.FishmanAdventureV35.message(g.adventureMission);
  else if(level===4)message=`${difficultyTitle()} · TRIAL ${bossPhase()+1}/3 · ${['BARKSHIP','PORTALS','CROWN'][bossPhase()]} · PATTERNS ${g.arena.clearedCount}/${g.arena.required} · ${Math.ceil(g.boss)} HP · RIGHT STICK TO AIM · B DODGE ${g.dodgeCool>0?'('+g.dodgeCool.toFixed(1)+'s)':'READY'}`;
  else if(g.challenge){message=`${g.challenge.final?'FINAL BOSS RUSH '+g.challenge.round+'/'+g.challenge.total:'CHAPTER '+(level+1)+' BOSS'} · ${g.challenge.def.short.toUpperCase()} · ${Math.ceil(g.challenge.hp)} HP · AIM, FIRE, DODGE, USE S SKILLS`;}
- else if(level===5){message=g.wave===0?(!g.captured?'YELLOW SUBMARINE · FIND NAUGHTY · PRESS B TO CAPTURE':'ESCORT NAUGHTY TO PRISON DOCK · DODGE MINES · NO PASSES REQUIRED'):'SUBMARINE PRISON BREAK-IN · SEAL THE CELL';}
- else if(level===3)message=g.collect<g.total?`LONG CITY RUN ${g.wave+1}/2 · DISARM BOMBS ${g.collect}/${g.total} · PRESS B · RIGHT STICK = FIRE BREATH`:`DISTRICT CLEAR! EXIT GATE ON RIGHT · PRESS B`;
- else message=g.collect<g.total?`LONG RUN ${g.wave+1}/2 · ${g.collect}/${g.total} ${itemType(level,g.wave)==='shark'?'ALLIES':'ITEMS'} · ${nightmare()?'💀 ESCAPE TRACKING STRIKES!':hardMode?'WATCH RED HUNTERS!':'RIGHT STICK = AIM + FIRE'}`:`ALL OBJECTIVES COMPLETE! EXIT GATE ON RIGHT · PRESS B`;
+ else message=storyObjective();
  roundRect(19,568,962,39,11,'#051c31e8');txt(message,500,594,14,'#dcffff','center',850);}
 function draw(){c.clearRect(0,0,W,H);if(!g){if(window.FishmanVisuals)window.FishmanVisuals.paint(c,2,t,0);else{grad('#08273c','#134d6a');seaScene();}if(window.FishmanComicArt)window.FishmanComicArt.menuDec(c,t);fishman(300,391,1.9);shark(580,410,1.2);naughty(802,437,.8);txt('FISHMAN',501,187,75,'#a9fff2','center',1000);txt('3D WEAPON MODELS · COMPLETE FISHMAN · TEN CHAPTERS',500,226,19,'#ffecb6','center',850);return;}
  if(g.challenge){cameraX=0;drawChallengeArena();if(net()?.connected)drawCoopSecond();drawTerrainBadge();return;}
@@ -4872,12 +4879,7 @@ function localTick(dt){
   p.skillEffect=Math.max(0,(p.skillEffect||0)-dt);
   // Run pickup checks in this teammate's context, preserving shared world state.
   localWith(p,()=>{
-   if(level!==3&&level!==4&&!g.challenge){for(const it of g.items||[]){
-    if(it.got||it.type==='naughty'||(it.type==='pass'&&!g.captured))continue;
-    if(Math.hypot(g.x-it.x,g.y-it.y)<(g.hero==='sub'?65:54)){
-     it.got=true;g.collect++;burst(it.x,it.y,'#aeffe2',12);sfx('collect');
-    }
-   }}
+   collectStoryItems();
    collectRewards();collectWeapons();
   });
   // Every seat is vulnerable to enemies and the boss's real attack lanes.
@@ -4992,7 +4994,7 @@ window.Fishman3D?.attach({
    c.restore();context.setTransform(1,0,0,1,0,0);context.drawImage(cv,0,0,400,400,0,0,400,400);
   }else return null;return canvas;
  },
- state(){if(g)cameraX=g.challenge||level===4?0:clamp((net()?.role==='guest'&&g.coopP2?g.coopP2.x:g.x)-390,0,Math.max(0,(g.runLength||W)-W));return {g,scene,level,particles,stars:progress.stars,players:g?([g,...(net()?.connected?(g.coopP2?[g.coopP2]:[]):localCount>1?localTeam.slice(1):[])]).filter(Boolean):[],online:!!net()?.connected,terrain:terrainAt,pickupVisible:pickupIsVisible,gate:g?worldGate():null,gateReady:g?gateReady():false,bossMax:BOSS_MAX,toast:toastLife>0?toast:'',workshop:scene==='workshop'};},
+ state(){if(g)cameraX=g.challenge||level===4?0:clamp((net()?.role==='guest'&&g.coopP2?g.coopP2.x:g.x)-390,0,Math.max(0,(g.runLength||W)-W));return {g,scene,level,particles,stars:progress.stars,players:g?([g,...(net()?.connected?(g.coopP2?[g.coopP2]:[]):localCount>1?localTeam.slice(1):[])]).filter(Boolean):[],online:!!net()?.connected,terrain:terrainAt,pickupVisible:pickupIsVisible,gate:g?worldGate():null,gateReady:g?gateReady():false,objective:g&&!g.challenge&&!g.arena?storyObjective():'',bossMax:BOSS_MAX,toast:toastLife>0?toast:'',workshop:scene==='workshop'};},
  aim(x,y){aim.manual=true;aim.point={x,y};const actor=net()?.role==='guest'&&g.coopP2?g.coopP2:g,dx=x-actor.x,dy=y-actor.y,d=Math.hypot(dx,dy)||1;aim.vx=dx/d;aim.vy=dy/d;},attack,notify:say,
  skyReward(slot){const p=slot===0?g:localTeam[slot];if(!p)return;const award=()=>{skillLevelUp(g.hero,'SKY CRYSTAL');g.hp=Math.min(g.maxHp,g.hp+1);};if(slot===0)award();else localWith(p,award);}
 });
@@ -5029,10 +5031,12 @@ function resumeExpedition(){
  level=saved.level;difficulty=saved.difficulty||'classic';hardMode=difficulty!=='classic';start(saved.g.wave||0);
  while((window.FishmanLocal?.count||1)<saved.count)window.FishmanLocal.addPlayer();
  while((window.FishmanLocal?.count||1)>saved.count)window.FishmanLocal.removePlayer();
- g=saved.g;g.inv=3;g.hp=g.maxHp;g.weaponLevels={...progress.weaponLevels};g.weaponsOwned=[...progress.weaponsOwned];g.weapon=progress.activeWeapon;
+ g=saved.g;const migrated=g.storyRules!=='v16';
+ if(migrated){if(level===5)setupSub(g.wave||0);else setupArea(g.wave||0);}
+ g.inv=3;g.hp=g.maxHp;g.weaponLevels={...progress.weaponLevels};g.weaponsOwned=[...progress.weaponsOwned];g.weapon=progress.activeWeapon;
  localTeam=saved.party||[];localCount=saved.count||1;
  for(let i=1;i<localCount;i++){if(partyLoadouts[i]&&localTeam[i])Object.assign(localTeam[i],cloneState(partyLoadouts[i]));const p=localTeam[i];if(p){p.inv=3;p.hp=p.maxHp;if(net()?.players?.[i+1]){net().players[i+1].hero=p.hero;net().players[i+1].input.hero=p.hero;}}}
- localWorld=g;localWave=g.wave;localArena=false;scene='playing';hideScreen();say('Checkpoint restored · all players and equipment ready',4);return true;
+ localWorld=migrated?null:g;localWave=g.wave;localArena=false;scene='playing';if(migrated)localPrepare();hideScreen();say(migrated?'V16 missions restored · current area restarted · heroes and equipment kept':'Checkpoint restored · all players and equipment ready',5);return true;
 }
 function nearWorkshop(){return !!g&&!g.challenge&&!g.arena&&!g.dungeon&&partyActors().some(p=>Array.from({length:Math.ceil((g.runLength||4000)/1000)},(_,i)=>i?i*1000+88:116).some(x=>Math.abs(p.x-x)<155));}
 function openWorkshop(){
