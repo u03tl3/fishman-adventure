@@ -7,9 +7,10 @@ const launcher=readFileSync(new URL('index.html',root),'utf8');
 const scripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi),m=>m[1]);
 const boot=launcher.match(/<script>([\s\S]*?)<\/script>/)[1];
 for(const [i,s] of [...scripts,boot].entries())new vm.Script(s,{filename:`game-script-${i}`});
+for(const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)){const path=m[1].split('?')[0];if(!path.startsWith('http'))new vm.Script(readFileSync(new URL(path,root),'utf8'),{filename:path});}
 assert.ok(Buffer.byteLength(launcher)<10000,'entry page must remain small');
-const assets=[...new Set(html.match(/assets\/[a-f0-9]+\.(?:png|webp|jpg|mp3)/g))];
-assert.equal(assets.length,66);
+const assets=[...new Set(html.match(/assets\/[a-zA-Z0-9-]+\.(?:png|webp|jpg|mp3)/g))];
+assert.ok(assets.length>=66);
 for(const path of assets)assert.ok(existsSync(new URL(path,root)),path);
 assert.ok(!/data:(?:image|audio)\/[^;]+;base64,/.test(html));
 function element(){
@@ -80,4 +81,4 @@ for(const failure of ['constructor','setup']){
  ids.compatibility.onclick();assert.equal(ids.launch.hidden,false);assert.match(ids['game-frame'].src,/view=classic/);
  listeners.message({...msg,data:{type:'fishman-startup-error'}});assert.equal(ids.launch.hidden,false);assert.equal(ids.launch.className,'error');
 }
-console.log('PASS: 26 scripts; 66 local assets; canvas compatibility; WebGL startup/setup/context loss; frame recovery; safe launcher messages.');
+console.log('PASS: inline and external scripts; local assets; canvas compatibility; WebGL startup/setup/context loss; frame recovery; safe launcher messages.');

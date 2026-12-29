@@ -102,8 +102,8 @@ your browser's personal saved progress.
 
 MUSIC
 Enable Music in the top bar. Regular stages retain the original provided
-V35 procedural soundtrack. The boss gauntlet uses the new original 90-second
-Sound-generated recording "Fishman — Photon Gauntlet". It does not contain
+V35 procedural soundtrack. The boss gauntlet uses the new original 100-second
+Sound-generated recording "Fishman — Hyperdrive Tower". It does not contain
 Nintendo audio or a reconstruction of a Kirby melody.
 
 CHECKED
@@ -125,3 +125,22 @@ A lost graphics context or shader failure returns to the original renderer.
 Other gameplay errors show Retry checkpoint / Main menu instead of stopping
 silently. Saved checkpoints and V16 controller dimensions are unchanged.
 Regression checks: node tests/fishman-v35-startup-recovery.mjs
+
+PHOTON ARMORY UPDATE — 29 DECEMBER 2026
+Every dropped and equipped weapon has a distinct 3D model:
+- Rapid Blaster: six rotating barrels, cyan muzzle collars and power drum.
+- Triple Barrel: three orange rectangular nozzles in a wide fan.
+- Charge Cannon: long magnetic rails, floating rings and a violet crystal.
+- Homing Pod: four guided missiles, fins and a scanning radar dish.
+- Electric Arc: copper Tesla coils, hooked prongs and suspended lightning.
+- Plasma Caster: crescent emitters around an aqua diamond reactor.
+New original generated weapon artwork also appears in compatibility mode
+and the workshop armory. Each player can equip only weapons they collected.
+The V16 twin-stick controls and two-by-two 4-player board remain. The stage
+now reserves space for the controls before choosing its height, with compact
+buttons for short landscape screens. Both sticks and all four buttons stay
+visible. New shot graphics use lances, shards, drones and ricochet discs.
+Boss Gauntlet uses a new original 100-second Sound-generated soundtrack,
+Hyperdrive Tower. It contains no Nintendo audio or recreated Kirby melody.
+Checks: node tests/fishman-future-armory.mjs
+        node tests/fishman-v35-startup-recovery.mjs

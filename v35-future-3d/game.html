@@ -386,6 +386,7 @@ html.local-coop #localControllerBoard{display:grid!important;grid-template-colum
 #skillBtn.super-active{border-color:#fff3b3!important;background:radial-gradient(circle at 35% 22%,#fff0a6,#e26dcc 54%,#5c308d)!important;
  box-shadow:0 0 16px #ffbcf3!important}
 </style>
+<link rel="stylesheet" href="future-fit.css?build=20261229-r4">
 </head>
 <body>
 <main class="shell">
@@ -1326,7 +1327,7 @@ function metal(c,x,y,w,h,colors){round(c,x,y,w,h,Math.min(10,h*.42),grad(c,x,y,w
 function wire(c,pts,col='#e9fcff',sw=3){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.lineWidth=sw;c.stroke();}
 function glimmer(c,x,y,r,col){c.save();c.strokeStyle=col;c.lineWidth=2;c.lineCap='round';wire(c,[[x-r,y],[x+r,y]],col,2);wire(c,[[x,y-r],[x,y+r]],col,2);c.restore();}
 function objectShadow(c){const a=c.createRadialGradient(0,30,3,0,30,52);a.addColorStop(0,'#05243d72');a.addColorStop(1,'#05243d00');ell(c,0,30,48,9,a,'transparent',0);}
-function weapon(c,type,x,y,time=0,scale=1){if(!sets[type])return false;if(paintedSprite(c,'weapon_'+type,x,y,time,(type==='gold'||type==='shield'?66:83)*scale))return true;
+function weapon(c,type,x,y,time=0,scale=1){if(window.FishmanArmory?.drawPickup(c,type,x,y,time,scale))return true;if(!sets[type])return false;if(paintedSprite(c,'weapon_'+type,x,y,time,(type==='gold'||type==='shield'?66:83)*scale))return true;
  c.save();c.translate(x,y+Math.sin(time*2.4+x*.01)*3);c.rotate(Math.sin(time*1.8+x*.013)*.065);c.scale(scale,scale);
  const p=sets[type];objectShadow(c);c.shadowColor=p[1]+'80';c.shadowBlur=8;c.shadowOffsetY=2;
  if(type==='shield'){
@@ -1998,6 +1999,7 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
+<script src="future-armory.js?build=20261229-r4"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2116,7 +2118,7 @@ function addTree(x,z,seed=0){const r=group(scenery);r.position.set(x,-.1,z);mesh
  ring(r,0x3fffe2,0,3.8,0,2.3,.7);ring(r,0xac83ff,0,5.1,0,1.6,.5);r.scale.setScalar(.85+seed*.4);}
 
 function crystal(parent,x,y,z,s=1,col=0x9ceeff){const r=group(parent);r.position.set(x,y,z);for(let i=0;i<3;i++){const m=mesh(r,'crystal',i===1?0xc0adff:col,(i-1)*.4,i===1?.9:.5,0,.35,i===1?1.5:1,.45,true);m.rotation.z=(i-1)*-.28;}r.scale.setScalar(s);return r;}
-function releaseLabels(object){object.traverse(o=>{if(o.userData.ownedTexture){o.userData.ownedTexture.dispose();o.material.dispose();}});}
+function releaseLabels(object){object.traverse(o=>{if(o.userData.ownedGeometry)o.geometry.dispose();if(o.userData.ownedTexture){o.userData.ownedTexture.dispose();o.material.dispose();}});}
 function instanceScenery(){const batches=new Map();scenery.updateMatrixWorld(true);scenery.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+o.material.uuid;let b=batches.get(key);if(!b){b={geometry:o.geometry,material:o.material,matrices:[],shadow:o.castShadow};batches.set(key,b);}b.matrices.push(o.matrixWorld.clone());});scenery.clear();for(const b of batches.values()){const m=new T.InstancedMesh(b.geometry,b.material,b.matrices.length);b.matrices.forEach((v,i)=>m.setMatrixAt(i,v));m.castShadow=b.shadow;m.receiveShadow=true;m.computeBoundingSphere();scenery.add(m);}}
 function build(s){sceneKey=s.level+':'+s.g?.wave+':'+!!s.g?.challenge+':'+s.online+':'+(s.g.dungeon?.room??'story');lastG=s.g;releaseLabels(scenery);scenery.traverse(o=>{if(o.isInstancedMesh)o.dispose();});scenery.clear();releaseLabels(dynamic);dynamic.clear();effects.clear();entities.clear();platforms=[];skyGems=[];lastHUD='';
  const theme=themes[s.level],arena=s.level===4||!!s.g?.challenge,length=arena?31.25*1.45:(s.g?.runLength||4000)/32;worldScale=arena?1.45:1;world.background=new T.Color(0x0b2040);world.fog=new T.Fog(0x132344,75,220);
@@ -2193,7 +2195,7 @@ function renderWorkshop(s,dt){
  frame++;time+=dt;worldScale=1;
  for(let i=0;i<s.players.length;i++){const p=s.players[i],m=entity('shop-p'+i,p.hero,()=>heroModel(p.hero));m.position.set(-3+i*1.6,0,1.8+(i%2)*1.3);m.userData.body.rotation.y=.05;equip(m,p.weapon||'basic');m.userData.body.position.y=Math.sin(time*2+i)*.04;}
  const preview=window.FishmanCraft?.preview;if(preview){const m=entity('craft-preview','craft:'+preview.join(','),()=>craftModel(preview));m.position.set(-5,.3,2);m.rotation.y=time*.22;m.scale.setScalar(1.7);}
- for(const [k,m] of entities)if(m.userData.seen!==frame){dynamic.remove(m);entities.delete(k);}
+ for(const [k,m] of entities)if(m.userData.seen!==frame){releaseLabels(m);dynamic.remove(m);entities.delete(k);}
  const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();camera.position.set(-1,11,18);camera.lookAt(3.5,1,-1);renderer.render(world,camera);present3D(false);
 }
 
@@ -2215,7 +2217,13 @@ function physics(s,dt){if(s.scene!=='playing')return;let pads=[];try{pads=naviga
 }
 function entity(key,kind,factory){let r=entities.get(key);if(r&&r.userData.kind!==kind){releaseLabels(r);dynamic.remove(r);entities.delete(key);r=null;}if(!r){r=factory();r.userData.kind=kind;entities.set(key,r);dynamic.add(r);}r.userData.seen=frame;r.visible=true;return r;}
 function at(r,x,y,height=0){r.position.set(sx(x),height,sz(y));return r;}
-function rewardModel(kind,type){const r=new T.Group();if(kind==='weapon'){mesh(r,'box',0x5774b2,0,.85,0,.55,.5,.75);mesh(r,'cylinder',type==='fire'?0xff9870:0x8de8eb,0,.93,.6,.19,1.1,.19,true).rotation.x=Math.PI/2;}
+function rewardModel(kind,type){const r=new T.Group();if(kind==='weapon'){
+ if(window.FishmanArmory?.keys.includes(type)){const gun=window.FishmanArmory.create(T,type);gun.position.y=1.25;gun.scale.setScalar(.85);gun.rotation.y=.6;r.add(gun);r.userData.armory=gun;const title=label(window.FishmanArmory.names[type],'#aafff4');title.position.y=2.75;title.scale.set(3.6,.68,1);r.add(title);
+ const col=window.FishmanArmory.colors[type];const pad=mesh(r,'cylinder',0x173b58,0,.1,0,.72,.18,.72);for(const x of [-.8,.8])mesh(r,'box',col,x,.45,0,.035,.8,.035,true);ring(r,col,0,.22,0,.68,.6);
+ }else if(type==='health'){mesh(r,'box',0x71ffa9,0,1,0,.3,1,.3,true);mesh(r,'box',0x71ffa9,0,1,0,.9,.3,.3,true);}
+ else if(type==='shield'){const shield=mesh(r,'crystal',0x52dfff,0,1,0,.65,.85,.23,true);ring(r,0xaceaff,0,.15,0,.6);}
+ else crystal(r,0,.45,0,.8,0xffd76c);
+ }
  else if(kind==='star'){const shape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,rad=i%2?.28:.65;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;if(!i)shape.moveTo(x,y);else shape.lineTo(x,y);}shape.closePath();if(!geometries.star)geometries.star=new T.ExtrudeGeometry(shape,{depth:.19,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.06,bevelThickness:.05});const m=new T.Mesh(geometries.star,mat(0xffd66a,true));m.position.y=1.1;r.add(m);}
  else if(kind==='skill'||kind==='sky')crystal(r,0,.6,0,.48,0x8fffee);
  else if(type==='shark'){r.add(enemyModel('shark'));r.scale.setScalar(.6);}
@@ -2223,12 +2231,7 @@ function rewardModel(kind,type){const r=new T.Group();if(kind==='weapon'){mesh(r
  else{mesh(r,'sphere',kind==='food'?0xffb591:0xffe9ad,0,.8,0,.4,.45,.4);mesh(r,'box',0x6dd6c2,0,1.3,0,.4,.15,.25);}
  return r;
 }
-function equip(model,type){const holder=model.userData.weapon;if(holder.userData.equipped===type)return;holder.clear();holder.userData.equipped=type;const col={rapid:0x79dfff,spread:0xffbc76,charge:0xb89bff,homing:0x91f7b9,electric:0xffeb73}[type]||0x92efe4;
- mesh(holder,'box',0x57728e,0,0,.1,.42,.4,.7);mesh(holder,'sphere',col,0,0,.26,.28,.3,.38,true);
- const barrels=type==='spread'?3:type==='rapid'?2:1;for(let i=0;i<barrels;i++){const x=(i-(barrels-1)/2)*.28;mesh(holder,'cylinder',col,x,0,.62,type==='charge'?.3:.12,type==='charge'?.85:.6,type==='charge'?.3:.12,true).rotation.x=Math.PI/2;}
- if(type==='electric')for(const x of [-.3,.3]){mesh(holder,'box',0xffef99,x,0,.72,.08,.08,.9,true);mesh(holder,'sphere',0xffffff,x,0,1.15,.13,.13,.13,true);}
- if(type==='homing')for(const x of [-.28,.28])mesh(holder,'cone',0xd7fff0,x,.17,.85,.14,.5,.14).rotation.x=Math.PI/2;
-}
+function equip(model,type){const holder=model.userData.weapon;if(holder.userData.equipped===type)return;window.FishmanArmory?.dispose(holder);holder.clear();holder.userData.equipped=type;const gun=window.FishmanArmory?.create(T,type);if(gun){gun.scale.setScalar(.64);holder.add(gun);holder.userData.armory=gun;}}
 function label(text,color='#ffffff'){const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#15364bdf';ctx.beginPath();ctx.roundRect(2,2,252,60,16);ctx.fill();ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(text,128,33);const texture=new T.CanvasTexture(c),m=new T.SpriteMaterial({map:texture,depthTest:false});const sprite=new T.Sprite(m);sprite.scale.set(3.2,.8,1);sprite.userData.ownedTexture=texture;return sprite;}
 function missionModel(n){const r=new T.Group();ring(r,0xffd575,0,.12,0,1.25);
  if(n.kind==='ring'||n.kind==='escape'){const m=mesh(r,'ring',0x84f6ed,0,1.6,0,1.3,1.3,1.3,true);m.rotation.y=.35;}
@@ -2354,14 +2357,14 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
   if(data.tail)data.tail.rotation.y=Math.sin(phase)*.3;if(data.prop)data.prop.rotation.z=time*15;
   if(data.pod)data.pod.visible=s.terrain(p.x)==='land';if(data.shield)data.shield.visible=(p.shield||0)>0||(p.skillEffect||0)>0;
   if(p.craftActive&&p.craft){const v=entity('vehicle-'+i,'craft:'+p.craft.join(','),()=>craftModel(p.craft));at(v,p.x,p.y,p.jumpHeight||0);v.rotation.y=Math.atan2(p.lastDx||1,p.lastDy||0)+(p.craftYaw||0);v.traverse(o=>{if(o.userData.rotor)o.rotation.y=time*22;});}
-  equip(m,p.weapon||'basic');data.weapon.visible=p.hero!=='sub';data.weapon.scale.setScalar((p.attackFlash||0)>0?1.3:1);
+  equip(m,p.weapon||'basic');window.FishmanArmory?.animate(data.weapon.userData.armory,time,(p.attackFlash||0)>0);data.weapon.visible=p.hero!=='sub';data.weapon.scale.setScalar((p.attackFlash||0)>0?1.3:1);
   if(p.hero==='humpty')body.rotation.z=data.illustrated?Math.sin(phase)*.2*move:0;
   body.scale.setScalar(p.inv>0?1+Math.sin(time*16)*.035:1);if(p.hp<=0)body.rotation.z=.8;if(data.illustrated)body.scale.x*=(p.facing||1)<0?-1:1;ring(effects,[0x55ecd9,0xffd377,0xe9a1f6,0x96cfff][i],sx(p.x),.08,sz(p.y),.85,.65);
   for(const [key,col,radius] of [['uniqueVortex',0x8affe7,220],['uniqueAlchemy',0xbf9cff,255],['uniqueGravity',0xb0ff7a,270],['uniqueSonar',0xffe38b,280]])if(p[key])effectRing(p[key].x??p.x,p[key].y??p.y,radius*(.8+Math.sin(time*5)*.1),col);
   for(const f of p.uniqueFlames||[])mesh(effects,'cone',0xffa459,sx(f.x),.9,sz(f.y),.55,1.8,.55,true,.8);
  }
  for(const h of g.hazards||[]){if(h.defeated)continue;const m=entity(h,h.type+(h.elite?'elite':''),()=>enemyModel(h.type,h.elite||h.hunter));at(m,h.x,h.y,.1+Math.sin(time*3+h.x)*.1);m.rotation.y=m.userData.illustrated?Math.atan2(camera.position.x-m.position.x,camera.position.z-m.position.z):Math.atan2(g.x-h.x,(g.y-h.y)*1.3);m.scale.setScalar(h.elite||h.hunter?1.35:1);if(h.hunter){const tag=entity('tracker-'+h.enemyId,'tracker',()=>label('TRACKER · '+({root:'ELECTRIC',jelly:'HOMING',mine:'CHARGE'}[h.type]||'UPGRADE'),'#ffdf89'));at(tag,h.x,h.y,3.8);}if(h.stun>0)effectRing(h.x,h.y,25,0xffed8a);}
- for(const [key,kind] of [['items','item'],['stars','star'],['awards','food'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const r of g[key]||[]){if(r.got||(kind!=='item'&&!s.pickupVisible(r)))continue;const m=entity(r,kind+':'+r.type,()=>rewardModel(kind,r.type));at(m,r.x,r.y,.15+Math.sin(time*2+r.x)*.12);m.rotation.y=time*.8;}
+ for(const [key,kind] of [['items','item'],['stars','star'],['awards','food'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const r of g[key]||[]){if(r.got||(kind!=='item'&&!s.pickupVisible(r)))continue;const m=entity(r,kind+':'+r.type,()=>rewardModel(kind,r.type));at(m,r.x,r.y,.15+Math.sin(time*2+r.x)*.12);m.rotation.y=kind==='weapon'?.3+Math.sin(time*.6)*.35:time*.8;if(m.userData.armory)window.FishmanArmory.animate(m.userData.armory,time);}
  for(const gem of skyGems){if(g.skyCollected?.[gem.id])continue;const m=entity(gem.id,'sky',()=>rewardModel('sky'));m.position.set(gem.x,gem.height+.4+Math.sin(time*2)*.12,gem.z);m.rotation.y=time;}
  for(const n of g.adventureMission?.nodes||[]){if(n.done)continue;const m=entity(n,'mission:'+n.kind,()=>missionModel(n));const pos=window.FishmanAdventureV35.targetPosition(n);at(m,pos.x,pos.y);if(m.userData.dial){m.userData.dial.rotation.y=n.angle;m.userData.target.rotation.y=n.goalAngle;}if(n.kind==='escort'&&n.active){at(m,n.escortX,n.escortY);effectRing(n.escortGoal,n.y,45,0xa0ffcd);}}
  const gate=s.gate;if(gate&&!g.challenge&&s.level!==4){const m=entity('gate','gate',()=>{const r=new T.Group();mesh(r,'box',0xe5dcb6,-1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,1.4,1.9,0,.5,3.8,.6);mesh(r,'box',0xe5dcb6,0,3.8,0,3.3,.45,.7);const tag=label('EXIT · USE');tag.position.y=4.5;r.add(tag);return r;});at(m,gate.x,gate.y);mesh(effects,'box',s.gateReady?0x8cffcc:0x9c86cd,sx(gate.x),1.8,sz(gate.y),2.3,3.2,.14,true,.4);}
@@ -2375,7 +2378,7 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
   else if(['shock','pulse','upgrade','impact'].includes(f.kind))effectRing(f.x,f.y,(f.radius||35)*(1.2-f.life/f.ttl*.7),color);
  }
  renderWarnings(s);
- for(const [k,m] of entities){if(m.userData.seen!==frame){if(typeof k==='object'&&k.defeated){m.userData.deathAt??=time;const age=time-m.userData.deathAt;if(age<.45){m.position.y=age*3;m.rotation.z+=dt*8;m.scale.setScalar(Math.max(.02,1-age/.45));continue;}}dynamic.remove(m);m.traverse(o=>{if(o.userData.ownedTexture){o.userData.ownedTexture.dispose();o.material.dispose();}});entities.delete(k);}}
+ for(const [k,m] of entities){if(m.userData.seen!==frame){if(typeof k==='object'&&k.defeated){m.userData.deathAt??=time;const age=time-m.userData.deathAt;if(age<.45){m.position.y=age*3;m.rotation.z+=dt*8;m.scale.setScalar(Math.max(.02,1-age/.45));continue;}}releaseLabels(m);dynamic.remove(m);entities.delete(k);}}
 }
 function updateHUD(s){const g=s.g,party=s.players.map((p,i)=>'<div class="world3d-player">'+(window.FishmanV35Cast.files[p.hero]?'<img alt="" src="'+window.FishmanV35Cast.files[p.hero]+'">':'')+'<b>P'+(i+1)+' '+names[p.hero]+'</b> '+Math.ceil(p.hp)+'/'+p.maxHp+' ♥<small>'+String(p.weapon||'basic').toUpperCase()+' L'+(p.weaponLevels?.[p.weapon||'basic']||1)+' · '+((p.skillCooldown||0)>0?'Skill '+Math.ceil(p.skillCooldown)+'s':'Skill ready')+'</small></div>').join('');
  const boss=g.challenge||g.arena,mission=g.adventureMission?window.FishmanAdventureV35.message(g.adventureMission):boss?'Watch the pink warnings. Aim, fire and dodge!':s.gateReady?'Exit is open — go to the arch and USE.':'Complete the chapter objectives · '+g.collect+'/'+g.total;
@@ -2422,13 +2425,13 @@ window.FishmanGamepad={poll:()=>pollSeat(0),pollSeat,seat,axis,current:()=>state
 <script>/* New original Sound-generated recording, used only in the final V35 gauntlet.
    All other music remains the user-provided original V35 score. */
 (()=>{'use strict';const original=window.FishmanMusic;if(!original)return;
-const recording=new Audio('assets/868814eebf0da11b916a.mp3');recording.loop=true;recording.preload='none';recording.volume=.32;
+const recording=new Audio('assets/hyperdrive-tower.mp3');recording.loop=true;recording.preload='none';recording.volume=.32;
 let enabled=false,mode='',state={scene:'menu',level:0},failed=false;
 function route(){const desired=!enabled||document.hidden||['paused','workshop','gameOver'].includes(state.scene)?'silent':state.level===9&&state.scene==='playing'&&!failed?'gauntlet':'v35';if(desired===mode){if(mode==='v35')original.update(state);return;}mode=desired;
  if(mode==='gauntlet'){original.toggle(false,state);recording.play().catch(()=>{failed=true;mode='';route();});}
  else{recording.pause();if(mode==='v35')original.toggle(true,state);else original.toggle(false,state);}
 }
-window.FishmanMusic={toggle(value,next){enabled=!!value;state={...state,...next};failed=false;route();return enabled;},update(next){state={...state,...next};route();},status(){return {on:enabled,track:mode==='gauntlet'?'Fishman — Photon Gauntlet':mode==='v35'?original.status().track:'paused',source:mode,loaded:recording.readyState>=2};}};
+window.FishmanMusic={toggle(value,next){enabled=!!value;state={...state,...next};failed=false;route();return enabled;},update(next){state={...state,...next};route();},status(){return {on:enabled,track:mode==='gauntlet'?'Fishman — Hyperdrive Tower':mode==='v35'?original.status().track:'paused',source:mode,loaded:recording.readyState>=2};}};
 document.addEventListener('visibilitychange',()=>{mode='';route();});
 })();
 </script>
@@ -2669,7 +2672,7 @@ function drawWeaponModel(x,y,type){if(window.FishmanV29Art?.weapon(c,type,x,y,t,
 function drawWeaponHud(){if(!g)return;const player=net()?.role==='guest'&&g.coopP2?g.coopP2:g;
  if(!player?.weapon)return;
  c.save();c.fillStyle='#092c45dc';c.strokeStyle='#7de4f8';c.lineWidth=2;c.beginPath();c.roundRect(22,103,266,52,12);c.fill();c.stroke();
- if(window.FishmanV28Art?.weapon)window.FishmanV28Art.weapon(c,player.weapon,51,126,t,.37);
+ if(window.FishmanArmory)window.FishmanArmory.drawPickup(c,player.weapon,51,126,t,.37);else if(window.FishmanV28Art?.weapon)window.FishmanV28Art.weapon(c,player.weapon,51,126,t,.37);
  else if(window.FishmanV26Art?.weapon)window.FishmanV26Art.weapon(c,player.weapon,51,126,t,.42);
  c.fillStyle='#fff';c.font='900 15px system-ui';c.fillText(WEAPON_LABEL[player.weapon]||'Basic',69,121);
  c.font='800 12px system-ui';c.fillText('Lv.'+(player.weaponLevels?.[player.weapon]||1)+'  ·  TAP WEAPON TO SWITCH',69,138);
@@ -5093,8 +5096,10 @@ function craftTick(dt){for(const p of partyActors()){
 function installCraft(slot,grid){if(scene!=='workshop')return {ok:false,message:'Visit a checkpoint workshop.'};const p=partyActors()[slot-1];if(!p)return {ok:false,message:'Choose an active player.'};const a=window.FishmanCraft.stats(grid);if(!a.connected||a.arms.length===0)return {ok:false,message:'Connect every part to the cockpit.'};if(a.misplaced)return {ok:false,message:'Wheels, tracks, floats, jets and springs belong on the lower deck.'};p.craft=grid.slice();p.craftActive=true;p.craftEnergy=a.capacity;saveParty();saveExpedition();return {ok:true,message:'P'+slot+' vehicle equipped! Jump activates rotors / springs. Use Pack vehicle to walk.'};}
 function toggleCraft(slot){const p=partyActors()[slot-1];if(!p?.craft)return false;p.craftActive=!p.craftActive;saveParty();return p.craftActive;}
 if(window.fishmanTest)Object.assign(window.fishmanTest,{stepAll(seconds=.1){for(let i=0;i<Math.ceil(seconds/.025);i++){tick(.025);localTick(.025);if(scene==='playing')craftTick(.025);}},fireSeat(slot){const p=partyActors()[slot-1];p.cool=0;if(slot===1)weaponFire();else localWith(p,weaponFire);},defeat: h=>defeatEnemy(h),collectSeat(slot){const p=partyActors()[slot-1];if(slot===1){collectRewards();collectWeapons();}else localWith(p,()=>{collectRewards();collectWeapons();});}});
-window.FishmanWorkshopBridge={install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
+function shopEquip(slot,type){if(scene!=='workshop')return false;const p=partyActors()[Number(slot)-1];if(!p||!p.weaponsOwned?.includes(type))return false;p.weapon=type;p.cool=0;if(Number(slot)===1)persistWeaponProgress(p);saveParty();saveExpedition();return true;}
+window.FishmanWorkshopBridge={equip:shopEquip,install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
 
+const drawV35Hero=drawPlayer;drawPlayer=function(){drawV35Hero();if(!g||g.hero==='sub'||!window.FishmanArmory)return;const face=g.facing||1;c.save();c.translate(g.x+face*28,g.y+4);c.scale(face,1);window.FishmanArmory.drawPickup(c,g.weapon||'basic',0,0,t,.49,true);c.restore();};
 menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(drawFrame);
 })();
 </script>
@@ -5104,7 +5109,7 @@ menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(
  const PALETTE={basic:['#efffff','#6ef8ff','#1973be'],rapid:['#f2ffff','#39dfff','#1682d8'],spread:['#fff1b9','#ffa64f','#ce4b38'],charge:['#fff4ff','#b985ff','#6941c2'],homing:['#ecfff1','#79fab6','#198c75'],electric:['#ffffff','#fff1a2','#6a9dff']};
  function disk(ctx,x,y,r,colors){const gr=ctx.createRadialGradient(x-r*.35,y-r*.45,1,x,y,r);gr.addColorStop(0,colors[0]);gr.addColorStop(.45,colors[1]);gr.addColorStop(1,colors[2]);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=gr;ctx.fill();}
  function path(ctx,points,color,width){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
- function shot(ctx,p,t=0){
+ function shot(ctx,p,t=0){if(window.FishmanArmory?.shot(ctx,p,t))return true;
   const kind=p.weapon||'basic',colors=PALETTE[kind]||PALETTE.basic,r=Math.max(4,p.r||10);
   const angle=Math.atan2(p.vy||0,p.vx||1);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
@@ -5589,7 +5594,8 @@ function renderBuilder(){
  on('craft-load',()=>{try{const a=JSON.parse(localStorage.getItem(blueprintKey()));if(Array.isArray(a)&&[25,50].includes(a.length)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=63)){changeGrid(craft.padGrid(a));message('Blueprint loaded.');}else message('That blueprint slot is empty.');}catch{message('That blueprint could not be loaded.');}});
  on('craft-equip',()=>{const r=api.install(selected,grid);message(r.message);renderBuilder();});on('craft-pack',()=>{const p=api.state().players[selected-1];if(!p?.craft){message('Equip a vehicle first.');return;}const active=api.toggleCraft(selected);message('P'+selected+(active?' is riding their vehicle.':' packed their vehicle.'));renderBuilder();});
 }
-function paint(){basePaint();renderBuilder();}
+function renderArmory(){const armory=window.FishmanArmory;if(!armory)return;let box=panel.querySelector('#shop-armory');if(!box){box=document.createElement('section');box.id='shop-armory';panel.querySelector('#shop-upgrades').after(box);}const p=api.state().players[selected-1];box.innerHTML='<h3>Photon armory</h3><p>Equip a weapon you have collected. Trackers unlock and upgrade your arsenal.</p><div class="armory-grid"></div>';const list=box.querySelector('.armory-grid');armory.keys.forEach((key,i)=>{const b=document.createElement('button');b.className='armory-card';b.disabled=!p.weaponsOwned.includes(key);b.setAttribute('aria-pressed',String(p.weapon===key));b.innerHTML='<span class="weapon-art" style="background-position:'+((i%3)*50)+'% '+(Math.floor(i/3)*100)+'%"></span><strong>'+armory.names[key]+'</strong><small>'+armory.descriptions[key]+'</small><small>'+(b.disabled?'Find this weapon':p.weapon===key?'EQUIPPED · Lv '+p.weaponLevels[key]:'Equip · Lv '+p.weaponLevels[key])+'</small>';b.onclick=()=>{api.equip(selected,key);paint();};list.append(b);});}
+function paint(){basePaint();renderArmory();renderBuilder();}
 
 panel.querySelector('#shop-preview').onclick=()=>{const preview=panel.classList.toggle('show-preview');panel.querySelector('#shop-preview').textContent=preview?'Back to build':'Preview vehicle';};
 panel.querySelector('#shop-close').onclick=()=>api.close();
@@ -5601,5 +5607,6 @@ document.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escap
 refreshStatus();
 })();
 </script>
+<script src="future-fit.js?build=20261229-r4"></script>
 </body>
 </html>
