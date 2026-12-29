@@ -2,7 +2,7 @@ FISHMAN — V35 FUTURE 3D
 
 PLAY
 Play online: https://u03tl3.github.io/fishman-adventure/v35-future-3d/
-In this GitHub folder, the game file is index.html.
+In this GitHub folder, index.html loads game.html and the assets/ folder.
 
 For the downloadable Library edition, open Fishman_V35_3D.html in Edge or Chrome. For the Windows package, extract
 all files and double-click Start_Fishman.cmd. This is a portable browser
@@ -114,3 +114,14 @@ shots; eight workshop templates; vehicle flight/battery use; dungeon return;
 checkpoint reload with four vehicles; desktop and phone layouts.
 
 If WebGL fails, the original V35 renderer is available as a fallback.
+STARTUP RECOVERY UPDATE — 29 DECEMBER 2026
+The public URL opens a small loading page, then game.html. Artwork and music
+are separate local files in assets/ so browsers do not have to parse megabytes
+of embedded media before showing the menu. Keep index.html, game.html and
+assets/ together when serving this version; game.html can also open directly.
+Reload game retries startup. Compatibility mode skips WebGL initialization.
+The original V35 renderer remains visible until a complete 3D frame succeeds.
+A lost graphics context or shader failure returns to the original renderer.
+Other gameplay errors show Retry checkpoint / Main menu instead of stopping
+silently. Saved checkpoints and V16 controller dimensions are unchanged.
+Regression checks: node tests/fishman-v35-startup-recovery.mjs
