@@ -386,7 +386,7 @@ html.local-coop #localControllerBoard{display:grid!important;grid-template-colum
 #skillBtn.super-active{border-color:#fff3b3!important;background:radial-gradient(circle at 35% 22%,#fff0a6,#e26dcc 54%,#5c308d)!important;
  box-shadow:0 0 16px #ffbcf3!important}
 </style>
-<link rel="stylesheet" href="future-fit.css?build=20261229-r4">
+<link rel="stylesheet" href="future-fit.css?build=20261229-r5">
 </head>
 <body>
 <main class="shell">
@@ -1999,7 +1999,7 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261229-r4"></script>
+<script src="future-armory.js?build=20261229-r5"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2602,6 +2602,14 @@ const areaA=[[218,267],[429,453],[618,240],[778,447]],areaB=[[195,448],[385,265]
 const gates={0:{x:849,y:252,type:'mixer'},1:{x:895,y:245,type:'gate'},2:{x:876,y:300,type:'arch'},3:{x:883,y:296,type:'gate'},5:{x:883,y:268,type:'gate'},6:{x:875,y:302,type:'arch'},7:{x:876,y:298,type:'arch'},8:{x:882,y:291,type:'gate'},9:{x:875,y:304,type:'arch'}};
 
 // The approved visual master and arcade weapon system operate in every chapter.
+window.FishmanHeroAttacks={
+ roxy:{label:'RAPID · LIGHT',detail:'Very fast shots; low damage per hit',damage:6,interval:.12,speed:900},
+ kai:{label:'SLOW · HEAVY',detail:'Slow powerful blasts; every third pulse pierces',damage:48,interval:.96,speed:460},
+ fish:{label:'BALANCED',detail:'Steady shots; balanced damage and speed',damage:16,interval:.32,speed:640},
+ humpty:{label:'SLOW · RICOCHET',detail:'Moderate power; shots bounce off walls up to six times',damage:30,interval:.60,speed:610},
+ gozilla:{label:'LARGE · MODERATE',detail:'Large shockwaves; moderate damage per hit',damage:21,interval:.42,speed:540},
+ sub:{label:'GUIDED TORPEDOES',detail:'Guided submarine torpedoes',damage:21,interval:.34,speed:560}
+};
 const WEAPON_KEYS=['basic','rapid','spread','charge','homing','electric'];
 const WEAPON_LABEL={basic:'Bubble / Gadget',rapid:'Rapid Blaster',spread:'Triple Barrel',charge:'Charge Cannon',homing:'Homing Pod',electric:'Electric Arc'};
 const WEAPON_COLORS={basic:'#8cefff',rapid:'#37e9ff',spread:'#ffac57',charge:'#e1a3ff',homing:'#7bf7a4',electric:'#ffeb73'};
@@ -2926,14 +2934,14 @@ const WEAPON_POWER_INFO={
  homing:'GUIDED ROCKETS · L3 THREE · L5 FOUR',
  electric:'CHAIN LIGHTNING · L3 FOUR · L5 SIX'};
 function weaponTier(w,level,base){
- const lv=clamp(level||1,1,5),damage=base+(lv-1)*4,sp={weapon:w,lv,count:1,spread:.11,rate:1,speed:1,radius:14,damage,life:1.65,splash:0,slow:0,homing:0,pierce:0,chains:0};
+ const lv=clamp(level||1,1,5),damage=base*(1+(lv-1)*.25),sp={weapon:w,lv,count:1,spread:.11,rate:1,speed:1,radius:14,damage,life:1.65,splash:0,slow:0,homing:0,pierce:0,chains:0};
  switch(w){
   case 'basic':sp.count=lv>=5?3:lv>=3?2:1;sp.spread=.10;sp.slow=lv>=4?.75:0;sp.splash=lv===5?42:0;break;
-  case 'rapid':sp.count=lv>=3?3:2;sp.spread=.058;sp.rate=.45;sp.speed=1.7;sp.radius=7;sp.damage=Math.max(5,Math.round(damage*.53));sp.life=1.15;sp.pierce=lv>=5?2:0;break;
-  case 'spread':sp.count=lv>=5?9:lv>=3?7:5;sp.spread=.20;sp.rate=.94;sp.speed=.85;sp.radius=9;sp.damage=Math.max(5,Math.round(damage*.37));sp.life=.58;sp.slow=lv>=4?.4:0;break;
-  case 'charge':sp.rate=1.8;sp.speed=.62;sp.radius=23+lv*2;sp.damage=Math.round(damage*3.15);sp.life=1.9;sp.splash=83+lv*19;break;
-  case 'homing':sp.count=lv>=5?4:lv>=3?3:2;sp.spread=.16;sp.rate=1.25;sp.speed=.78;sp.radius=11;sp.damage=Math.round(damage*.82);sp.life=2.7;sp.splash=lv>=4?50:30;sp.homing=.65+lv*.17;break;
-  case 'electric':sp.rate=1.7;sp.speed=0;sp.damage=Math.round(damage*1.52);sp.chains=lv>=5?6:lv>=3?4:lv>=2?3:2;sp.slow=.8+lv*.22;break;
+  case 'rapid':sp.count=lv>=3?3:2;sp.spread=.058;sp.rate=.45;sp.speed=1.7;sp.radius=7;sp.damage=damage*.53;sp.life=1.15;sp.pierce=lv>=5?2:0;break;
+  case 'spread':sp.count=lv>=5?9:lv>=3?7:5;sp.spread=.20;sp.rate=.94;sp.speed=.85;sp.radius=9;sp.damage=damage*.37;sp.life=.58;sp.slow=lv>=4?.4:0;break;
+  case 'charge':sp.rate=1.8;sp.speed=.62;sp.radius=23+lv*2;sp.damage=damage*3.15;sp.life=1.9;sp.splash=83+lv*19;break;
+  case 'homing':sp.count=lv>=5?4:lv>=3?3:2;sp.spread=.16;sp.rate=1.25;sp.speed=.78;sp.radius=11;sp.damage=damage*.82;sp.life=2.7;sp.splash=lv>=4?50:30;sp.homing=.65+lv*.17;break;
+  case 'electric':sp.rate=1.7;sp.speed=0;sp.damage=damage*1.52;sp.chains=lv>=5?6:lv>=3?4:lv>=2?3:2;sp.slow=.8+lv*.22;break;
  }
  return sp;
 }
@@ -2945,7 +2953,7 @@ function weaponVisual(kind,weapon,x,y,radius=0,points=null){
 function damageHazard(h,power,stun=.35,weapon='basic'){
  if(!h||h.defeated)return;
  const initial=Number.isFinite(h.hp)?h.hp:h.maxHp||(hardMode?4:3);
- h.hp=Math.max(0,initial-Math.max(.15,power/19));
+ h.hp=Math.max(0,initial-Math.max(.01,power/19));
  if(h.hp<=0){defeatEnemy(h,weapon);return;}
  h.stun=Math.max(h.stun||0,stun);
  burst(h.x,h.y,WEAPON_COLORS[weapon]||'#aefaff',weapon==='charge'?18:9);
@@ -2975,12 +2983,12 @@ function fireElectric(sp,origin,v){
  if(g.challenge){
   const a=g.challenge,dx=a.x-origin.x,dy=a.y-origin.y,dist=Math.hypot(dx,dy);
   if(dist<980&&(dx*v.x+dy*v.y)>dist*.1){
-   points.push({x:a.x,y:a.y});challengeDamage(a,sp.damage*1.3,a.x,a.y);
+   points.push({x:a.x,y:a.y});challengeDamage(a,sp.damage,a.x,a.y);
   }
  }else if(level===4&&g.arena){
   const a=g.arena;
   points.push({x:a.bossX,y:a.bossY});
-  g.shots.push({x:a.bossX,y:a.bossY,sx:origin.x,sy:origin.y,tx:a.bossX,ty:a.bossY,life:.28,kind:g.hero,weapon:'electric',damage:sp.damage*1.3,aimed:false});
+  g.shots.push({x:a.bossX,y:a.bossY,sx:origin.x,sy:origin.y,tx:a.bossX,ty:a.bossY,life:.28,kind:g.hero,weapon:'electric',damage:sp.damage,aimed:false});
  }
  if(g.adventureMission){
   const A=window.FishmanAdventureV35,root=A?.next(g.adventureMission);
@@ -3001,11 +3009,14 @@ function tickWeaponFX(dt){if(!g)return;const fx=g.weaponFX||(g.weaponFX=[]);for(
 function weaponFire(){if(!g||scene!=='playing'||g.cool>0)return;
  const h=g.hero,L=heroUpgrade(h),v=aimVector();ensureWeaponState();
  const wt=g.weapon||'basic',WL=g.weaponLevels[wt]||1;
- const defs={fish:[.32,640,16],kai:[.72,510,39],roxy:[.12,900,5],humpty:[.64,610,23],gozilla:[.42,540,19],sub:[.34,560,21]};
- const def=defs[h]||defs.fish,sp=weaponTier(wt,WL,def[2]*(1+(L-1)*.19));
+ const profile=window.FishmanHeroAttacks[h]||window.FishmanHeroAttacks.fish,def=[profile.interval,profile.speed,profile.damage],sp=weaponTier(wt,WL,def[2]*(1+(L-1)*.19));
  g.lastAim=v;g.poseRecoil=1;g.actionWave=.20;g.basicShotCount=(g.basicShotCount||0)+1;
- g.attackFlash=h==='roxy'?.36:h==='gozilla'?.43:.29;
- g.cool=Math.max(.06,def[0]*(1-.035*(L-1))*(1-.035*(WL-1))*sp.rate);
+ g.attackFlash=({roxy:.055,kai:.26,fish:.13,humpty:.20,gozilla:.18,sub:.15})[h]||.13;
+ const intendedCooldown=def[0]*(1-.035*(L-1))*(1-.035*(WL-1))*sp.rate;
+ g.cool=Math.max(.06,intendedCooldown);
+ // Respect the projectile-rate cap without changing relative damage per second.
+ sp.damage*=g.cool/intendedCooldown;
+ if(h==='roxy')sp.radius*=.62;else if(h==='kai')sp.radius*=1.35;else if(h==='humpty')sp.radius*=.9;
  if(h==='gozilla'){sp.radius*=2.15;sp.splash=Math.max(sp.splash,44);}
  if(h==='humpty'){sp.life=4.2;sp.homing=0;if(!sp.speed)sp.speed=1;}
  const origin=window.FishmanVisualMaster?.muzzle(h,g.x,g.y,v)||{x:g.x+v.x*22,y:g.y-10+v.y*14};
@@ -3017,7 +3028,7 @@ function weaponFire(){if(!g||scene!=='playing'||g.cool>0)return;
   const muzzle=window.FishmanVisualMaster?.muzzle(h,g.x,g.y,dir)||origin;
   const empowered=h==='kai'&&g.basicShotCount%3===0;
   const p={x:muzzle.x,y:muzzle.y,vx:dir.x*def[1]*sp.speed,vy:dir.y*def[1]*sp.speed,
-   age:0,life:sp.life,kind:h,weapon:wt,lv:sp.lv,damage:sp.damage+(empowered?9:0),r:sp.radius+(empowered?3:0),
+   age:0,life:sp.life,kind:h,weapon:wt,lv:sp.lv,damage:sp.damage,r:sp.radius+(empowered?3:0),
    pierce:sp.pierce>0||empowered||(h==='gozilla'&&L>=3),pierceRemaining:sp.pierce||((empowered||(h==='gozilla'&&L>=3))?1:0),
    hitIndices:[],homing:sp.homing+(h==='sub'?.05:0),splash:sp.splash,
    slow:sp.slow,chain:0,burn:0,ricochet:h==='humpty'?6:0,bounces:0};
@@ -5447,6 +5458,7 @@ updateUI();
     '⚡ '+({basic:'BASIC',rapid:'RAPID',spread:'TRIPLE',charge:'CHARGE',homing:'HOMING',electric:'ELECTRIC'}[currentWeapon]||'BASIC')+' Lv.'+(currentPlayer?.weaponLevels?.[currentWeapon]||1)+(currentPlayer?.weaponShield>0?' · SHIELD':'')+(currentPlayer?.down?' · DOWN':'');
     status.classList.toggle('super-active',superTime>.05);
    }
+   let role=pad.querySelector('.pad-attack-style');if(!role){role=document.createElement('div');role.className='pad-attack-style';pad.querySelector('.pad-heading').after(role);}const attackStyle=window.FishmanHeroAttacks?.[hero];if(attackStyle){role.textContent=attackStyle.label;role.title=attackStyle.detail+' · base '+attackStyle.damage+' damage / '+attackStyle.interval+' seconds';}
    const special=pad.querySelector('.pad-skill small');if(special&&slot!==1){const player=p,cd=player?.skillCooldown||0;special.textContent=cd>.1?Math.ceil(cd)+'s':'SKILL';}
   }
  }
@@ -5565,7 +5577,7 @@ panel.innerHTML='<header><span>CHECKPOINT WORKSHOP</span><h2 id="workshop-title"
 document.querySelector('.stage-wrap').append(panel);let selected=1,previousFocus=null;
 function basePaint(){const s=api.state();if(!s.players.length)return;selected=Math.min(selected,s.players.length);const p=s.players[selected-1];panel.querySelector('#shop-location').textContent=s.chapter+' · '+s.stars+' team stars';
  const seats=panel.querySelector('#shop-seats');seats.replaceChildren();s.players.forEach(p=>{const b=document.createElement('button');b.textContent='P'+p.slot+' · '+names[p.hero];b.setAttribute('aria-pressed',String(selected===p.slot));b.onclick=()=>{selected=p.slot;paint();};seats.append(b);});
- const profile=panel.querySelector('#shop-character');profile.innerHTML=(files[p.hero]?'<img alt="Original V35 '+names[p.hero]+' artwork" src="'+files[p.hero]+'">':'<span class="sub-portrait">🚤</span>')+'<div><strong>'+names[p.hero]+'</strong><p>Player '+selected+' · Independent equipment</p><label>Character <select id="shop-hero">'+Object.keys(names).map(h=>'<option value="'+h+'"'+(h===p.hero?' selected':'')+'>'+names[h]+'</option>').join('')+'</select></label></div>';
+ const profile=panel.querySelector('#shop-character');profile.innerHTML=(files[p.hero]?'<img alt="Original V35 '+names[p.hero]+' artwork" src="'+files[p.hero]+'">':'<span class="sub-portrait">🚤</span>')+'<div><strong>'+names[p.hero]+'</strong><p>'+window.FishmanHeroAttacks[p.hero].detail+'</p><p>Player '+selected+' · Independent equipment</p><label>Character <select id="shop-hero">'+Object.keys(names).map(h=>'<option value="'+h+'"'+(h===p.hero?' selected':'')+'>'+names[h]+'</option>').join('')+'</select></label></div>';
  profile.querySelector('select').onchange=e=>{api.hero(selected,e.target.value);paint();};
  const upgrades=panel.querySelector('#shop-upgrades');upgrades.replaceChildren();
  for(const [kind,label,rank,cost] of [['weapon',p.weapon.toUpperCase()+' weapon',p.weaponLevels[p.weapon]||1,3],['power','Hero attack',p.upgrades[p.hero]||1,4],['skill','Special ability',p.skillUpgrades[p.hero]||1,5]]){
@@ -5599,14 +5611,14 @@ function paint(){basePaint();renderArmory();renderBuilder();}
 
 panel.querySelector('#shop-preview').onclick=()=>{const preview=panel.classList.toggle('show-preview');panel.querySelector('#shop-preview').textContent=preview?'Back to build':'Preview vehicle';};
 panel.querySelector('#shop-close').onclick=()=>api.close();
-const bar=document.createElement('div');bar.id='expedition-tools';bar.innerHTML='<button id="checkpoint-workshop">Workshop</button><button id="ride-toggle">Ride / pack</button><label>P1 <select id="solo-hero" aria-label="Player 1 character">'+Object.keys(names).map(h=>'<option value="'+h+'">'+names[h]+'</option>').join('')+'</select></label><span id="controller-status"></span><button id="leave-dungeon" hidden>Leave dungeon</button>';document.querySelector('.top-actions').prepend(bar);
+const bar=document.createElement('div');bar.id='expedition-tools';bar.innerHTML='<button id="checkpoint-workshop">Workshop</button><button id="ride-toggle">Ride / pack</button><label>P1 <select id="solo-hero" aria-label="Player 1 character">'+Object.keys(names).map(h=>'<option value="'+h+'">'+names[h]+'</option>').join('')+'</select></label><span id="hero-attack-style" role="status"></span><span id="controller-status"></span><button id="leave-dungeon" hidden>Leave dungeon</button>';document.querySelector('.top-actions').prepend(bar);
 bar.querySelector('#ride-toggle').onclick=()=>{api.toggleCraft(1);};bar.querySelector('#checkpoint-workshop').onclick=()=>api.open();bar.querySelector('#solo-hero').onchange=e=>api.hero(1,e.target.value);bar.querySelector('#leave-dungeon').onclick=()=>api.return();
-function refreshStatus(){const s=api.state();bar.hidden=!['playing','workshop','paused','gameOver'].includes(s.scene);bar.querySelector('#leave-dungeon').hidden=!s.dungeon;bar.querySelector('#checkpoint-workshop').textContent=s.near?'⚒ Workshop · ready':'⚒ Checkpoint workshop';bar.querySelector('#checkpoint-workshop').classList.toggle('ready',s.near);if(s.players[0]&&document.activeElement!==bar.querySelector('#solo-hero'))bar.querySelector('#solo-hero').value=s.players[0].hero;const pads=window.FishmanGamepad.inspect();bar.querySelector('#controller-status').textContent=pads.map((p,i)=>p===null?'':'P'+(i+1)+' 🎮').filter(Boolean).join(' ')||'Connect pads · press a button';}
+function refreshStatus(){const s=api.state();const attackStyle=window.FishmanHeroAttacks?.[s.players[0]?.hero];const role=bar.querySelector('#hero-attack-style');if(attackStyle&&role){role.textContent=attackStyle.label;role.title=attackStyle.detail+' · base '+attackStyle.damage+' damage / '+attackStyle.interval+' seconds';}bar.hidden=!['playing','workshop','paused','gameOver'].includes(s.scene);bar.querySelector('#leave-dungeon').hidden=!s.dungeon;bar.querySelector('#checkpoint-workshop').textContent=s.near?'⚒ Workshop · ready':'⚒ Checkpoint workshop';bar.querySelector('#checkpoint-workshop').classList.toggle('ready',s.near);if(s.players[0]&&document.activeElement!==bar.querySelector('#solo-hero'))bar.querySelector('#solo-hero').value=s.players[0].hero;const pads=window.FishmanGamepad.inspect();bar.querySelector('#controller-status').textContent=pads.map((p,i)=>p===null?'':'P'+(i+1)+' 🎮').filter(Boolean).join(' ')||'Connect pads · press a button';}
 window.FishmanWorkshop={open(){previousFocus=document.activeElement;panel.hidden=false;panel.classList.remove('show-preview');panel.querySelector('#shop-preview').textContent='Preview vehicle';document.documentElement.classList.add('in-workshop');paint();panel.querySelector('#shop-close').focus();},close(){panel.hidden=true;craft.preview=null;document.documentElement.classList.remove('in-workshop');previousFocus?.focus?.();refreshStatus();},refreshStatus,poll(){const p=window.FishmanGamepad.poll(),buttons=[...panel.querySelectorAll('button:not(:disabled),select')];if(p.pressed?.includes('b')||p.pressed?.includes('menu')){api.close();return;}if(p.nav){const n=buttons.indexOf(document.activeElement);buttons[(n+p.nav+buttons.length)%buttons.length]?.focus();}if(p.pressed?.includes('a'))document.activeElement?.click();}};
 document.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();api.close();}else if(e.key==='Tab'){const all=[...panel.querySelectorAll('button:not(:disabled),select')],i=all.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();all[all.length-1]?.focus();}else if(!e.shiftKey&&i===all.length-1){e.preventDefault();all[0]?.focus();}}},true);
 refreshStatus();
 })();
 </script>
-<script src="future-fit.js?build=20261229-r4"></script>
+<script src="future-fit.js?build=20261229-r5"></script>
 </body>
 </html>

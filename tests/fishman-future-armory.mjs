@@ -18,7 +18,7 @@ assert.ok(existsSync(new URL('assets/photon-armory.png',root)));
 // Check the runtime uses these models for drops and equipped weapons, preserving hero combat.
 assert.match(html,/gun=window\.FishmanArmory\.create\(T,type\)/);
 assert.match(html,/gun=window\.FishmanArmory\?\.create\(T,type\)/);
-assert.match(html,/fish:\[\.32,640,16\],kai:\[\.72,510,39\],roxy:\[\.12,900,5\],humpty:\[\.64,610,23\],gozilla:\[\.42,540,19\]/);
+assert.match(html,/const profile=window\.FishmanHeroAttacks\[h\]/);
 assert.match(html,/if\(h==='gozilla'\)\{sp.radius\*=2.15/);
 assert.match(html,/ricochet/);
 assert.match(html,/shopEquip\(slot,type\)/);

@@ -50,3 +50,9 @@ html.future-v35[data-controller-fit=rails] .head{top:3px!important;left:4px!impo
 html.future-v35[data-controller-fit=rails] .stage-wrap{max-height:calc(var(--fishman-viewport-height,100dvh) - 60px)!important}
 html.future-v35[data-controller-fit=rails] #touchControl .action-pair{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:4px!important}
 html.future-v35[data-controller-fit=rails] #touchControl .touch-right{gap:5px!important}
+
+/* Attack roles stay readable without changing the v16 panel arrangement. */
+.pad-attack-style{font:800 9px/1.2 system-ui;color:#b9ffef;letter-spacing:.04em;text-align:center;margin:0 0 3px;white-space:nowrap}
+#hero-attack-style{color:#b9ffef;font:800 9px system-ui;border:1px solid #477f96;border-radius:6px;padding:4px 6px;white-space:nowrap}
+html.local-coop #hero-attack-style{display:none}
+@media(orientation:landscape) and (max-height:540px){.pad-attack-style{font-size:8px;margin-bottom:1px}#hero-attack-style{font-size:8px;padding:2px 3px}}

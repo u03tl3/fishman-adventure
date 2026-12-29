@@ -144,3 +144,15 @@ Boss Gauntlet uses a new original 100-second Sound-generated soundtrack,
 Hyperdrive Tower. It contains no Nintendo audio or recreated Kirby melody.
 Checks: node tests/fishman-future-armory.mjs
         node tests/fishman-v35-startup-recovery.mjs
+
+HERO BALANCE UPDATE — 29 DECEMBER 2026
+All five heroes now deal 50 base damage per second with the starter weapon:
+Roxy: 6 damage every 0.12 s; fast, narrow shots.
+Kai: 48 damage every 0.96 s; slow heavy blasts; third pulse still pierces.
+Fishman: 16 damage every 0.32 s; steady and balanced.
+Humpty: 30 damage every 0.60 s; moderate blasts with six wall ricochets.
+Godzilla: 21 damage every 0.42 s; large 2.15x-radius shockwaves.
+Weapon and hero upgrades scale proportionally. Rapid-fire rate limits also
+scale shot damage, preserving equivalent sustained damage without adding
+extra projectiles. Real encounter damage still depends on accuracy, piercing,
+area damage and ricochets. Each controller now states the hero's attack role.
