@@ -16,7 +16,8 @@ The vehicle-building workshop is the feature carried over and adapted to
 Fishman's checkpoints.
 
 The 3D world now has luminous architecture, circuit floors, orbital reactors,
-futuristic laboratory/forest/ocean/fortress scenery, new generated background
+futuristic laboratory/forest/ocean/fortress scenery, floating prism terraces,
+animated orbital reactors, new generated background
 art, energy weapons and coloured projectile trails. Original V35 character
 art is displayed on rounded, lit relief meshes that face the camera; these
 are not newly modelled characters that can be inspected from every angle.
@@ -73,7 +74,9 @@ Use Ride / pack for P1, or select any player's Pack vehicle in the workshop.
 Blueprints and equipped designs are saved separately for all four players.
 
 CONTROLS
-On-screen V35 controls: left stick moves; right stick aims and fires;
+V16 screen proportions and original twin-stick controller sizes are restored.
+Four players use the V16 two-by-two controller board.
+On-screen controls: left stick moves; right stick aims and fires;
 A fires; B uses/interacts/dodges; S uses the hero skill; W switches weapon.
 Every active player gets their own twin sticks and A/B/S/W buttons.
 V adds a player, minus removes the last player. Up to four players.
