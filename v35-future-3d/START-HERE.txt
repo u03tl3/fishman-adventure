@@ -1,0 +1,113 @@
+FISHMAN — V35 FUTURE 3D
+
+PLAY
+Play online: https://u03tl3.github.io/fishman-adventure/v35-future-3d/
+In this GitHub folder, the game file is index.html.
+
+For the downloadable Library edition, open Fishman_V35_3D.html in Edge or Chrome. For the Windows package, extract
+all files and double-click Start_Fishman.cmd. This is a portable browser
+game. Local play works offline; no installation is needed.
+
+THIS BUILD
+Built from the actual V35 story and combat engine, with its original cast
+artwork, levels, abilities, weapons, tracker rewards and checkpoint system.
+The Twin Tides campaign, world layout, visuals and soundtrack are absent.
+The vehicle-building workshop is the feature carried over and adapted to
+Fishman's checkpoints.
+
+The 3D world now has luminous architecture, circuit floors, orbital reactors,
+futuristic laboratory/forest/ocean/fortress scenery, new generated background
+art, energy weapons and coloured projectile trails. Original V35 character
+art is displayed on rounded, lit relief meshes that face the camera; these
+are not newly modelled characters that can be inspected from every angle.
+Weapons, vehicles, scenery, platforms, jumping and camera use 3D geometry.
+
+Ten V35 chapters; two runs in regular chapters; six checkpoint zones per
+run; chapter bosses; the Three Trials; and a nine-boss final gauntlet.
+Three optional dungeon contracts at each regular chapter retain V35's
+rescue, defence, hunt, stealth, escape and puzzle mechanics. Each contract
+has three rooms. Finish a first-clear contract for 12 team stars and one
+skill level for each active player. Replays award 3 stars.
+
+BOSS ARENAS
+The floor is wider and deeper, and players can move around the boss across
+more of the arena. Camera framing includes all active heroes and the boss.
+Pink warning lanes show the boss's attack areas.
+
+ATTACKS — starting basic weapon, before upgrades
+Roxy:     every 0.12 seconds,  5 damage — rapid neon darts.
+Kai:      every 0.72 seconds, 39 damage — heavy energy spears.
+Fishman:  every 0.32 seconds, 16 damage — balanced plasma shots.
+Humpty:   every 0.64 seconds, 23 damage — discs with up to six wall bounces.
+Godzilla: every 0.42 seconds, 19 damage — broad energy waves, larger hit area.
+The Yellow Submarine remains available. Weapon and skill upgrades change
+these values and effects. All six heroes can be chosen by every player.
+
+TRACKERS
+Root trackers: Electric core + Vine Guard.
+Jelly trackers: Homing core + Riptide Dash.
+Mine trackers: Charge core + EMP Pulse.
+Each active player can claim their own reward. The pickup disappears once
+all active players have claimed it. The original hero skills are retained.
+
+CHECKPOINT WORKSHOP
+Approach a golden checkpoint beacon and press Workshop in the top bar.
+Choose P1–P4 to change that player's hero or buy their upgrades with stars.
+The Photon engineering bay contains 15 part types, eight starter templates,
+two 5x5 decks, rotate/mirror/erase/undo, and three saved blueprints per player.
+All parts must connect to the central cockpit. Wheels, tracks, floats,
+water jets and springs must be on the lower deck. Templates provide valid
+starting builds. The live preview shows the same model used in the level.
+On a small screen, Preview vehicle makes the model easier to see.
+
+Equip vehicle installs the current design for the selected player. Return
+to the checkpoint to drive it with the usual movement controls. Jump fires
+springs or powers a short rotor lift when the build has enough lift and
+battery. Wings slow descent. Floats support water travel. Wheels/tracks,
+fans, water jets and rockets affect speed; engine orientation affects
+forward thrust. Gyros reduce drift from uneven thrust. Magnets attract
+pickups, rams hit nearby enemies, and turrets provide light support fire.
+Cells increase battery capacity; unshaded solar panels recharge it faster.
+The builder uses accessible arcade physics, not a full engineering simulator.
+Use Ride / pack for P1, or select any player's Pack vehicle in the workshop.
+Blueprints and equipped designs are saved separately for all four players.
+
+CONTROLS
+On-screen V35 controls: left stick moves; right stick aims and fires;
+A fires; B uses/interacts/dodges; S uses the hero skill; W switches weapon.
+Every active player gets their own twin sticks and A/B/S/W buttons.
+V adds a player, minus removes the last player. Up to four players.
+Use each player's character menu to choose any of the six heroes.
+
+P1: WASD/arrows move; Space fire; E use/dodge; Q/Shift skill; Z jump.
+P2: TFGH move; R fire; Y skill; C jump.
+P3: IJKL move; O fire; semicolon skill; U jump.
+P4: 8456 move; 0 fire; 9 skill; / jump.
+
+Xbox / standard browser-mapped gamepads: left stick/D-pad moves; right
+stick aims; RT fires; A interacts/dodges; B/RB changes weapon; X uses the
+skill; Y changes hero; LT jumps; Menu pauses. Connect each controller and
+press a button on it. Physical gamepads were not available for hardware
+testing; touch controls and the browser gamepad code are included.
+
+SAVES
+Resume Checkpoint restores the party and equipment. Original V35 upgrades
+are retained. Saves live in your browser on this device. Downloaded copies
+and online versions may have separate saves; keep the same file location
+and browser when continuing. The Library game file itself does not contain
+your browser's personal saved progress.
+
+MUSIC
+Enable Music in the top bar. Regular stages retain the original provided
+V35 procedural soundtrack. The boss gauntlet uses the new original 90-second
+Sound-generated recording "Fishman — Photon Gauntlet". It does not contain
+Nintendo audio or a reconstruction of a Kirby melody.
+
+CHECKED
+All ten chapter starts; 36 hero/weapon combinations; four independent player
+controls; named tracker rewards for P1–P4; wall ricochets in normal stages,
+chapter bosses and Three Trials; all nine gauntlet transitions under multiple
+shots; eight workshop templates; vehicle flight/battery use; dungeon return;
+checkpoint reload with four vehicles; desktop and phone layouts.
+
+If WebGL fails, the original V35 renderer is available as a fallback.
