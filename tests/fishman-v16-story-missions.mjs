@@ -12,7 +12,7 @@ function make(source,current=true){
  vm.createContext(c);
  for(const prefix of ['const areaA=','const extraA=','const lastA=','const gates=','const RUN_SECTORS=']){let a=source.indexOf(prefix);vm.runInContext(source.slice(a,source.indexOf(';',a)+1),c);}
  let names=['item','hazard','itemType','worldGate','makeLongRun','setupArea','setupSub','near','gateReady'];
- if(current)names.push('setupAdventureMission','storyObjective','collectStoryItems','interactAdventureMission','interact','withCoopPlayer','localWith','saveRunCheckpoint','restoreRunCheckpoint','resumeExpedition','localPrepare');
+ if(current)names.push('zoneWidth','spaceFutureStage','setupAdventureMission','storyObjective','collectStoryItems','interactAdventureMission','interact','withCoopPlayer','localWith','saveRunCheckpoint','restoreRunCheckpoint','resumeExpedition','localPrepare');
  if(current)vm.runInContext(source.match(/const COOP_FIELDS=([^;]+);/)[0],c);
  vm.runInContext(names.map(n=>fn(source,n)).join('\n'),c);return c;
 }
@@ -20,9 +20,13 @@ function fresh(){return {hero:'fish',x:116,y:425,hp:6,maxHp:6,lives:4,maxLives:5
 const core=make(src),old=make(reference,false),chapters=[0,1,2,3,5,6,7,8];let layouts=0,seatRuns=0;
 for(const difficulty of ['classic','expert','nightmare'])for(const level of chapters)for(const wave of [0,1]){
  for(const c of [core,old]){c.level=level;c.hardMode=difficulty!=='classic';c.night=difficulty==='nightmare';c.g=fresh();(level===5?c.setupSub:c.setupArea)(wave);}
- assert.equal(core.g.runLength,old.g.runLength);assert.equal(core.g.total,old.g.total);
- assert.deepEqual(JSON.parse(JSON.stringify(core.g.items)),JSON.parse(JSON.stringify(old.g.items)),`v16 item positions and types: ${difficulty}/${level}/${wave}`);
- assert.equal(core.g.adventureMission,null);assert.equal(core.g.storyRules,'v16');layouts++;
+ assert.equal(core.g.runLength,old.g.runLength*1.5);assert.equal(core.g.total,old.g.total);
+ assert.deepEqual(JSON.parse(JSON.stringify(core.g.items)).map(i=>({...i,x:i.x/1.5})),JSON.parse(JSON.stringify(old.g.items)),`v16 item positions and types: ${difficulty}/${level}/${wave}`);
+ assert.equal(core.g.adventureMission,null);assert.equal(core.g.storyRules,'v16');
+ for(let zone=0;zone<4;zone++)assert.ok(core.g.hazards.filter(h=>Math.floor(h.bx/1500)===zone).length<=(core.hardMode?3:2),'roaming enemy cap');
+ assert.ok(core.g.hazards.length<=old.g.hazards.length,'the roomier version cannot add enemies');
+ if(core.hardMode)assert.equal(core.g.timer,old.g.timer*1.5,'more travel time for the longer run');
+ layouts++;
  const initial=JSON.parse(JSON.stringify(core.g));
  for(let seat=1;seat<=4;seat++){
   core.g=structuredClone(initial);core.bossIndex=null;core.localCount=4;
@@ -45,7 +49,7 @@ for(const difficulty of ['classic','expert','nightmare'])for(const level of chap
  }
 }
 // Checkpoint retries preserve mission item state and restore full health.
-core.level=3;core.hardMode=false;core.night=false;core.g=fresh();core.setupArea(0);const first=core.g.items[0];core.g.x=first.x;core.g.y=first.y;core.interact();core.g.x=1100;core.saveRunCheckpoint();assert.equal(core.g.checkpointState.collect,1);core.g.collect=9;core.g.hp=1;core.restoreRunCheckpoint();assert.equal(core.g.collect,1);assert.equal(core.g.items[0].got,true);assert.equal(core.g.hp,core.g.maxHp);
+core.level=3;core.hardMode=false;core.night=false;core.g=fresh();core.setupArea(0);const first=core.g.items[0];core.g.x=first.x;core.g.y=first.y;core.interact();core.g.x=1650;core.saveRunCheckpoint();assert.equal(core.g.checkpointState.collect,1);core.g.collect=9;core.g.hp=1;core.restoreRunCheckpoint();assert.equal(core.g.collect,1);assert.equal(core.g.items[0].got,true);assert.equal(core.g.hp,core.g.maxHp);
 // Old six-zone puzzle saves migrate; already-restored saves keep exact progress.
 core.RUN_KEY='save';core.start=()=>{core.g=fresh()};core.window.FishmanLocal={count:4};core.localCreate=()=>fresh();core.localWorld=null;core.localWave=0;core.localArena=false;
 for(const legacy of [true,false]){
@@ -53,9 +57,14 @@ for(const legacy of [true,false]){
  const snapshot={version:1,level:5,difficulty:'classic',count:4,g:structuredClone(core.g),party:[null,...Array.from({length:3},()=>({...fresh(),x:5700,y:400,localLevel:5}))]};
  if(legacy){delete snapshot.g.storyRules;snapshot.g.adventureMission={nodes:[{}],progress:0};snapshot.g.items=[];snapshot.g.runLength=6000;}
  core.localStorage={getItem:()=>JSON.stringify(snapshot)};
- assert.equal(core.resumeExpedition(),true);assert.equal(core.g.storyRules,'v16');assert.equal(core.g.adventureMission,null);assert.equal(core.g.runLength,4000);assert.equal(core.localCount,4);assert.equal(core.g.weapon,'rapid');assert.equal(core.g.weaponLevels.basic,3);assert.equal(core.g.upgrades.fish,2);
+ assert.equal(core.resumeExpedition(),true);assert.equal(core.g.storyRules,'v16');assert.equal(core.g.adventureMission,null);assert.equal(core.g.runLength,6000);assert.equal(core.localCount,4);assert.equal(core.g.weapon,'rapid');assert.equal(core.g.weaponLevels.basic,3);assert.equal(core.g.upgrades.fish,2);
  if(legacy){assert.equal(core.g.collect,0);assert.equal(core.g.captured,false);for(const p of core.localTeam.slice(1))assert.ok(p.x<400,'migrated team must start inside the current area');}else{assert.equal(core.g.collect,1);assert.equal(core.g.captured,true);assert.equal(core.g.x,1130);}
 }
+// Existing 4,000-unit checkpoints migrate once, retaining pickups and all party positions.
+core.hardMode=false;core.g={...fresh(),runLength:4000,storyRules:'v16',x:1100,timer:60,maxTimer:90,items:[{x:1200,y:300,got:true,key:'kept',claimedBy:{p1:true}}],hazards:[{enemyId:1,x:300,bx:300,y:300,hunter:true},{enemyId:2,x:550,bx:550,y:300},{enemyId:3,x:800,bx:800,y:300}],weaponPickups:[{x:3790,y:400,type:'gold',got:false}],checkpointState:{x:1085,items:[{x:1200,y:300,got:true}],hazards:[],timer:60}};
+core.g.enemyBlueprints=[core.g.hazards.map(h=>({...h})),[],[],[]];const party=[null,{x:1150,y:410}];
+assert.equal(core.spaceFutureStage(party,true),true);assert.equal(core.g.runLength,6000);assert.equal(core.g.x,1650);assert.equal(party[1].x,1725);assert.equal(core.g.items[0].x,1800);assert.equal(core.g.items[0].got,true);assert.equal(core.g.items[0].claimedBy.p1,true);assert.equal(core.g.weaponPickups[0].x,5685);assert.equal(core.g.timer,90);assert.equal(core.g.checkpointState.x,1627.5);assert.equal(core.g.hazards.length,2);assert.ok(core.g.hazards.some(h=>h.hunter),'named tracker reward remains');
+assert.equal(core.spaceFutureStage(party,true),false);assert.equal(core.g.x,1650,'migration is idempotent');
 assert.ok(!fn(src,'tick').includes('setupSub(1)'),'walking near the dock must not bypass passes or B');
 assert.ok(fn(src,'setupDungeonRoom').includes('FishmanAdventureV35.create'),'optional workshop dungeons retained');
-console.log(`PASS: ${layouts} V16 mission layouts match the original; ${seatRuns} all-player mission completions and exits; submarine capture/pass/cell requirements; city B interactions; checkpoints and old-save migration.`);
+console.log(`PASS: ${layouts} V16 mission sequences match the original across 50% longer zones; ${seatRuns} all-player mission completions and exits; submarine capture/pass/cell requirements; city B interactions; checkpoints and old-save migration.`);

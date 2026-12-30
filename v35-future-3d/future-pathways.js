@@ -9,16 +9,16 @@ function make(s){
  const add=(a,b,width=140)=>segments.push({a:{...a},b:{...b},width});
  if(arena){pads.push({x:500,y:350,rx:480,ry:210,arena:true});return {length,arena,segments,pads};}
  const spine=[];for(let x=70;x<length-70;x+=180)spine.push({x,y:350+Math.sin(x/260+s.level*.63)*36});spine.push({x:length-70,y:350});
- for(let i=1;i<spine.length;i++)add(spine[i-1],spine[i],145);
+ for(let i=1;i<spine.length;i++)add(spine[i-1],spine[i],245);
  const points=[{x:116,y:425},{x:167,y:455},s.gate||{x:length-135,y:300}];
- for(let i=0;i<Math.ceil(length/1000);i++)points.push({x:i?i*1000+88:116,y:425});
+ for(let i=0;i<Math.ceil(length/(g.zoneWidth||1000));i++)points.push({x:i?i*(g.zoneWidth||1000)+88:116,y:425});
  for(const name of ['items','stars','awards','skillCrystals','weaponPickups'])for(const p of g[name]||[])points.push(p);
  for(const n of g.adventureMission?.nodes||[]){points.push(n);if(n.kind==='sequence')points.push({x:n.x-88,y:n.y-57},{x:n.x+88,y:n.y-57},{x:n.x,y:n.y+66});if(n.kind==='escort')points.push({x:n.escortGoal,y:n.y});}
  for(let route=0;route<Math.max(3,Math.floor(length/32/30));route++)for(let i=0;i<3;i++)points.push({x:(10+route*34+i*2.8)*32,y:218});
- const seen=new Set();for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const key=Math.round(p.x/20)+':'+Math.round(p.y/20);if(seen.has(key))continue;seen.add(key);let best,dist=Infinity;for(let i=1;i<spine.length;i++){const q=closest(p,spine[i-1],spine[i]),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){best=q;dist=d;}}if(dist>8)add(best,p,104);pads.push({x:p.x,y:p.y,rx:63,ry:63});}
+ const seen=new Set();for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const key=Math.round(p.x/20)+':'+Math.round(p.y/20);if(seen.has(key))continue;seen.add(key);let best,dist=Infinity;for(let i=1;i<spine.length;i++){const q=closest(p,spine[i-1],spine[i]),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){best=q;dist=d;}}if(dist>8)add(best,p,164);pads.push({x:p.x,y:p.y,rx:84,ry:84});}
  return {length,arena,segments,pads};
 }
-function ensure(s){if(!s?.g)return null;const g=s.g,key=[s.level,g.wave,!!g.challenge,!!g.arena,g.runLength,g.items?.length,g.weaponPickups?.length,g.adventureMission?.nodes?.length].join(':');if(g!==lastG||key!==lastKey){lastG=g;lastKey=key;current=make(s);}return current;}
+function ensure(s){if(!s?.g)return null;const g=s.g,key=[s.level,g.wave,!!g.challenge,!!g.arena,g.runLength,g.zoneWidth,g.items?.length,g.weaponPickups?.length,g.adventureMission?.nodes?.length].join(':');if(g!==lastG||key!==lastKey){lastG=g;lastKey=key;current=make(s);}return current;}
 function nearest(p,r){let point=null,distance=Infinity;
  if(r.arena){const pad=r.pads[0],x=clamp(p.x,45,955),y=clamp(p.y,160,545);return {x,y,inside:x===p.x&&y===p.y};}
  for(const seg of r.segments){const q=closest(p,seg.a,seg.b),d=Math.hypot(p.x-q.x,p.y-q.y),radius=seg.width/2-14;const gap=d-radius;if(gap<=1e-7)return {...p,inside:true};if(gap<distance){distance=gap;point={x:q.x+(p.x-q.x)*radius/(d||1),y:q.y+(p.y-q.y)*radius/(d||1)};}}
@@ -59,7 +59,7 @@ function render(c,dt){if(!bridge)return false;const s=bridge.state();if(!s.g||![
  for(const seg of r.segments){const corners=segmentCorners(seg);prism(c,corners,0,col[1],'#173552',col[2]);const inside=segmentCorners(seg,10).map(p=>project(p.x,p.y));face(c,inside,col[0]);for(const pair of [[0,1],[2,3]])line(c,project(corners[pair[0]].x,corners[pair[0]].y),project(corners[pair[1]].x,corners[pair[1]].y),col[2],3*view.zoom);}
  for(const pad of r.pads){if(pad.arena)continue;prism(c,circleCorners(pad.x,pad.y,pad.rx),0,col[0],'#153b53',col[2]);const p=project(pad.x,pad.y);c.strokeStyle=col[2];c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y,pad.rx*.62*view.zoom,pad.ry*.4*view.zoom,-.25,0,Math.PI*2);c.stroke();}
  const queue=[];const add=(x,y,fn,h=0)=>{const p=project(x,y,h);if(p.x<-150||p.x>1150||p.y<-180||p.y>700)return;queue.push({depth:project(x,y).y,draw:()=>fn(p,view.zoom)});};
- if(!r.arena){for(let i=0;i<Math.ceil(r.length/1000);i++){const x=i?i*1000+88:116;add(x,425,(p,z)=>{line(c,p,{x:p.x,y:p.y-60*z},'#ffd776',4*z);face(c,[{x:p.x,y:p.y-82*z},{x:p.x+12*z,y:p.y-66*z},{x:p.x,y:p.y-50*z},{x:p.x-12*z,y:p.y-66*z}],'#ffe4a0');text(c,'WORKSHOP',p.x,p.y-91*z,10);});}}
+ if(!r.arena){for(let i=0;i<Math.ceil(r.length/(g.zoneWidth||1000));i++){const x=i?i*(g.zoneWidth||1000)+88:116;add(x,425,(p,z)=>{line(c,p,{x:p.x,y:p.y-60*z},'#ffd776',4*z);face(c,[{x:p.x,y:p.y-82*z},{x:p.x+12*z,y:p.y-66*z},{x:p.x,y:p.y-50*z},{x:p.x-12*z,y:p.y-66*z}],'#ffe4a0');text(c,'WORKSHOP',p.x,p.y-91*z,10);});}}
  for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const item of g[key]||[]){if(item.got||(kind!=='item'&&!s.pickupVisible(item)))continue;add(item.x,item.y,(p,z)=>bridge.reward(c,item,kind,p,z));}
  for(const h of g.hazards||[])if(!h.defeated)add(h.x,h.y,(p,z)=>bridge.enemy(c,h,p,z));
  if(s.gate&&!g.adventureMission&&!r.arena)add(s.gate.x,s.gate.y,(p,z)=>{for(const dx of [-35,35]){c.fillStyle='#ceeaf0';c.fillRect(p.x+dx*z-5*z,p.y-100*z,10*z,100*z);}c.fillStyle=s.gateReady?'#7bffc699':'#ac8dff55';c.fillRect(p.x-30*z,p.y-90*z,60*z,90*z);line(c,{x:p.x-40*z,y:p.y-100*z},{x:p.x+40*z,y:p.y-100*z},'#ffe0a2',8*z);text(c,s.level===5?'DOCK · B':s.level===0?'MIXER · B':'EXIT · B',p.x,p.y-112*z,12);});

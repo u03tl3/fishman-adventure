@@ -1480,7 +1480,7 @@ window.FishmanV29Art={weapon,enemy:(c,type,chapter,time,environment)=>(approvedE
 'use strict';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // Prevent excessive enemy allocation during repeated four-player interactions.
-const MAX_ACTIVE_ENEMIES=48;
+const MAX_ACTIVE_ENEMIES=6;
 const PLANS={
  0:{title:'KAI’S LABORATORY',waves:[
   [['switch','Start the bubble reactor'],['shoot','Destroy the leaking coolant valve'],['align','Balance the glowing formula']],
@@ -2000,7 +2000,7 @@ function stats(grid){
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
 <script src="future-armory.js?build=20261229-r5"></script>
-<script src="future-pathways.js?build=20261230-r7"></script>
+<script src="future-pathways.js?build=20261230-r8"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2147,7 +2147,7 @@ function build(s){sceneKey=s.level+':'+s.g?.wave+':'+!!s.g?.challenge+':'+s.onli
 
 function decorateStage(s,length,arena){
  const L=s.level,theme=themes[L];
- if(!arena){for(const x of Array.from({length:Math.ceil(length/31.25)},(_,i)=>i?i*31.25+2.75:3.625)){if(x>length)continue;const r=group(scenery);r.position.set(x,0,6);mesh(r,'cylinder',0x355d64,0,.2,0,.8,.4,.8);mesh(r,'cylinder',0xffd77e,0,1.2,0,.13,2.4,.13,true);mesh(r,'crystal',0xffd365,0,2.5,0,.35,.85,.35,true);ring(r,0xffdb89,0,.1,0,1.1);}}
+ if(!arena){for(const x of Array.from({length:Math.ceil((s.g.runLength||4000)/(s.g.zoneWidth||1000))},(_,i)=>i?i*(s.g.zoneWidth||1000)/32+2.75:3.625)){if(x>length)continue;const r=group(scenery);r.position.set(x,0,6);mesh(r,'cylinder',0x355d64,0,.2,0,.8,.4,.8);mesh(r,'cylinder',0xffd77e,0,1.2,0,.13,2.4,.13,true);mesh(r,'crystal',0xffd365,0,2.5,0,.35,.85,.35,true);ring(r,0xffdb89,0,.1,0,1.1);}}
  for(let x=6,i=0;x<length;x+=13,i++){
   const z=-9.2;
   if(L===0){ // V35 experiment: copper pipes, gauges, glass formula tanks.
@@ -2381,7 +2381,7 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
 function updateHUD(s){const g=s.g,party=s.players.map((p,i)=>'<div class="world3d-player">'+(window.FishmanV35Cast.files[p.hero]?'<img alt="" src="'+window.FishmanV35Cast.files[p.hero]+'">':'')+'<b>P'+(i+1)+' '+names[p.hero]+'</b> '+Math.ceil(p.hp)+'/'+p.maxHp+' ♥<small>'+String(p.weapon||'basic').toUpperCase()+' L'+(p.weaponLevels?.[p.weapon||'basic']||1)+' · '+((p.skillCooldown||0)>0?'Skill '+Math.ceil(p.skillCooldown)+'s':'Skill ready')+'</small></div>').join('');
  const boss=g.challenge||g.arena,mission=g.adventureMission?window.FishmanAdventureV35.message(g.adventureMission):boss?'Watch the pink warnings. Aim, fire and dodge!':s.objective||'Complete the chapter objectives';
  const signature=party+'|'+mission+'|'+s.level+'|'+s.players.length+'|'+Math.ceil(g.timer)+'|'+(boss?.hp??g.boss);
- if(signature!==lastHUD){lastHUD=signature;ui.querySelector('.world3d-chapter').textContent=(s.level+1)+' / '+themes[s.level][0]+(g.dungeon?' · DUNGEON '+(g.dungeon.room+1)+'/3':g.challenge?' · Boss '+(g.challenge.index+1)+(g.challenge.final?'/9':''):g.arena?' · Trial '+(g.arena.phase+1)+'/3':' · Checkpoint '+(g.checkpointIndex||0)+'/'+(Math.ceil((g.runLength||6000)/1000)-1));ui.querySelector('.world3d-party').innerHTML=party;const o=ui.querySelector('.world3d-objective');o.textContent=mission+(g.timer>0?' · '+Math.ceil(g.timer)+'s':'');const help=document.createElement('small');help.textContent=s.online?'Online co-op · shared ground movement':('Z / LT jump · Space fire · E use · Shift skill · Tap world to aim'+' · Golden beacons = workshop');o.append(help);
+ if(signature!==lastHUD){lastHUD=signature;ui.querySelector('.world3d-chapter').textContent=(s.level+1)+' / '+themes[s.level][0]+(g.dungeon?' · DUNGEON '+(g.dungeon.room+1)+'/3':g.challenge?' · Boss '+(g.challenge.index+1)+(g.challenge.final?'/9':''):g.arena?' · Trial '+(g.arena.phase+1)+'/3':' · Checkpoint '+(g.checkpointIndex||0)+'/'+(Math.ceil((g.runLength||6000)/(g.zoneWidth||1000))-1));ui.querySelector('.world3d-party').innerHTML=party;const o=ui.querySelector('.world3d-objective');o.textContent=mission+(g.timer>0?' · '+Math.ceil(g.timer)+'s':'');const help=document.createElement('small');help.textContent=s.online?'Online co-op · shared ground movement':('Z / LT jump · Space fire · E use · Shift skill · Tap world to aim'+' · Golden beacons = workshop');o.append(help);
   const b=ui.querySelector('.world3d-boss');b.hidden=!boss;if(boss){b.textContent=boss.def?.name||'Naughty McTreeFace';const meter=document.createElement('meter');meter.max=boss.maxHp||s.bossMax||100;meter.value=boss.hp??g.boss;b.append(meter);}
   const jumpsUI=ui.querySelector('.world3d-jumps');if(jumpsUI.childElementCount!==s.players.length){jumpsUI.replaceChildren();s.players.forEach((p,i)=>{const b=document.createElement('button');b.textContent='P'+(i+1)+' JUMP';b.setAttribute('aria-label','Player '+(i+1)+' jump');b.onpointerdown=e=>{e.preventDefault();jump(i);};jumpsUI.append(b);});}jumpsUI.hidden=s.online;
  }
@@ -2636,7 +2636,7 @@ function createWeaponDrops(){if(!g)return;ensureWeaponState();g.weaponPickups=[]
  if(!g.runLength&&!g.challenge&&level===4){g.weaponPickups=[{x:205,y:260,key:'naughty-rapid',type:'rapid',got:false},{x:310,y:455,key:'naughty-charge',type:'charge',got:false},{x:445,y:280,key:'naughty-electric',type:'electric',got:false}];}
  if(g.runLength){const arr=['rapid','spread','charge','homing','electric','shield','gold'];for(let i=0;i<arr.length;i++){
   const base=[550,1080,1590,2210,2730,3350,3790][i],key='weapon-'+level+'-'+g.wave+'-'+i;
-  g.weaponPickups.push({x:base,y:235+(i%3)*98,key,type:arr[i],got:false});
+  g.weaponPickups.push({x:base*(g.zoneWidth||W)/W,y:235+(i%3)*98,key,type:arr[i],got:false});
  }}else if(g.challenge){g.weaponPickups=[{x:355,y:390,key:'arenaweapon-'+level+'-'+g.challenge.index+'-'+g.challenge.round,type:'gold',got:false}];}
 }
 function collectWeapons(player=g){
@@ -2719,7 +2719,7 @@ function hazard(x,y,ax,ay,rate,phase,type='root',hunter=false){
 }
 /* Enemy scene = one of the four scrolling zones. A defeated enemy stays absent
    until every character leaves its zone and someone later re-enters. */
-function enemyZone(x){return clamp(Math.floor((Number(x)||0)/W),0,RUN_SECTORS-1);}
+function enemyZone(x){return clamp(Math.floor((Number(x)||0)/zoneWidth()),0,RUN_SECTORS-1);}
 function rememberEnemy(h){
  if(!g?.enemyBlueprints||!h)return h;
  const zone=enemyZone(h.bx??h.x);
@@ -2737,7 +2737,7 @@ function rememberEnemy(h){
  g.enemyBlueprints[zone].push({...h,x:h.bx??h.x,y:h.by??h.y,stun:0,defeated:false,burn:0});
  return h;
 }
-function spawnEnemy(h){rememberEnemy(h);g.hazards.push(h);return h;}
+function spawnEnemy(h){if(g.dungeon&&(g.hazards||[]).filter(e=>!e.defeated).length>=6)return null;rememberEnemy(h);g.hazards.push(h);return h;}
 function startEnemyScenes(){
  if(!g)return;
  g.enemyBlueprints=Array.from({length:RUN_SECTORS},()=>[]);
@@ -3481,10 +3481,28 @@ function drawChallengeArena(){
 
 const RUN_SECTORS=4;
 function worldGate(){const b=gates[level];if(!b)return null;return (g&&g.runLength&&level!==4)?{x:g.runLength-135,y:b.y,type:b.type}:b;}
+// Wider routes and longer checkpoint zones preserve the V16 objective sequence.
+function zoneWidth(){return g?.zoneWidth||W;}
+function spaceFutureStage(party=[],restore=false){
+ if(!g||g.stageSpaceVersion===2||g.challenge||g.arena||g.dungeon||!g.runLength)return false;
+ const scale=1500/(g.zoneWidth||W),limit=hardMode?3:2;
+ const thin=list=>{const out=[];for(let zone=0;zone<RUN_SECTORS;zone++){
+  const candidates=list.filter(h=>Math.floor((h.bx??h.x)/1500)===zone).sort((a,b)=>Number(!!b.hunter)-Number(!!a.hunter)||Number(!!b.elite)-Number(!!a.elite)||(a.bx??a.x)-(b.bx??b.x));
+  const chosen=[];while(chosen.length<limit&&candidates.length){let pick=0;if(chosen.length){let widest=-1;for(let i=0;i<candidates.length;i++){const gap=Math.min(...chosen.map(h=>Math.abs((h.bx??h.x)-(candidates[i].bx??candidates[i].x))));if(gap>widest){widest=gap;pick=i;}}}chosen.push(candidates.splice(pick,1)[0]);}out.push(...chosen);
+ }return out;};
+ const stretch=o=>{if(!o)return;for(const key of ['x','bx','ax'])if(Number.isFinite(o[key]))o[key]*=scale;};
+ const state=s=>{for(const key of ['items','hazards','stars','awards','skillCrystals','weaponPickups'])for(const o of s[key]||[])stretch(o);for(const key of ['timer','maxTimer','deadline'])if(s[key]>0)s[key]*=scale;};
+ state(g);g.runLength*=scale;g.zoneWidth=1500;
+ if(restore){stretch(g);for(const p of party)if(p&&p!==g)stretch(p);}
+ if(g.enemyBlueprints?.length){for(const zone of g.enemyBlueprints)for(const h of zone)stretch(h);g.enemyBlueprints=g.enemyBlueprints.map(thin);const kept=new Set(g.enemyBlueprints.flat().map(h=>h.enemyId));g.hazards=g.hazards.filter(h=>kept.has(h.enemyId));}
+ else g.hazards=thin(g.hazards||[]);
+ if(g.checkpointState){state(g.checkpointState);stretch(g.checkpointState);g.checkpointState.hazards=thin(g.checkpointState.hazards||[]);}
+ g.stageSpaceVersion=2;return true;
+}
 function makeLongRun(){
  if(level===4)return;
  const oldItems=g.items.slice(),oldHazards=g.hazards.slice(),oldStars=g.stars.slice(),oldAwards=g.awards.slice(),oldSkills=g.skillCrystals.slice();
- g.runLength=RUN_SECTORS*W;
+ g.runLength=RUN_SECTORS*W;g.zoneWidth=W;g.stageSpaceVersion=0;g.enemyBlueprints=null;
  for(let sector=1;sector<RUN_SECTORS;sector++){
   for(const it of oldItems){if(it.type==='naughty')continue;
    g.items.push({...it,x:it.x+sector*W,got:false});}
@@ -3496,19 +3514,15 @@ function makeLongRun(){
   for(const sk of oldSkills){const key=sk.key+'-run'+sector;g.skillCrystals.push({...sk,x:sk.x+sector*W,key,got:false});}
  }
  g.total=g.items.length;
- // Extra ambushes in the middle of the journey; all can be stunned with weapons.
- const type=level===5?'mine':level===2||level>=6&&level!==8?'jelly':'root';
- for(let sector=1;sector<RUN_SECTORS;sector++){
-  g.hazards.push(hazard(sector*W+860,370,65,85,nightmare()?2.6:1.7,sector,type,hardMode));
- }
  g.checkpointIndex=0;g.checkpointState=null;
  if(hardMode){g.timer*=RUN_SECTORS;g.maxTimer=g.timer;}
  if(level===3&&!hardMode){g.deadline=RUN_SECTORS*80;}
+ spaceFutureStage();
  say('LONG RUN '+(g.wave+1)+'/2 — FOUR CHECKPOINT ZONES! COLLECT '+g.total+' OBJECTIVES.',4);
 }
 function saveRunCheckpoint(){
  if(!g?.runLength)return;
- const next=(g.checkpointIndex+1)*W+85;
+ const next=(g.checkpointIndex+1)*zoneWidth()+85;
  if(g.x<next||g.checkpointIndex>=RUN_SECTORS-1)return;
  g.checkpointIndex++;
  window.setTimeout(()=>saveExpedition(true),0);
@@ -4085,7 +4099,7 @@ function terrainAt(x=g?.x??0){
  if(level===4)return 'land';
  if(level===9)return 'land';
  const sectors=TERRAIN_CHAPTERS[level]||['land'];
- return sectors[Math.max(0,Math.min(sectors.length-1,Math.floor(Math.max(0,x)/W)))]||'land';
+ return sectors[Math.max(0,Math.min(sectors.length-1,Math.floor(Math.max(0,x)/zoneWidth())))]||'land';
 }
 function movementMode(hero=g?.hero,x=g?.x){const water=terrainAt(x)==='water';
  if(hero==='fish')return water?'swim':'hover';
@@ -4635,7 +4649,7 @@ function draw(){c.clearRect(0,0,W,H);if(!g){if(window.FishmanVisuals)window.Fish
   c.save();c.translate(-cameraX,0);
   drawStrike();
   for(let mark=1;mark<RUN_SECTORS;mark++){
-   const x=mark*W+88;
+   const x=mark*zoneWidth()+88;
    if(window.FishmanV26Art?.checkpoint)window.FishmanV26Art.checkpoint(c,x,317,t,mark<=g.checkpointIndex);
    else {roundRect(x-11,240,22,277,6,'#207b80a6');circle(x,230,32,'#ffe7a0');}
    txt('CHECKPOINT '+mark,x,188,18,'#f6ffe7','center',900);
@@ -5054,11 +5068,11 @@ function resumeExpedition(){
  g=saved.g;const migrated=g.storyRules!=='v16';
  if(migrated){if(level===5)setupSub(g.wave||0);else setupArea(g.wave||0);}
  g.inv=3;g.hp=g.maxHp;g.weaponLevels={...progress.weaponLevels};g.weaponsOwned=[...progress.weaponsOwned];g.weapon=progress.activeWeapon;
- localTeam=saved.party||[];localCount=saved.count||1;
+ localTeam=saved.party||[];localCount=saved.count||1;if(!migrated)spaceFutureStage(localTeam,true);
  for(let i=1;i<localCount;i++){if(partyLoadouts[i]&&localTeam[i])Object.assign(localTeam[i],cloneState(partyLoadouts[i]));const p=localTeam[i];if(p){p.inv=3;p.hp=p.maxHp;if(net()?.players?.[i+1]){net().players[i+1].hero=p.hero;net().players[i+1].input.hero=p.hero;}}}
  localWorld=migrated?null:g;localWave=g.wave;localArena=false;scene='playing';if(migrated)localPrepare();hideScreen();say(migrated?'V16 missions restored · current area restarted · heroes and equipment kept':'Checkpoint restored · all players and equipment ready',5);return true;
 }
-function nearWorkshop(){return !!g&&!g.challenge&&!g.arena&&!g.dungeon&&partyActors().some(p=>Array.from({length:Math.ceil((g.runLength||4000)/1000)},(_,i)=>i?i*1000+88:116).some(x=>Math.abs(p.x-x)<155));}
+function nearWorkshop(){return !!g&&!g.challenge&&!g.arena&&!g.dungeon&&partyActors().some(p=>Array.from({length:Math.ceil((g.runLength||4000)/zoneWidth())},(_,i)=>i?i*zoneWidth()+88:116).some(x=>Math.abs(p.x-x)<155));}
 function openWorkshop(){
  if(scene!=='playing'||!nearWorkshop()){say('Find a golden checkpoint beacon to visit Fishman’s workshop.',3);return false;}
  saveExpedition();scene='workshop';keys={};held={};localHeld={};resetStick();gamepadRelease();
@@ -5092,10 +5106,10 @@ function openDungeon(id){
 }
 function setupDungeonRoom(){
  const run={...g.dungeon},contract=dungeonCatalog.find(d=>d.id===run.id),[chapter,wave]=contract.rooms[run.room];
- g.x=116;g.y=425;g.runLength=2400;g.wave=run.room;g.checkpointIndex=0;g.proj=[];g.shots=[];g.hazards=[];g.enemyBlueprints=[];g.nextEnemyId=0;g.items=[];g.stars=[];g.awards=[];g.skillCrystals=[];g.weaponPickups=[];g.timer=0;g.deadline=0;g.inv=3;
+ g.x=116;g.y=425;g.runLength=3600;g.zoneWidth=1200;g.wave=run.room;g.checkpointIndex=0;g.proj=[];g.shots=[];g.hazards=[];g.enemyBlueprints=[];g.nextEnemyId=0;g.items=[];g.stars=[];g.awards=[];g.skillCrystals=[];g.weaponPickups=[];g.timer=0;g.deadline=0;g.inv=3;
  g.adventureMission=window.FishmanAdventureV35.create(chapter,wave,600);g.adventureMission.title=contract.title+' · Room '+(run.room+1)+'/3';g.total=g.adventureMission.nodes.length;g.collect=0;g.storyExitClock=null;
  const type=run.id==='tracker'?'root':run.id==='rescue'?'jelly':'mine';
- for(let i=0;i<6;i++)g.hazards.push(hazard(450+i*300,230+(i%3)*110,35,45,1.3,i,type,i===2||i===5));
+ for(let i=0;i<4;i++)g.hazards.push(hazard(650+i*750,230+(i%3)*110,35,45,1.3,i,type,i===1||i===3));
  startEnemyScenes();g.checkpointState=cloneState({x:g.x,y:g.y,hp:g.hp,collect:0,hazards:g.hazards,items:[],stars:[],awards:[],skillCrystals:[],weaponPickups:[],adventureMission:g.adventureMission,timer:0,deadline:0});
  localWorld=null;localPrepare();say(contract.title+' · ROOM '+(run.room+1)+'/3 · Trackers drop named upgrades',5);
 }

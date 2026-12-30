@@ -182,3 +182,12 @@ synths, bass and electronic percussion. Its loop has a two-second crossfade.
 Checks: node tests/fishman-pathways-fire.mjs (requires @napi-rs/canvas)
         node tests/fishman-hero-balance.mjs
         node tests/fishman-v16-story-missions.mjs
+
+ROOMIER LEVELS UPDATE — 30 DECEMBER 2026
+Regular runs are now 6,000 units long instead of 4,000. The same four
+checkpoint zones, objective sequence and reward count are retained. Timed
+missions gain 50% more time. The main decks widen from 145 to 245 units;
+branches widen from 104 to 164. Normal difficulty has at most two roaming
+enemies per zone, harder difficulties at most three. Extra ambushes are
+removed; surviving trackers still give their named rewards. Old checkpoints
+stretch to the larger layout while keeping collected items and equipment.
