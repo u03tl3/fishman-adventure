@@ -10,7 +10,7 @@ for(const [i,s] of [...scripts,boot].entries())new vm.Script(s,{filename:`game-s
 for(const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)){const path=m[1].split('?')[0];if(!path.startsWith('http'))new vm.Script(readFileSync(new URL(path,root),'utf8'),{filename:path});}
 assert.ok(Buffer.byteLength(launcher)<10000,'entry page must remain small');
 const assets=[...new Set(html.match(/assets\/[a-zA-Z0-9-]+\.(?:png|webp|jpg|mp3)/g))];
-assert.ok(assets.length>=66);
+assert.ok(assets.length>=60,'original character and reward artwork remains local');
 for(const path of assets)assert.ok(existsSync(new URL(path,root)),path);
 assert.ok(!/data:(?:image|audio)\/[^;]+;base64,/.test(html));
 function element(){

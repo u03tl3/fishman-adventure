@@ -17,8 +17,8 @@ Fishman's checkpoints.
 
 The 3D world now has luminous architecture, circuit floors, orbital reactors,
 futuristic laboratory/forest/ocean/fortress scenery, floating prism terraces,
-animated orbital reactors, new generated background
-art, energy weapons and coloured projectile trails. Original V35 character
+animated orbital reactors, connected raised pathways, energy weapons and
+coloured projectile trails. The pathways are traversable level geometry. Original V35 character
 art is displayed on rounded, lit relief meshes that face the camera; these
 are not newly modelled characters that can be inspected from every angle.
 Weapons, vehicles, scenery, platforms, jumping and camera use 3D geometry.
@@ -102,8 +102,8 @@ your browser's personal saved progress.
 
 MUSIC
 Enable Music in the top bar. Regular stages retain the original provided
-V35 procedural soundtrack. The boss gauntlet uses the new original 100-second
-Sound-generated recording "Fishman — Hyperdrive Tower". It does not contain
+V35 procedural soundtrack. The boss gauntlet uses the new original 94-second
+Sound-generated recording "Fishman — Photon Sprint". It does not contain
 Nintendo audio or a reconstruction of a Kirby melody.
 
 CHECKED
@@ -113,7 +113,7 @@ chapter bosses and Three Trials; all nine gauntlet transitions under multiple
 shots; eight workshop templates; vehicle flight/battery use; dungeon return;
 checkpoint reload with four vehicles; desktop and phone layouts.
 
-If WebGL fails, the original V35 renderer is available as a fallback.
+If WebGL fails, a Canvas depth renderer draws the same walkable route network.
 STARTUP RECOVERY UPDATE — 29 DECEMBER 2026
 The public URL opens a small loading page, then game.html. Artwork and music
 are separate local files in assets/ so browsers do not have to parse megabytes
@@ -121,7 +121,7 @@ of embedded media before showing the menu. Keep index.html, game.html and
 assets/ together when serving this version; game.html can also open directly.
 Reload game retries startup. Compatibility mode skips WebGL initialization.
 The original V35 renderer remains visible until a complete 3D frame succeeds.
-A lost graphics context or shader failure returns to the original renderer.
+A lost graphics context or shader failure returns to the Canvas pathway renderer.
 Other gameplay errors show Retry checkpoint / Main menu instead of stopping
 silently. Saved checkpoints and V16 controller dimensions are unchanged.
 Regression checks: node tests/fishman-v35-startup-recovery.mjs
@@ -140,8 +140,8 @@ The V16 twin-stick controls and two-by-two 4-player board remain. The stage
 now reserves space for the controls before choosing its height, with compact
 buttons for short landscape screens. Both sticks and all four buttons stay
 visible. New shot graphics use lances, shards, drones and ricochet discs.
-Boss Gauntlet uses a new original 100-second Sound-generated soundtrack,
-Hyperdrive Tower. It contains no Nintendo audio or recreated Kirby melody.
+Boss Gauntlet uses a new original 94-second Sound-generated soundtrack,
+Photon Sprint. It contains no Nintendo audio or recreated Kirby melody.
 Checks: node tests/fishman-future-armory.mjs
         node tests/fishman-v35-startup-recovery.mjs
 
@@ -167,3 +167,18 @@ Older puzzle checkpoints restart their current area with V16 rules, retaining
 unlocked chapters, equipment, upgrades and active players. New checkpoints
 retain collected objects and disabled devices. Workshop dungeons are optional.
 Checks: node tests/fishman-v16-story-missions.mjs
+
+WALKABLE PATHWAYS AND FIRE UPDATE — 30 DECEMBER 2026
+Raised decks, branches and landing pads now form a connected route through
+every mission. Player movement stays on those decks in WebGL and the
+GPU-free Canvas depth view. Mission items, exits and workshop beacons are
+reachable along the route. Boss arenas retain their broad open floors.
+The full-screen pathway picture has been removed from the 3D view.
+A/FIRE quick taps queue independently for all four players, including during
+weapon cooldowns. Holding A or the aiming stick repeats fire. Clicking the
+stage aims and fires. Fast projectiles use swept enemy hit detection.
+Photon Sprint is new original Sound music for the gauntlet, with energetic
+synths, bass and electronic percussion. Its loop has a two-second crossfade.
+Checks: node tests/fishman-pathways-fire.mjs (requires @napi-rs/canvas)
+        node tests/fishman-hero-balance.mjs
+        node tests/fishman-v16-story-missions.mjs
