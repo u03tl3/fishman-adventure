@@ -32,3 +32,8 @@ const c={g:null,scene:'playing',coopAimOverride:null,net:()=>({role:'local'}),sa
 for(let seat=1;seat<=4;seat++){c.g={pictureWalk:true,pictureCell:0,runLength:6000,x:200,y:350,weapon:'rapid'};const p=seat===1?c.g:{x:200,y:350,weapon:'charge'};const run=()=>seat===1?c.interact():c.localWith(p,()=>c.interact());run();assert.equal(c.g.pictureNext,undefined);p.x=5800;run();assert.equal(c.g.pictureNext,true);assert.equal(c.g.weapon,'rapid');if(seat>1){assert.equal(p.weapon,'charge');assert.equal(c.g.x,200,'P1 is restored before a queued scene change');}}
 assert.match(fn(src,'saveExpedition'),/g\.pictureWalk/,'picture walks cannot overwrite the story checkpoint');
 console.log('PASS: all four seats can enter the next picture; weapon and teammate state survive B; saved story checkpoint is protected.');
+// Real movement integration stays responsive at both edges and stops immediately.
+let moves=0;for(let cell=0;cell<4;cell++)for(const x of [400,1400,2400,3400,4400,5400])for(const y of [170,350,535])for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+ const p={x,y,hero:'roxy'},s={g:{runLength:6000,pictureCell:cell},scene:'playing'};const a=P.project(p.x,p.y,0,s),v=P.screenMove(dx,dy,p,s);P.move(p,v.x,v.y,.025,252,s);const b=P.project(p.x,p.y,0,s);assert.ok((b.x-a.x)*dx+(b.y-a.y)*dy>=-.00001,'edge contact never reverses movement');const stop={x:p.x,y:p.y};P.move(p,0,0,.033,252,s);assert.equal(p.x,stop.x);assert.equal(p.y,stop.y);assert.equal(p.motionVX,0);moves++;
+}
+console.log(`PASS ${moves} movement integrations: edge sliding never reverses input and release stops immediately.`);

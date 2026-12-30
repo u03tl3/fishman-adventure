@@ -213,7 +213,7 @@ towers, columns and crystal plants. The Canvas view draws the same paths
 and places the scenery as separate world objects with depth sorting.
 This retains four-player controls, pickup-only weapons and fewer enemies.
 
-EXACT PICTURE PATHWAYS — BUILD 20261230-r11
+EXACT PICTURE PATHWAYS — BUILD 20261230-r12
 Choose one of the four picture cards on the menu. Each complete supplied
 picture is a level, with a collision route traced along the road inside it.
 Characters stand on that road and shrink with the picture's perspective.

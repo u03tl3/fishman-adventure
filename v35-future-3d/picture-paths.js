@@ -45,6 +45,22 @@ function inverse(x,y,actor,s=bridge?.state()){
  for(let i=0;i<14;i++){const p=raw(xx,yy,s),v=solve(jacobian(xx,yy,s),target.x-p.x,target.y-p.y);xx+=clamp(v.x,-length*.12,length*.12);yy+=clamp(v.y,-250,250);if(Math.hypot(v.x,v.y)<1e-7)break;}
  return {x:clamp(xx,-100,length+100),y:clamp(yy,-1000,1500)};
 }
+function move(p,dx,dy,dt,speed,s,bounds){
+ const magnitude=Math.min(1,Math.hypot(dx,dy)),from={x:p.x,y:p.y};
+ if(magnitude<.001){p.motionVX=0;p.motionVY=0;p.moveIntensity=0;return;}
+ const j=jacobian(p.x,p.y,s),px=j.a*dx+j.b*dy,py=j.c*dx+j.d*dy,n=Math.hypot(px,py)||1;
+ const ux=px/n,uy=py/n,rate=level(s).route.total/(s.g.runLength||6000)*speed*magnitude;
+ const count=Math.max(1,Math.ceil(dt/.01));
+ for(let k=0;k<count;k++){
+  const before=raw(p.x,p.y,s),v=solve(jacobian(p.x,p.y,s),ux*rate*dt/count,uy*rate*dt/count),x=p.x,y=p.y;
+  p.x=clamp(p.x+v.x,Math.max(75,bounds?.minX||75),Math.min((s.g.runLength||6000)-75,bounds?.maxX||Infinity));p.y=clamp(p.y+v.y,Math.max(170,bounds?.minY||170),Math.min(535,bounds?.maxY||535));
+  const after=raw(p.x,p.y,s);
+  // Contact with the road edge may stop or slide the character, never reverse it.
+  if((after.x-before.x)*ux+(after.y-before.y)*uy<-.00001){p.x=x;p.y=y;break;}
+ }
+ p.motionVX=(p.x-from.x)/Math.max(dt,.001);p.motionVY=(p.y-from.y)/Math.max(dt,.001);p.motionHero=p.hero;p.moveIntensity=magnitude;p.motionCharge=clamp((p.motionCharge||0)+dt*.5,0,1);p.motionTrail||=[];
+}
+function spawn(p,slot,leader,s){const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
 function constrain(p,s){p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
@@ -71,5 +87,5 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Picture pathways · '+def.name;
  c.restore();return true;
 }
-window.FishmanPicturePaths={levels,image,enabled,level,raw,project,inverse,screenMove,constrain,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
+window.FishmanPicturePaths={levels,image,enabled,level,raw,project,inverse,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
 })();
