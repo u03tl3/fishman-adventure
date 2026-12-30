@@ -30,7 +30,7 @@ function nearest(p,r){let point=null,distance=Infinity;
  for(const pad of r.pads){const d=Math.hypot(p.x-pad.x,p.y-pad.y),radius=pad.rx-14,gap=d-radius;if(gap<=1e-7)return {...p,inside:true};if(gap<distance){distance=gap;point={x:pad.x+(p.x-pad.x)*radius/(d||1),y:pad.y+(p.y-pad.y)*radius/(d||1)};}}
  return {...point,inside:false};
 }
-function constrain(p,s,from){const r=ensure(s);if(!r||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+function constrain(p,s,from){if(window.FishmanPicturePaths?.enabled(s)){window.FishmanPicturePaths.constrain(p,s);return;}const r=ensure(s);if(!r||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
  if(from){const to={x:p.x,y:p.y},steps=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)/12));let q=nearest(from,r);for(let i=1;i<=steps;i++){const candidate={x:q.x+(to.x-from.x)/steps,y:q.y+(to.y-from.y)/steps};q=nearest(candidate,r);}p.x=q.x;p.y=q.y;}
  else{const q=nearest(p,r);p.x=q.x;p.y=q.y;}
 }
@@ -50,7 +50,7 @@ function scenery(c,s,col){const g=s.g,center=view.cx,start=Math.max(0,Math.floor
   if([1,8].includes(s.level)){const crown=project(x,y,h+1);face(c,[{x:crown.x,y:crown.y-40},{x:crown.x+33,y:crown.y},{x:crown.x,y:crown.y+16},{x:crown.x-33,y:crown.y}],i%2?'#51eab4':'#a66cff','#baf8df');}
  }
 }
-function render(c,dt){if(!bridge)return false;const s=bridge.state();if(!s.g||!['playing','paused','gameOver','chapterWin','gameWin'].includes(s.scene)||window.Fishman3D?.active){fallback=false;return false;}
+function render(c,dt){if(!bridge)return false;if(window.FishmanPicturePaths?.render(c,dt,bridge)){fallback=false;return true;}const s=bridge.state();if(!s.g||!['playing','paused','gameOver','chapterWin','gameWin'].includes(s.scene)||window.Fishman3D?.active){fallback=false;return false;}
  fallback=true;clock+=s.scene==='playing'?dt:0;const g=s.g,r=ensure(s),col=palette[s.level],ps=s.players,xx=ps.map(p=>p.x),yy=ps.map(p=>p.y);if(g.challenge||g.arena){xx.push(g.challenge?.x||g.arena.bossX);yy.push(g.challenge?.y||g.arena.bossY);}
  const minX=Math.min(...xx),maxX=Math.max(...xx),minY=Math.min(...yy),maxY=Math.max(...yy),zoom=Math.min(1.05,820/(maxX-minX+500),340/(maxY-minY+260));
  const targetX=r.arena?500:clamp((minX+maxX)/2+190,350,r.length-300),targetY=(minY+maxY)/2-90;
@@ -99,5 +99,5 @@ function build3D(T,parent,mesh,s,sx,sz){const r=ensure(s),b=window.FishmanPictur
  for(const [a,d] of r.edges){span(a,d,.08,.23,b.gold);span(a,d,.75,.12,b.gold);mesh(parent,'box',b.stone,sx(a.x),.38,sz(a.y),.16,.76,.16);}
  for(let i=0;i<r.segments.length;i++){const seg=r.segments[i];if(seg.width!==245)continue;const corners=segmentCorners(seg,10);span(corners[0],corners[3],.012,.025,b.side);if(i%3===0)for(const side of [-1,1])mesh(parent,'cylinder',b.side,sx(seg.a.x),-2.2,sz(seg.a.y+side*75),.36,4.4,.36);}
 }
-window.FishmanPathways={make,nearest,ensure,constrain,project,inverse,screenMove,render,build3D,get active(){return fallback;},attach(b){bridge=b;const motion=window.FishmanHeroMotionV35,step=motion.step;motion.step=function(p,...args){const from={x:p.x,y:p.y};step(p,...args);const s=bridge.state();if(s.scene==='playing')constrain(p,s,from);};},sync(){if(!bridge)return;const s=bridge.state();if(s.scene!=='playing'||!s.g)return;for(const p of s.players)constrain(p,s);for(const h of s.g.hazards||[])if(!h.defeated)constrain(h,s);}};
+window.FishmanPathways={make,nearest,ensure,constrain,project,inverse,screenMove,render,build3D,get active(){return fallback;},attach(b){bridge=b;window.FishmanPicturePaths?.attach(b);const motion=window.FishmanHeroMotionV35,step=motion.step;motion.step=function(p,...args){const state=bridge.state();if(window.FishmanPicturePaths?.enabled(state)){const speed=args[5]||250;p.motionVX=(args[0]||0)*speed;p.motionVY=(args[1]||0)*speed;}const from={x:p.x,y:p.y};step(p,...args);const s=bridge.state();if(s.scene==='playing')constrain(p,s,from);};},sync(){if(!bridge)return;const s=bridge.state();if(s.scene!=='playing'||!s.g)return;for(const p of s.players)constrain(p,s);for(const h of s.g.hazards||[])if(!h.defeated)constrain(h,s);}};
 })();

@@ -25,7 +25,7 @@ pad.pressed=['rb'];input.pollXboxController();assert.equal(interactions,1);asser
 // B touch controls for P2–P4 queue interaction, not weapon swapping.
 const localSrc=scripts.find(s=>s.includes('function makeButton(slot,key,label)'));
 for(let seat=2;seat<=4;seat++){
- const p={input:{}},handlers={};const local={document:{createElement:()=>({classList:{add:noop,remove:noop},setAttribute:noop,setPointerCapture:noop,addEventListener(k,f){handlers[k]=f}})},room:()=>p,window:{FishmanMultiplayerBridge:{getScene:()=> 'playing'}},fireHeld:new Map()};vm.createContext(local);vm.runInContext(fn(localSrc,'makeButton'),local);local.makeButton(seat,'interact','USE');handlers.pointerdown({preventDefault:noop,pointerId:1});assert.equal(p.input.interact,true);assert.equal(p.input.weapon,undefined);
+ const p={input:{}},handlers={};const local={document:{createElement:()=>({classList:{add:noop,remove:noop},setAttribute:noop,setPointerCapture:noop,addEventListener(k,f){handlers[k]=f}})},room:()=>p,buttonEnds:new Map(),window:{addEventListener:noop,FishmanMultiplayerBridge:{getScene:()=> 'playing'}},fireHeld:new Map()};vm.createContext(local);vm.runInContext(fn(localSrc,'makeButton'),local);local.makeButton(seat,'interact','USE');handlers.pointerdown({preventDefault:noop,pointerId:1});assert.equal(p.input.interact,true);assert.equal(p.input.weapon,undefined);
 }
 assert.match(src,/padState\?\.pressed\.includes\('a'\)\|\|padState\?\.pressed\.includes\('b'\)\)localWith\(p,\(\)=>interact\(\)\)/);
 assert.ok(!fn(src,'cycleWeapon').includes("sendAction"));

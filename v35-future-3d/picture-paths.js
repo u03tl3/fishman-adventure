@@ -1,0 +1,75 @@
+/* Exact supplied four-picture world. The painted roads are the walk surface:
+   logical progress/cross-road coordinates map onto a traced perspective ribbon.
+   No substitute floor or repeated scenery is drawn over the painting. */
+(()=>{'use strict';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
+const image=new Image();image.src='assets/pathway-pictures.webp';
+// x, y, safe half-width of the stone road, character perspective scale.
+const levels=[
+ {name:'Ocean City',cell:0,nodes:[[160,421,76,.72],[170,391,62,.66],[155,365,54,.59],[128,344,43,.52],[100,327,32,.46],[84,311,23,.39],[82,293,20,.34],[86,276,19,.30]],end:'ENTER THE CITY'},
+ {name:'Glowing Forest',cell:1,nodes:[[350,422,100,.72],[307,397,76,.64],[253,370,53,.56],[222,351,35,.49],[234,336,27,.44],[284,324,20,.39],[335,315,14,.34],[354,307,11,.31],[338,298,11,.29],[306,290,15,.28],[299,274,18,.27],[286,258,18,.26],[270,248,14,.25]],end:'ENTER THE FOREST GATE'},
+ {name:'Underwater Library',cell:2,nodes:[[258,423,65,.72],[239,401,56,.65],[213,381,42,.57],[182,364,31,.49],[148,351,24,.42],[119,340,19,.36],[104,327,14,.31],[115,314,13,.29],[136,304,16,.27]],end:'ENTER THE LIBRARY'},
+ {name:'Crystal Castle',cell:3,nodes:[[259,424,61,.72],[206,410,44,.64],[154,396,34,.55],[111,382,25,.48],[104,370,19,.43],[137,357,16,.38],[188,348,14,.34],[201,343,12,.32],[164,339,11,.30],[110,330,10,.28],[65,321,9,.26],[32,306,8,.25],[29,289,7,.24],[59,280,7,.23],[104,274,6,.22],[176,273,6,.21],[253,273,6,.20],[334,273,6,.19],[395,274,7,.19]],end:'ENTER THE CRYSTAL CASTLE'}
+];
+let bridge=null,clock=0;
+const chapterCells=[0,1,0,0,3,2,2,2,1,3];
+function enabled(s){return !!(s?.g&&!s.g.challenge&&!s.g.arena&&!s.g.dungeon&&['playing','paused','chapterWin','gameOver','gameWin'].includes(s.scene));}
+function level(s){return levels[s.g?.pictureCell??chapterCells[s.level]??0];}
+function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);}
+function build(def){const pts=[];
+ for(let i=0;i<def.nodes.length-1;i++)for(let j=0;j<20;j++){const t=j/20,a=def.nodes[Math.max(0,i-1)],b=def.nodes[i],c=def.nodes[i+1],d=def.nodes[Math.min(def.nodes.length-1,i+2)];pts.push({x:cat(a[0],b[0],c[0],d[0],t),y:cat(a[1],b[1],c[1],d[1],t),w:mix(b[2],c[2],t),scale:mix(b[3],c[3],t)});}
+ const n=def.nodes.at(-1);pts.push({x:n[0],y:n[1],w:n[2],scale:n[3]});let total=0;
+ pts.forEach((p,i)=>{if(i)total+=Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y);p.d=total;const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],len=Math.hypot(b.x-a.x,b.y-a.y)||1;p.tx=(b.x-a.x)/len;p.ty=(b.y-a.y)/len;p.nx=-p.ty;p.ny=p.tx;});
+ // Keep the entire walk strip inside each curve; this also keeps the inverse
+ // movement mapping from flipping direction on the forest/castle hairpins.
+ pts.forEach((p,i)=>{const a=pts[Math.max(0,i-2)],b=pts[Math.min(pts.length-1,i+2)],turn=Math.abs(Math.atan2(a.tx*b.ty-a.ty*b.tx,a.tx*b.tx+a.ty*b.ty)),curvature=turn/Math.max(.001,b.d-a.d);if(curvature>.0001)p.w=Math.min(p.w,.32/curvature);p.w=Math.max(.2,p.w);if(Math.abs(p.nx)>.001)p.w=Math.min(p.w,Math.min(p.x-5,763-p.x)/(.8*Math.abs(p.nx)));if(Math.abs(p.ny)>.001)p.w=Math.min(p.w,Math.min(p.y-5,425-p.y)/(.8*Math.abs(p.ny)));});
+ // Widen/narrow gently around bends, without adding jagged collision edges.
+ for(let pass=0;pass<8;pass++){const widths=pts.map(p=>p.w);pts.forEach((p,i)=>{let sum=0,count=0;for(let j=Math.max(0,i-8);j<=Math.min(pts.length-1,i+8);j++){sum+=widths[j];count++;}p.w=Math.min(p.w,sum/count);});}
+ return {pts,total};
+}
+for(const def of levels)def.route=build(def);
+function sample(route,d){const ps=route.pts;if(d<=0)return {...ps[0],x:ps[0].x+ps[0].tx*d,y:ps[0].y+ps[0].ty*d};if(d>=route.total){const p=ps.at(-1),v=d-route.total;return {...p,x:p.x+p.tx*v,y:p.y+p.ty*v};}
+ let lo=0,hi=ps.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ps[m].d<d)lo=m;else hi=m;}const a=ps[lo],b=ps[hi],prev=ps[Math.max(0,lo-1)],next=ps[Math.min(ps.length-1,hi+1)],span=b.d-a.d,t=(d-a.d)/span,t2=t*t,t3=t2*t;return Object.fromEntries(['x','y','w','scale','tx','ty','nx','ny'].map(k=>{const m0=(b[k]-prev[k])/Math.max(.0001,b.d-prev.d)*span,m1=(next[k]-a[k])/Math.max(.0001,next.d-a.d)*span;return [k,(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*b[k]+(t3-t2)*m1];}));}
+function raw(x,y,s){const def=level(s),q=sample(def.route,x/(s.g.runLength||6000)*def.route.total),across=(y-350)/240;return {x:q.x+q.nx*q.w*across,y:q.y+q.ny*q.w*across,scale:q.scale};}
+const SCALE=1000/768,TOP=(620-432*SCALE)/2;
+function project(x,y,h=0,s=bridge?.state()){if(!s?.g)return {x,y,z:1};const p=raw(x,y,s);return {x:p.x*SCALE,y:TOP+p.y*SCALE-h*17*p.scale,z:p.scale*SCALE};}
+function jacobian(x,y,s){const e=.0001,a=raw(x-e,y,s),b=raw(x+e,y,s),c=raw(x,y-e,s),d=raw(x,y+e,s);return {a:(b.x-a.x)/(2*e),b:(d.x-c.x)/(2*e),c:(b.y-a.y)/(2*e),d:(d.y-c.y)/(2*e)};}
+function solve(j,x,y){const det=j.a*j.d-j.b*j.c;if(Math.abs(det)<1e-10)return {x:0,y:0};return {x:(j.d*x-j.b*y)/det,y:(-j.c*x+j.a*y)/det};}
+function screenMove(x,y,actor,s=bridge?.state()){if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
+function inverse(x,y,actor,s=bridge?.state()){
+ if(!s?.g)return {x,y};const target={x:x/SCALE,y:(y-TOP)/SCALE},def=level(s),length=s.g.runLength||6000;
+ let best=null,dist=Infinity;for(const p of def.route.pts){const dd=Math.hypot(p.x-target.x,p.y-target.y);if(dd<dist){dist=dd;best=p;}}
+ let xx=best.d/def.route.total*length,yy=350+((target.x-best.x)*best.nx+(target.y-best.y)*best.ny)/best.w*240;
+ // Aiming near a player stays in that player's local path segment across hairpins.
+ if(actor){const local=raw(actor.x,actor.y,s);if(Math.hypot(target.x-local.x,target.y-local.y)<38){const v=solve(jacobian(actor.x,actor.y,s),target.x-local.x,target.y-local.y);xx=actor.x+v.x;yy=actor.y+v.y;}}
+ for(let i=0;i<14;i++){const p=raw(xx,yy,s),v=solve(jacobian(xx,yy,s),target.x-p.x,target.y-p.y);xx+=clamp(v.x,-length*.12,length*.12);yy+=clamp(v.y,-250,250);if(Math.hypot(v.x,v.y)<1e-7)break;}
+ return {x:clamp(xx,-100,length+100),y:clamp(yy,-1000,1500)};
+}
+function constrain(p,s){p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
+function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
+function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
+ const g=s.g,def=level(s),length=g.runLength||6000,ps=s.players;c.save();c.clearRect(0,0,1000,620);c.fillStyle='#061d32';c.fillRect(0,0,1000,620);
+ if(image.complete&&image.width)c.drawImage(image,(def.cell%2)*image.width/2,Math.floor(def.cell/2)*image.height/2,image.width/2,image.height/2,0,TOP,1000,432*SCALE);
+ else{label(c,'Loading the picture pathway…',500,310,24);c.restore();return true;}
+ const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x<-90||q.x>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,q.z)});};
+ // Only nearby rewards are shown: distant labels must not cover the picture.
+ const near=x=>ps.some(p=>Math.abs(p.x-x)<1050);
+ for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;add(it.x,it.y,(q,z)=>b.reward(c,it,kind,q,z));}
+ for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>b.enemy(c,h,q,z));
+ const exit=project(length-160,350,0,s),ready=g.pictureWalk||s.gateReady;
+ c.strokeStyle=ready?'#b8ffff':'#ffd78b';c.lineWidth=2;c.shadowBlur=15;c.shadowColor=c.strokeStyle;c.beginPath();c.ellipse(exit.x,exit.y,Math.max(9,exit.z*25),Math.max(4,exit.z*10),0,0,Math.PI*2);c.stroke();c.shadowBlur=0;
+ label(c,ready?'EXIT · B':def.end,exit.x,exit.y-22,11);
+ for(const [i,p] of ps.entries())add(p.x,p.y,(q,z)=>{b.player(c,p,q,z);label(c,'P'+(i+1),q.x,q.y-68*z,Math.max(9,12*z),['#a4fff2','#ffe2a6','#f4beff','#aecfff'][i]);},p.jumpHeight||0);
+ queue.sort((a,b)=>a.depth-b.depth);for(const q of queue)q.draw();
+ for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*q.z)},clock);}
+ for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*q.z,points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
+ for(const p of s.particles||[]){const q=project(p.x,p.y,.5,s);c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,Math.max(1,p.r*q.z),Math.max(1,p.r*q.z));}c.globalAlpha=1;
+ // Slim bars outside the artwork leave the complete image visible, including the path entrance.
+ c.fillStyle='#061d32';c.fillRect(0,0,1000,TOP);c.fillRect(0,620-TOP,1000,TOP);c.font='800 13px system-ui';c.fillStyle='#cdfaff';c.textAlign='left';c.fillText((def.cell+1)+' / 4 · '+def.name.toUpperCase(),15,20);c.textAlign='right';c.fillStyle='#ffe1a0';c.fillText(g.pictureWalk?'FOLLOW THE PAINTED PATH':'♥ '+Math.ceil(g.hp)+' · '+s.chapter,985,20);
+ label(c,g.pictureWalk?(ps.some(p=>p.x>length-480)?'PRESS B TO ENTER THE NEXT PICTURE':'WALK ALONG THE ROAD · A FIRE · B ENTER · S SKILL'):(s.objective||'FOLLOW THE PATH'),500,612,11,'#e1faff');
+ if(s.toast){c.fillStyle='#08293ddd';c.fillRect(160,TOP+8,680,27);label(c,s.toast,500,TOP+26,10);}
+ const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Picture pathways · '+def.name;
+ c.restore();return true;
+}
+window.FishmanPicturePaths={levels,image,enabled,level,raw,project,inverse,screenMove,constrain,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
+})();

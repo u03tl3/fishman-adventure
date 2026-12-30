@@ -212,3 +212,19 @@ trees and library/citadel ornament. WebGL adds dimensional buildings, domes,
 towers, columns and crystal plants. The Canvas view draws the same paths
 and places the scenery as separate world objects with depth sorting.
 This retains four-player controls, pickup-only weapons and fewer enemies.
+
+EXACT PICTURE PATHWAYS — BUILD 20261230-r11
+Choose one of the four picture cards on the menu. Each complete supplied
+picture is a level, with a collision route traced along the road inside it.
+Characters stand on that road and shrink with the picture's perspective.
+Walk to the highlighted exit and press B to enter the next picture. These
+four quiet walking levels have no enemy crowds or collection requirement.
+Weapons and skills still work, and each picture contains a weapon pickup.
+The V35 story and boss modes remain available in the expandable menu.
+Picture walks never overwrite the existing story checkpoint.
+
+Controller fixes: independent MOVE/AIM pointers; matching-finger release;
+window release fallback; reset on pause, lost focus and hidden page; no
+inertia after release on picture roads; movement mapped to screen direction.
+Tests: fishman-picture-paths.mjs, fishman-controller-release.mjs, plus the
+existing startup, missions, attack-balance, armory and weapon-lock checks.

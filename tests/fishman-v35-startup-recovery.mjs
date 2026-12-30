@@ -65,7 +65,7 @@ for(const failure of ['constructor','setup']){
  const main=scripts.find(s=>s.includes('function drawFrame(now)'));
  const source=main.slice(main.indexOf('function drawFrame(now)'),main.indexOf('function command(doit)'));
  let scheduled=0,screen='',disabled=false;
- const c={frameFaulted:false,musicFault:false,workshopFrame(){throw Error('test frame fault')},window:{FishmanRuntime:{report(){}},Fishman3D:{setActive(v){disabled=!v}}},document:{querySelector(){return element()},getElementById(){return element()}},scene:'playing',resetStick(){},held:{},keys:{},cv:{width:1000,height:620},c:{setTransform(){}},W:1000,H:620,drawSyncedFrame(){},localDraw(){},showScreen(s){screen=s},requestAnimationFrame(){scheduled++}};
+ const c={g:null,frameFaulted:false,musicFault:false,workshopFrame(){throw Error('test frame fault')},window:{FishmanRuntime:{report(){}},Fishman3D:{setActive(v){disabled=!v}}},document:{querySelector(){return element()},getElementById(){return element()}},scene:'playing',resetStick(){},held:{},keys:{},cv:{width:1000,height:620},c:{setTransform(){}},W:1000,H:620,drawSyncedFrame(){},localDraw(){},showScreen(s){screen=s},requestAnimationFrame(){scheduled++}};
  vm.createContext(c);vm.runInContext(source,c);c.drawFrame(16);assert.equal(scheduled,1);assert.equal(c.frameFaulted,true);assert.equal(c.scene,'paused');assert.ok(disabled);assert.match(screen,/Retry checkpoint/);assert.match(screen,/Compatibility mode/);c.drawFrame(32);assert.equal(scheduled,2);
 }
 // Loader must wait for the real, same-origin game, and offer a GPU-free retry.
