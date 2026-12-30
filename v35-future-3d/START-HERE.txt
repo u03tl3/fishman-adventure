@@ -200,3 +200,15 @@ upgrade the equipped weapon but cannot swap it. Damage can reduce a weapon
 level, but it never removes or replaces that weapon. Four-player loadouts
 stay independent across area exits and checkpoint retries.
 Checks: node tests/fishman-weapon-pickup-lock.mjs
+
+PICTURED WORLD PATHS — 30 DECEMBER 2026
+The glass city, glowing forest, underwater library and crystal citadel
+reference now determine the level scenery. The wide playable floor is a
+connected stone promenade, with tiled slabs, gold rails, branches to doors
+and mission items, and bridge supports. Collision uses the same route as
+the visible floor. The old neon pads and full-picture backdrop are removed.
+A new original generated scenery atlas supplies detailed building facades,
+trees and library/citadel ornament. WebGL adds dimensional buildings, domes,
+towers, columns and crystal plants. The Canvas view draws the same paths
+and places the scenery as separate world objects with depth sorting.
+This retains four-player controls, pickup-only weapons and fewer enemies.

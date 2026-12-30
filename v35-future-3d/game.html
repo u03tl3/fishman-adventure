@@ -2000,7 +2000,8 @@ function stats(grid){
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
 <script src="future-armory.js?build=20261229-r5"></script>
-<script src="future-pathways.js?build=20261230-r9"></script>
+<script src="pictured-worlds.js?build=20261230-r10"></script>
+<script src="future-pathways.js?build=20261230-r10"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2120,29 +2121,16 @@ function addTree(x,z,seed=0){const r=group(scenery);r.position.set(x,-.1,z);mesh
 
 function crystal(parent,x,y,z,s=1,col=0x9ceeff){const r=group(parent);r.position.set(x,y,z);for(let i=0;i<3;i++){const m=mesh(r,'crystal',i===1?0xc0adff:col,(i-1)*.4,i===1?.9:.5,0,.35,i===1?1.5:1,.45,true);m.rotation.z=(i-1)*-.28;}r.scale.setScalar(s);return r;}
 function releaseLabels(object){object.traverse(o=>{if(o.userData.ownedGeometry)o.geometry.dispose();if(o.userData.ownedTexture){o.userData.ownedTexture.dispose();o.material.dispose();}});}
-function instanceScenery(){const batches=new Map();scenery.updateMatrixWorld(true);scenery.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+o.material.uuid;let b=batches.get(key);if(!b){b={geometry:o.geometry,material:o.material,matrices:[],shadow:o.castShadow};batches.set(key,b);}b.matrices.push(o.matrixWorld.clone());});scenery.clear();for(const b of batches.values()){const m=new T.InstancedMesh(b.geometry,b.material,b.matrices.length);b.matrices.forEach((v,i)=>m.setMatrixAt(i,v));m.castShadow=b.shadow;m.receiveShadow=true;m.computeBoundingSphere();scenery.add(m);}}
+function instanceScenery(){const batches=new Map();scenery.updateMatrixWorld(true);scenery.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+o.material.uuid;let b=batches.get(key);if(!b){b={geometry:o.geometry,material:o.material,matrices:[],shadow:o.castShadow,ownedGeometry:!!o.userData.ownedGeometry};batches.set(key,b);}b.matrices.push(o.matrixWorld.clone());});scenery.clear();for(const b of batches.values()){const m=new T.InstancedMesh(b.geometry,b.material,b.matrices.length);b.matrices.forEach((v,i)=>m.setMatrixAt(i,v));m.castShadow=b.shadow;m.receiveShadow=true;m.userData.ownedGeometry=b.ownedGeometry;m.computeBoundingSphere();scenery.add(m);}}
 function build(s){sceneKey=s.level+':'+s.g?.wave+':'+!!s.g?.challenge+':'+s.online+':'+(s.g.dungeon?.room??'story');lastG=s.g;releaseLabels(scenery);scenery.traverse(o=>{if(o.isInstancedMesh)o.dispose();});scenery.clear();releaseLabels(dynamic);dynamic.clear();effects.clear();entities.clear();platforms=[];skyGems=[];lastHUD='';
- const theme=themes[s.level],arena=s.level===4||!!s.g?.challenge,length=arena?31.25*1.45:(s.g?.runLength||4000)/32;worldScale=arena?1.45:1;world.background=new T.Color(0x0b2040);world.fog=new T.Fog(0x132344,75,220);
- if(arena)mesh(scenery,'box',0x23415c,length/2,-.8,0,length,1.6,16*worldScale);
- else window.FishmanPathways?.build3D(T,scenery,mesh,s,sx,sz);
- mesh(scenery,'box',0x092a4a,length/2,-3.3,0,length+120,.15,150,false,.65);
- for(let x=4,i=0;x<length;x+=9,i++){
-  const f=(Math.sin(i*71.3)+1)/2;
-  if([1,8].includes(s.level)){addTree(x,-12-f*3,f);if(i%3===0)addTree(x,12+f*2,f);}
-  else if([0,3,6].includes(s.level)){
-   const h=5+f*7,col=[0x25dfff,0x7d8bff,0xb35aff][i%3];
-   mesh(scenery,'box',0x162b46,x,h/2,-13,2.8,h,2.8);mesh(scenery,'box',0x355771,x,h/2,-11.55,2.35,h-.7,.12);
-   for(const dx of [-1.4,1.4])mesh(scenery,'box',col,x+dx,h/2,-11.45,.07,h,.06,true);
-   for(let j=0;j<5;j++)mesh(scenery,'box',col,x,h*.2+j*h*.14,-11.4,2.2,.04,.06,true);
-   ring(scenery,col,x,h+.5,-13,2.2,.65);mesh(scenery,'crystal',col,x,h+1.4,-13,.5,1.1,.5,true);
-  }else{mesh(scenery,'crystal',0x29466c,x,1,-12,2,4+f*3,2);crystal(scenery,x,0,11+f*3,.7+f,0x7b4cff);}
- }
- if(s.level===0){for(const x of [3,20,36]){mesh(scenery,'cylinder',0x314764,x,.4,-6,1.1,.8,1.1);mesh(scenery,'cylinder',0x61efc5,x,2,-6,.8,2.7,.8,true,.55);ring(scenery,0xffe59b,x,3.4,-6,.9);}}
-  if(!arena&&!s.online){for(let route=0;route<Math.max(3,Math.floor(length/30));route++){const base=10+route*34;for(let i=0;i<3;i++){const p={x:base+i*2.8,z:-5.5,w:2.6,d:3,height:.7+i*.7};platforms.push(p);mesh(scenery,'box',theme[3],p.x,p.height/2,p.z,p.w,p.height,p.d);mesh(scenery,'box',theme[2],p.x,p.height,p.z,p.w+.08,.1,p.d+.08);for(const dx of [-1,1])mesh(scenery,'box',0x88e9e9,p.x+dx*1.24,p.height/2,p.z,.07,p.height,2.7,true);}
-    skyGems.push({id:'sky-'+s.level+'-'+s.g?.wave+'-'+route,x:base+5.6,z:-5.5,height:2.1});
-  }}
- decorateStage(s,length,arena);futureScenery(s,length,arena);
- instanceScenery();buildOrbitalSky(s);focus.set(Math.max(14,sx(s.g?.x||116)+5),0,0);camera.position.set(focus.x,22,27);camera.lookAt(focus);
+ const arena=s.level===4||!!s.g?.challenge;worldScale=arena?1.45:1;const length=(arena?1000:s.g.runLength||6000)/32*worldScale,biome=window.FishmanPicturedWorlds.theme(s.level);
+ world.background=new T.Color(biome.sky);world.fog=new T.Fog(biome.sky,85,250);
+ mesh(scenery,'box',biome.water,length/2,-3.3,0,length+160,.12,180,false,.85);
+ if(arena)mesh(scenery,'box',biome.stone,length/2,-.8,0,length,1.6,16*worldScale);else window.FishmanPathways.build3D(T,scenery,mesh,s,sx,sz);
+ window.FishmanPicturedWorlds.build(T,scenery,mesh,s,sx,sz);
+ if(!arena)for(let i=0;i<Math.ceil((s.g.runLength||6000)/(s.g.zoneWidth||1500));i++){const x=i?i*(s.g.zoneWidth||1500)+88:116;mesh(scenery,'cylinder',biome.gold,sx(x),1.1,sz(425),.12,2.2,.12,true);mesh(scenery,'crystal',0x77ffff,sx(x),2.6,sz(425),.4,.7,.4,true);}
+ instanceScenery();buildOrbitalSky(s);
+ focus.set(Math.max(14,sx(s.g?.x||116)+5),0,0);camera.position.set(focus.x,22,27);camera.lookAt(focus);
 }
 
 function decorateStage(s,length,arena){
@@ -2321,7 +2309,7 @@ function buildOrbitalSky(s){
  for(const m of [orbitalFrame,orbitalCore,orbitalTrail]){m.frustumCulled=false;orbitalSky.add(m);}
 }
 function animateOrbitalSky(){
- if(!orbitalSky)return;orbitalSky.visible=true;
+ if(!orbitalSky)return;const skyState=bridge?.state();orbitalSky.visible=!!skyState&&window.FishmanPicturedWorlds.theme(skyState.level).cell===3;if(!orbitalSky.visible)return;
  for(let i=0;i<12;i++){
   const phase=time*.3+i*1.7,x=focus.x-24+(i%6)*10+Math.sin(phase)*2,z=-18-Math.floor(i/6)*13,y=6+(i%3)*2.1+Math.sin(phase*1.4)*.7;
   orbitalPose.position.set(x,y,z);orbitalPose.rotation.set(Math.PI/2,0,phase);orbitalPose.scale.setScalar(1.2+(i%3)*.25);orbitalPose.updateMatrix();orbitalFrame.setMatrixAt(i,orbitalPose.matrix);

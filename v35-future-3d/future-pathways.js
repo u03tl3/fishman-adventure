@@ -8,16 +8,21 @@ function make(s){
  const g=s.g,length=g.challenge||g.arena?1000:g.runLength||4000,arena=!!(g.challenge||g.arena),segments=[],pads=[];
  const add=(a,b,width=140)=>segments.push({a:{...a},b:{...b},width});
  if(arena){pads.push({x:500,y:350,rx:480,ry:210,arena:true});return {length,arena,segments,pads};}
- const spine=[];for(let x=70;x<length-70;x+=180)spine.push({x,y:350+Math.sin(x/260+s.level*.63)*36});spine.push({x:length-70,y:350});
- for(let i=1;i<spine.length;i++)add(spine[i-1],spine[i],245);
+ const spine=[];for(let x=70;x<length-70;x+=120)spine.push({x,y:350+Math.sin(x/380+s.level*.63)*64});spine.push({x:length-70,y:350});
+ for(let i=1;i<spine.length;i++)add(spine[i-1],spine[i],245);for(const p of spine)pads.push({...p,rx:122.5,ry:122.5});
  const points=[{x:116,y:425},{x:167,y:455},s.gate||{x:length-135,y:300}];
  for(let i=0;i<Math.ceil(length/(g.zoneWidth||1000));i++)points.push({x:i?i*(g.zoneWidth||1000)+88:116,y:425});
  for(const name of ['items','stars','awards','skillCrystals','weaponPickups'])for(const p of g[name]||[])points.push(p);
  for(const n of g.adventureMission?.nodes||[]){points.push(n);if(n.kind==='sequence')points.push({x:n.x-88,y:n.y-57},{x:n.x+88,y:n.y-57},{x:n.x,y:n.y+66});if(n.kind==='escort')points.push({x:n.escortGoal,y:n.y});}
- for(let route=0;route<Math.max(3,Math.floor(length/32/30));route++)for(let i=0;i<3;i++)points.push({x:(10+route*34+i*2.8)*32,y:218});
- const seen=new Set();for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const key=Math.round(p.x/20)+':'+Math.round(p.y/20);if(seen.has(key))continue;seen.add(key);let best,dist=Infinity;for(let i=1;i<spine.length;i++){const q=closest(p,spine[i-1],spine[i]),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){best=q;dist=d;}}if(dist>8)add(best,p,164);pads.push({x:p.x,y:p.y,rx:84,ry:84});}
- return {length,arena,segments,pads};
+
+ for(const p of window.FishmanPicturedWorlds?.props(s)||[])if(p.x<length-80)points.push({x:p.x,y:p.y+35});
+ const seen=new Set();for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const key=Math.round(p.x/20)+':'+Math.round(p.y/20);if(seen.has(key))continue;seen.add(key);let best,dist=Infinity;for(let i=1;i<spine.length;i++){const q=closest(p,spine[i-1],spine[i]),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){best=q;dist=d;}}if(dist>94){add(best,p,164);pads.push({x:p.x,y:p.y,rx:84,ry:84});}}
+ const r={length,arena,segments,pads};r.edges=boundaries(r);return r;
 }
+function surfaceInside(p,r){for(const seg of r.segments){const q=closest(p,seg.a,seg.b);if(Math.hypot(p.x-q.x,p.y-q.y)<seg.width/2+.01)return true;}for(const q of r.pads)if(Math.hypot(p.x-q.x,p.y-q.y)<q.rx+.01)return true;return false;}
+function boundaries(r){const edges=[];
+ for(const seg of r.segments){const dx=seg.b.x-seg.a.x,dy=seg.b.y-seg.a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,steps=Math.ceil(len/65);for(const sign of [-1,1])for(let i=0;i<steps;i++){const t=(i+.5)/steps,probe={x:seg.a.x+dx*t+nx*(seg.width/2+2)*sign,y:seg.a.y+dy*t+ny*(seg.width/2+2)*sign};if(surfaceInside(probe,r))continue;edges.push([{x:seg.a.x+dx*i/steps+nx*seg.width/2*sign,y:seg.a.y+dy*i/steps+ny*seg.width/2*sign},{x:seg.a.x+dx*(i+1)/steps+nx*seg.width/2*sign,y:seg.a.y+dy*(i+1)/steps+ny*seg.width/2*sign}]);}}
+ for(const p of r.pads)for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12,m=(a+b)/2;if(surfaceInside({x:p.x+Math.cos(m)*(p.rx+2),y:p.y+Math.sin(m)*(p.ry+2)},r))continue;edges.push([{x:p.x+Math.cos(a)*p.rx,y:p.y+Math.sin(a)*p.ry},{x:p.x+Math.cos(b)*p.rx,y:p.y+Math.sin(b)*p.ry}]);}return edges;}
 function ensure(s){if(!s?.g)return null;const g=s.g,key=[s.level,g.wave,!!g.challenge,!!g.arena,g.runLength,g.zoneWidth,g.items?.length,g.weaponPickups?.length,g.adventureMission?.nodes?.length].join(':');if(g!==lastG||key!==lastKey){lastG=g;lastKey=key;current=make(s);}return current;}
 function nearest(p,r){let point=null,distance=Infinity;
  if(r.arena){const pad=r.pads[0],x=clamp(p.x,45,955),y=clamp(p.y,160,545);return {x,y,inside:x===p.x&&y===p.y};}
@@ -48,17 +53,19 @@ function scenery(c,s,col){const g=s.g,center=view.cx,start=Math.max(0,Math.floor
 function render(c,dt){if(!bridge)return false;const s=bridge.state();if(!s.g||!['playing','paused','gameOver','chapterWin','gameWin'].includes(s.scene)||window.Fishman3D?.active){fallback=false;return false;}
  fallback=true;clock+=s.scene==='playing'?dt:0;const g=s.g,r=ensure(s),col=palette[s.level],ps=s.players,xx=ps.map(p=>p.x),yy=ps.map(p=>p.y);if(g.challenge||g.arena){xx.push(g.challenge?.x||g.arena.bossX);yy.push(g.challenge?.y||g.arena.bossY);}
  const minX=Math.min(...xx),maxX=Math.max(...xx),minY=Math.min(...yy),maxY=Math.max(...yy),zoom=Math.min(1.05,820/(maxX-minX+500),340/(maxY-minY+260));
- const targetX=r.arena?500:clamp((minX+maxX)/2+190,350,r.length-300),targetY=(minY+maxY)/2;
+ const targetX=r.arena?500:clamp((minX+maxX)/2+190,350,r.length-300),targetY=(minY+maxY)/2-90;
  view.cx+=(targetX-view.cx)*Math.min(1,dt*6||1);view.cy+=(targetY-view.cy)*Math.min(1,dt*6||1);view.zoom+=(zoom-view.zoom)*Math.min(1,dt*6||1);
- c.save();c.clearRect(0,0,1000,620);const sky=c.createLinearGradient(0,0,0,620);sky.addColorStop(0,'#06162e');sky.addColorStop(.55,col[0]);sky.addColorStop(1,'#031222');c.fillStyle=sky;c.fillRect(0,0,1000,620);
- for(let i=0;i<55;i++){c.fillStyle=i%3?'#a1f7ff44':'#e5e3ff';c.fillRect((i*177)%1000,50+(i*89)%500,1+i%2,1+i%2);}
- // The water is below the real elevated deck; no illustration contains a fake route.
- for(let y=150;y<650;y+=65)for(let x=Math.floor((view.cx-1200)/130)*130;x<view.cx+1200;x+=130){const p=project(x,y,-4);line(c,{x:p.x-30,y:p.y},{x:p.x+30,y:p.y},'#34c8ed22',1);}
- scenery(c,s,col);
- if(r.arena)prism(c,rectCorners(500,350,970,430),0,col[0],'#071425',col[2]);
- for(const seg of r.segments){const corners=segmentCorners(seg);prism(c,corners,0,col[1],'#173552',col[2]);const inside=segmentCorners(seg,10).map(p=>project(p.x,p.y));face(c,inside,col[0]);for(const pair of [[0,1],[2,3]])line(c,project(corners[pair[0]].x,corners[pair[0]].y),project(corners[pair[1]].x,corners[pair[1]].y),col[2],3*view.zoom);}
- for(const pad of r.pads){if(pad.arena)continue;prism(c,circleCorners(pad.x,pad.y,pad.rx),0,col[0],'#153b53',col[2]);const p=project(pad.x,pad.y);c.strokeStyle=col[2];c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y,pad.rx*.62*view.zoom,pad.ry*.4*view.zoom,-.25,0,Math.PI*2);c.stroke();}
- const queue=[];const add=(x,y,fn,h=0)=>{const p=project(x,y,h);if(p.x<-150||p.x>1150||p.y<-180||p.y>700)return;queue.push({depth:project(x,y).y,draw:()=>fn(p,view.zoom)});};
+ c.save();c.clearRect(0,0,1000,620);
+ const world=window.FishmanPicturedWorlds,b=world?.theme(s.level)||{stone:col[1],side:col[0],gold:col[2],name:'FUTURISTIC PATHWAYS'};
+ if(world)world.backdrop(c,s,clock,project,view);else{c.fillStyle='#2484aa';c.fillRect(0,0,1000,620);}
+ const polygons=r.arena?[rectCorners(500,350,970,430)]:[...r.segments.map(seg=>segmentCorners(seg)),...r.pads.map(p=>circleCorners(p.x,p.y,p.rx,24))];
+ // All walls first, then all joined tops: junctions stay level and visibly continuous.
+ for(const poly of polygons){const hi=poly.map(p=>project(p.x,p.y)),lo=poly.map(p=>project(p.x,p.y,-2));for(let i=0;i<poly.length;i++){const j=(i+1)%poly.length;face(c,[lo[i],lo[j],hi[j],hi[i]],b.side);}}
+ for(const poly of polygons)face(c,poly.map(p=>project(p.x,p.y)),b.stone);
+ for(const seg of r.segments){const corners=segmentCorners(seg,10);for(const f of [.25,.75]){const a={x:corners[0].x+(corners[1].x-corners[0].x)*f,y:corners[0].y+(corners[1].y-corners[0].y)*f},d={x:corners[3].x+(corners[2].x-corners[3].x)*f,y:corners[3].y+(corners[2].y-corners[3].y)*f};line(c,project(a.x,a.y,.01),project(d.x,d.y,.01),'#577e8740',1);}}
+ for(const [a,d] of r.edges||[]){line(c,project(a.x,a.y),project(d.x,d.y),b.gold,4*view.zoom);line(c,project(a.x,a.y,.7),project(d.x,d.y,.7),b.gold,3*view.zoom);line(c,project(a.x,a.y),project(a.x,a.y,.7),b.stone,5*view.zoom);}
+ const queue=[];const add=(x,y,fn,h=0)=>{const p=project(x,y,h);if(p.x<-400||p.x>1400||p.y<-180||p.y>900)return;queue.push({depth:project(x,y).y,draw:()=>fn(p,view.zoom)});};
+ window.FishmanPicturedWorlds?.decorations(c,s,add);
  if(!r.arena){for(let i=0;i<Math.ceil(r.length/(g.zoneWidth||1000));i++){const x=i?i*(g.zoneWidth||1000)+88:116;add(x,425,(p,z)=>{line(c,p,{x:p.x,y:p.y-60*z},'#ffd776',4*z);face(c,[{x:p.x,y:p.y-82*z},{x:p.x+12*z,y:p.y-66*z},{x:p.x,y:p.y-50*z},{x:p.x-12*z,y:p.y-66*z}],'#ffe4a0');text(c,'WORKSHOP',p.x,p.y-91*z,10);});}}
  for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const item of g[key]||[]){if(item.got||(kind!=='item'&&!s.pickupVisible(item)))continue;add(item.x,item.y,(p,z)=>bridge.reward(c,item,kind,p,z));}
  for(const h of g.hazards||[])if(!h.defeated)add(h.x,h.y,(p,z)=>bridge.enemy(c,h,p,z));
@@ -76,14 +83,21 @@ function render(c,dt){if(!bridge)return false;const s=bridge.state();if(!s.g||![
  for(const p of [...(g.proj||[]),...(g.shots||[]),...(g.challenge?.bullet||g.arena?.orbs||[])]){const q=project(p.x,p.y,1.1),v=project(p.x+(p.vx||p.tx-p.sx||1),p.y+(p.vy||p.ty-p.sy||0),1.1);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:v.x-q.x,vy:v.y-q.y,r:(p.r||10)*view.zoom},clock);}
  for(const fx of g.weaponFX||[]){const p=project(fx.x,fx.y,1.1),points=fx.points?.map(p=>project(p.x,p.y,1.1));window.FishmanWeaponVisuals?.effect?.(c,{...fx,x:p.x,y:p.y,radius:fx.radius*view.zoom,points},clock);}
  for(const p of s.particles||[]){const q=project(p.x,p.y,.6);c.fillStyle=p.color||'#99efff';c.globalAlpha=clamp(p.life*2,0,1);c.fillRect(q.x,q.y,Math.max(1,p.r*view.zoom),Math.max(1,p.r*view.zoom));}c.globalAlpha=1;
- c.fillStyle='#06172ee8';c.fillRect(16,12,968,79);c.textAlign='left';c.font='800 16px system-ui';c.fillStyle='#d9fbff';c.fillText(s.chapter||'FISHMAN',32,36);c.font='700 12px system-ui';c.fillStyle='#67eaff';c.fillText('WALK THE PHOTON PATHWAYS · ZONES '+(g.checkpointIndex+1||1)+'/4',32,58);
+ c.fillStyle='#06172ee8';c.fillRect(16,12,968,79);c.textAlign='left';c.font='800 16px system-ui';c.fillStyle='#d9fbff';c.fillText(s.chapter||'FISHMAN',32,36);c.font='700 12px system-ui';c.fillStyle='#67eaff';c.fillText(b.name.toUpperCase()+' · ZONES '+(g.checkpointIndex+1||1)+'/4',32,58);
  c.textAlign='right';c.fillStyle='#ffd2dd';c.fillText('♥ '+Math.ceil(g.hp)+' / '+g.maxHp+'    LIVES '+g.lives,968,35);c.fillStyle='#ffe4a6';c.fillText(g.challenge?g.challenge.def.name:g.arena?'MCTREEFACE · THREE TRIALS':'OBJECTIVES '+g.collect+' / '+g.total,968,58);
  if(boss){const hp=boss.hp??g.boss,max=boss.maxHp||s.bossMax;c.fillStyle='#452853';c.fillRect(255,73,490,7);c.fillStyle='#ec8cff';c.fillRect(255,73,490*hp/max,7);}
  c.fillStyle='#06172eeb';c.fillRect(16,565,968,43);text(c,s.objective||'Aim, fire and dodge the warning lanes',500,591,13);if(s.toast){c.fillStyle='#0c345bdd';c.fillRect(100,103,800,31);text(c,s.toast,500,124,11,'#e1fff2');}
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Pathway 3D · compatibility';
  c.restore();return true;
 }
-function build3D(T,parent,mesh,s,sx,sz){const r=ensure(s),col=palette[s.level];if(r.arena)return;for(const seg of r.segments){const a={x:sx(seg.a.x),z:sz(seg.a.y)},b={x:sx(seg.b.x),z:sz(seg.b.y)},dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),w=seg.width/28;const deck=mesh(parent,'box',col[0],(a.x+b.x)/2,-.8,(a.z+b.z)/2,len+.15,1.6,w);deck.rotation.y=-Math.atan2(dz,dx);for(const side of [-1,1]){const nx=-dz/(len||1)*w/2*side,nz=dx/(len||1)*w/2*side;const rail=mesh(parent,'box',col[2],(a.x+b.x)/2+nx,.08,(a.z+b.z)/2+nz,len,.08,.08,true);rail.rotation.y=deck.rotation.y;}}
- for(const p of r.pads){mesh(parent,'cylinder',col[0],sx(p.x),-.8,sz(p.y),p.rx/28,1.6,p.ry/28);const ring=mesh(parent,'ring',col[2],sx(p.x),.04,sz(p.y),p.rx/29,p.ry/29,1,true);ring.rotation.x=-Math.PI/2;}}
+function build3D(T,parent,mesh,s,sx,sz){const r=ensure(s),b=window.FishmanPicturedWorlds?.theme(s.level)||{stone:'#e3dfd3',side:'#9ba3a0',gold:'#d4b674'};if(r.arena)return;
+ const polygons=[...r.segments.map(seg=>segmentCorners(seg)),...r.pads.map(p=>circleCorners(p.x,p.y,p.rx,24))],tops=[],sides=[];
+ const v=(p,y)=>[sx(p.x),y,sz(p.y)],tri=(a,b,c,list)=>list.push(...a,...b,...c);
+ for(const poly of polygons){for(let i=1;i<poly.length-1;i++)tri(v(poly[0],0),v(poly[i],0),v(poly[i+1],0),tops);for(let i=0;i<poly.length;i++){const j=(i+1)%poly.length;tri(v(poly[i],0),v(poly[i],-1.6),v(poly[j],0),sides);tri(v(poly[j],0),v(poly[i],-1.6),v(poly[j],-1.6),sides);}}
+ for(const [vertices,color] of [[tops,b.stone],[sides,b.side]]){const part=mesh(parent,'box',color);const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();part.geometry=geometry;part.material.side=T.DoubleSide;part.userData.ownedGeometry=true;}
+ const span=(a,d,h,wide,color)=>{const dx=sx(d.x)-sx(a.x),dz=sz(d.y)-sz(a.y),m=mesh(parent,'box',color,(sx(a.x)+sx(d.x))/2,h,(sz(a.y)+sz(d.y))/2,Math.hypot(dx,dz),.09,wide);m.rotation.y=-Math.atan2(dz,dx);};
+ for(const [a,d] of r.edges){span(a,d,.08,.23,b.gold);span(a,d,.75,.12,b.gold);mesh(parent,'box',b.stone,sx(a.x),.38,sz(a.y),.16,.76,.16);}
+ for(let i=0;i<r.segments.length;i++){const seg=r.segments[i];if(seg.width!==245)continue;const corners=segmentCorners(seg,10);span(corners[0],corners[3],.012,.025,b.side);if(i%3===0)for(const side of [-1,1])mesh(parent,'cylinder',b.side,sx(seg.a.x),-2.2,sz(seg.a.y+side*75),.36,4.4,.36);}
+}
 window.FishmanPathways={make,nearest,ensure,constrain,project,inverse,screenMove,render,build3D,get active(){return fallback;},attach(b){bridge=b;const motion=window.FishmanHeroMotionV35,step=motion.step;motion.step=function(p,...args){const from={x:p.x,y:p.y};step(p,...args);const s=bridge.state();if(s.scene==='playing')constrain(p,s,from);};},sync(){if(!bridge)return;const s=bridge.state();if(s.scene!=='playing'||!s.g)return;for(const p of s.players)constrain(p,s);for(const h of s.g.hazards||[])if(!h.defeated)constrain(h,s);}};
 })();
