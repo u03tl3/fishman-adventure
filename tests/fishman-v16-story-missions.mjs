@@ -23,8 +23,8 @@ for(const difficulty of ['classic','expert','nightmare'])for(const level of chap
  assert.equal(core.g.runLength,old.g.runLength*1.5);assert.equal(core.g.total,old.g.total);
  assert.deepEqual(JSON.parse(JSON.stringify(core.g.items)).map(i=>({...i,x:i.x/1.5})),JSON.parse(JSON.stringify(old.g.items)),`v16 item positions and types: ${difficulty}/${level}/${wave}`);
  assert.equal(core.g.adventureMission,null);assert.equal(core.g.storyRules,'v16');
- for(let zone=0;zone<4;zone++)assert.ok(core.g.hazards.filter(h=>Math.floor(h.bx/1500)===zone).length<=(core.hardMode?3:2),'roaming enemy cap');
- assert.ok(core.g.hazards.length<=old.g.hazards.length,'the roomier version cannot add enemies');
+ for(let zone=0;zone<4;zone++)assert.ok(core.g.hazards.filter(h=>Math.floor(h.bx/1500)===zone).length<=(core.hardMode?2:1),'roaming enemy cap');
+ assert.ok(core.g.hazards.length<=Math.max(old.g.hazards.length,4),'gentle guards in the lab/library; other chapters retain reduced enemy counts');
  if(core.hardMode)assert.equal(core.g.timer,old.g.timer*1.5,'more travel time for the longer run');
  layouts++;
  const initial=JSON.parse(JSON.stringify(core.g));
@@ -64,8 +64,35 @@ for(const legacy of [true,false]){
 // Existing 4,000-unit checkpoints migrate once, retaining pickups and all party positions.
 core.hardMode=false;core.g={...fresh(),runLength:4000,storyRules:'v16',x:1100,timer:60,maxTimer:90,items:[{x:1200,y:300,got:true,key:'kept',claimedBy:{p1:true}}],hazards:[{enemyId:1,x:300,bx:300,y:300,hunter:true},{enemyId:2,x:550,bx:550,y:300},{enemyId:3,x:800,bx:800,y:300}],weaponPickups:[{x:3790,y:400,type:'gold',got:false}],checkpointState:{x:1085,items:[{x:1200,y:300,got:true}],hazards:[],timer:60}};
 core.g.enemyBlueprints=[core.g.hazards.map(h=>({...h})),[],[],[]];const party=[null,{x:1150,y:410}];
-assert.equal(core.spaceFutureStage(party,true),true);assert.equal(core.g.runLength,6000);assert.equal(core.g.x,1650);assert.equal(party[1].x,1725);assert.equal(core.g.items[0].x,1800);assert.equal(core.g.items[0].got,true);assert.equal(core.g.items[0].claimedBy.p1,true);assert.equal(core.g.weaponPickups[0].x,5685);assert.equal(core.g.timer,90);assert.equal(core.g.checkpointState.x,1627.5);assert.equal(core.g.hazards.length,2);assert.ok(core.g.hazards.some(h=>h.hunter),'named tracker reward remains');
+assert.equal(core.spaceFutureStage(party,true),true);assert.equal(core.g.runLength,6000);assert.equal(core.g.x,1650);assert.equal(party[1].x,1725);assert.equal(core.g.items[0].x,1800);assert.equal(core.g.items[0].got,true);assert.equal(core.g.items[0].claimedBy.p1,true);assert.equal(core.g.weaponPickups[0].x,5685);assert.equal(core.g.timer,90);assert.equal(core.g.checkpointState.x,1627.5);assert.equal(core.g.hazards.length,1);assert.ok(core.g.hazards.some(h=>h.hunter),'named tracker reward remains');
 assert.equal(core.spaceFutureStage(party,true),false);assert.equal(core.g.x,1650,'migration is idempotent');
 assert.ok(!fn(src,'tick').includes('setupSub(1)'),'walking near the dock must not bypass passes or B');
 assert.ok(fn(src,'setupDungeonRoom').includes('FishmanAdventureV35.create'),'optional workshop dungeons retained');
 console.log(`PASS: ${layouts} V16 mission sequences match the original across 50% longer zones; ${seatRuns} all-player mission completions and exits; submarine capture/pass/cell requirements; city B interactions; checkpoints and old-save migration.`);
+// The ten picture cards launch playable mission scenes, never empty walking demos.
+const missionScenes=make(src);missionScenes.clearAllInput=()=>{};missionScenes.localWorld=null;missionScenes.localWave=0;missionScenes.localArena=false;missionScenes.localCount=4;
+missionScenes.window.FishmanPicturePaths={enabled:s=>!!s.g&&!s.g.challenge&&!s.g.arena&&!s.g.dungeon&&s.scene==='playing',spawn(p,slot,g){p.x=g.x+slot*100;p.y=350}};
+missionScenes.localCreate=slot=>({...fresh(),hero:['fish','kai','roxy','humpty'][slot],localLevel:missionScenes.level});
+missionScenes.partyActors=()=>[missionScenes.g,...missionScenes.localTeam.slice(1)];
+missionScenes.start=()=>{missionScenes.g=fresh();if(missionScenes.level===4)missionScenes.g.arena={phase:0};else if(missionScenes.level===9)missionScenes.g.challenge={final:true};else (missionScenes.level===5?missionScenes.setupSub:missionScenes.setupArea)(0)};
+vm.runInContext(['startPictureLevel','continuePicturePart','finishPicturePart'].map(n=>fn(src,n)).join('\n'),missionScenes);
+let transitions=0;
+for(let chapter=0;chapter<10;chapter++)for(let seat=0;seat<4;seat++){
+ missionScenes.startPictureLevel(chapter);const m=missionScenes.g;
+ assert.equal(m.pictureLevel??missionScenes.level,chapter,'each card uses its own scene');
+ assert.ok(m.items.length>0&&m.total>0,'every scene has mission objectives');assert.ok(m.hazards.length>0,'every approach/level has enemies');assert.equal(m.runLength,6000);assert.equal(m.pictureWalk,undefined,'mission simulation cannot be bypassed');
+ const gate=missionScenes.worldGate(),actor=missionScenes.partyActors()[seat];actor.x=gate.x;actor.y=gate.y;
+ assert.equal(missionScenes.continuePicturePart(),false,'locked gate cannot skip unfinished mission');assert.equal(missionScenes.g,m);
+ m.collect=m.total;if(chapter===5)m.captured=true;
+ assert.equal(missionScenes.continuePicturePart(),true,'every local player can enter an open exit');
+ assert.equal(missionScenes.g.weapon,'rapid','part transitions retain the weapon');
+ if(chapter===4)assert.ok(missionScenes.g.arena,'Three Trials approach enters original boss');
+ else if(chapter===9)assert.ok(missionScenes.g.challenge.final,'castle approach enters original gauntlet');
+ else {
+  assert.equal(missionScenes.g.wave,1,'part two mission starts');assert.equal(missionScenes.g.collect,0);assert.ok(missionScenes.g.items.length);assert.equal(missionScenes.g.checkpointIndex,0);
+  missionScenes.g.collect=missionScenes.g.total;missionScenes.g.captured=true;const gate2=missionScenes.worldGate(),p=missionScenes.partyActors()[seat];p.x=gate2.x;p.y=gate2.y;
+  assert.equal(missionScenes.continuePicturePart(),true);assert.equal(missionScenes.bossIndex,chapter);
+ }
+ transitions++;
+}
+console.log(`PASS ${transitions} picture-scene launches: all ten chapters have enemies, missions and checkpoints; every player can enter completed-part exits; both boss approaches enter the original fights.`);

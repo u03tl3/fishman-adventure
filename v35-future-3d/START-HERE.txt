@@ -1,3 +1,16 @@
+PICTURE MISSION SCENES — 30 DECEMBER 2026
+Ten chapter pictures form the actual walkable level scenes. Four are the
+supplied pictures; six new environments extend the same futuristic look.
+The original V16 missions, enemies, weapons, tracker rewards and checkpoint
+saves run on the painted paths. Regular chapters have two parts, each with
+four checkpoint zones. Completing the mission opens the route into the next
+part and then the original chapter boss. The Three Trials and final gauntlet
+have picture-path approaches with enemies, keys and checkpoints before battle.
+Any living local player can enter an open exit to carry the whole party onward.
+A fires; B interacts; S uses the hero skill. Weapons change only through pickups.
+Easy mode has one enemy per zone; harder modes have two. All 1–4 controllers
+retain the independent pointer and immediate-release movement fixes.
+
 FISHMAN — V35 FUTURE 3D
 
 PLAY
@@ -213,15 +226,11 @@ towers, columns and crystal plants. The Canvas view draws the same paths
 and places the scenery as separate world objects with depth sorting.
 This retains four-player controls, pickup-only weapons and fewer enemies.
 
-EXACT PICTURE PATHWAYS — BUILD 20261230-r12
-Choose one of the four picture cards on the menu. Each complete supplied
-picture is a level, with a collision route traced along the road inside it.
-Characters stand on that road and shrink with the picture's perspective.
-Walk to the highlighted exit and press B to enter the next picture. These
-four quiet walking levels have no enemy crowds or collection requirement.
-Weapons and skills still work, and each picture contains a weapon pickup.
-The V35 story and boss modes remain available in the expandable menu.
-Picture walks never overwrite the existing story checkpoint.
+EXACT PICTURE PATHWAYS — BUILD 20261230-r13
+Choose any of the ten chapter scene cards. Each painting has a collision
+route traced on its visible road. The scenes now run real V16 missions,
+checkpoint saves, enemies, tracker rewards and the original boss progression.
+Finish every objective to open an exit; entering it continues the adventure.
 
 Controller fixes: independent MOVE/AIM pointers; matching-finger release;
 window release fallback; reset on pause, lost focus and hidden page; no
