@@ -30,3 +30,13 @@ let moves=0;for(let cell=0;cell<P.levels.length;cell++)for(const x of [400,1400,
  const p={x,y,hero:'roxy'},s={g:{runLength:6000,pictureLevel:cell},scene:'playing'};const a=P.project(p.x,p.y,0,s),v=P.screenMove(dx,dy,p,s);P.move(p,v.x,v.y,.025,252,s);const b=P.project(p.x,p.y,0,s);assert.ok((b.x-a.x)*dx+(b.y-a.y)*dy>=-.00001,'edge contact never reverses movement');const stop={x:p.x,y:p.y};P.move(p,0,0,.033,252,s);assert.equal(p.x,stop.x);assert.equal(p.y,stop.y);assert.equal(p.motionVX,0);moves++;
 }
 console.log(`PASS ${moves} movement integrations: edge sliding never reverses input and release stops immediately.`);
+let visible=0;
+const hallCanvas=createCanvas(1000,620),hallCtx=hallCanvas.getContext('2d');
+for(const level of [0,1,2,3,5,6,7,8])for(const x of [180,750,2230,3750,5250,5870]){
+ const g={x,y:350,wave:1,runLength:6000};s={g,level,players:[g],scene:'playing'};
+ P.render(hallCtx,.01,{state:()=>s,player(ctx,p,q,z){
+  const a=ctx.getTransform(),px=q.x*a.a+a.e,py=q.y*a.d+a.f,w=P.aimAt(px,py,g,s);
+  assert.ok(px>=0&&px<=1000&&py>0&&py<620);assert.ok(Math.hypot(w.x-g.x,w.y-g.y)<.05);visible++;
+ }});
+}
+assert.equal(visible,48);console.log('PASS 48 indoor positions, visible hero and camera-relative aim.');

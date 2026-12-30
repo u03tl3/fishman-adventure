@@ -1712,7 +1712,7 @@ class Workshop{
    el.classList.toggle('chosen',this.held<0&&k===marker);el.classList.toggle('dry',n<=0);
    el.querySelector('span').textContent=n;el.setAttribute('aria-label',parts[k][0]+', '+n+' available')
   }
-  this.find('#supply').textContent=this.g.s.tech.found.length+' found';
+  this.find('#supply').textContent='All parts available';
   this.find('#wkMode').textContent=a.arms.length+' / 48';
   for(let j=0;j<25;j++){
    const index=j+25*this.deck,q=this.by('cell'+j),v=d.grid[index],k=kind(v),other=kind(d.grid[j+25*(1-this.deck)]);
@@ -1982,7 +1982,7 @@ function open(){
  const players=api.state().players;
  let raw;try{raw=JSON.parse(localStorage.getItem('fishmanBay1'))}catch{}
  const data=tech.clean(raw),save=()=>{try{localStorage.setItem('fishmanBay1',JSON.stringify(data))}catch{}};
- const party=players.map((p,id)=>{if(p.craft)data.slots[id].grid=p.craft.slice();return {id,kind:p.hero}});
+ const party=players.map((p,id)=>{if(p.craft&&!raw?.slots?.[id])data.slots[id].grid=p.craft.slice();return {id,kind:p.hero}});
  const game={s:{tech:data},party,loadRig(p,grid,pack,active){
  const slot=data.slots[p.id];if(!tech.validGrid(grid,tech.stock(data)))return false;
  if(active&&!api.install(p.id+1,grid).ok)return false;

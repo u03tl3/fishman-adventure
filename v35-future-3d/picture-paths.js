@@ -105,21 +105,21 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
    label(c,'0'+(i+1)+'   ›',i*1000+900,323,24,'#cfffff');
   }
  }else c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
- const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x<-90||q.x>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,q.z)});};
+ const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x*k+ox<-90||q.x*k+ox>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,q.z)});};
  // Only nearby rewards are shown: distant labels must not cover the picture.
  const near=x=>ps.some(p=>Math.abs(p.x-x)<(room?1150:800));
  for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;add(it.x,it.y,(q,z)=>b.reward(c,it,kind,q,z));}
  for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>b.enemy(c,h,q,z));
  for(let mark=1;mark<4;mark++){
-  const x=mark*(g.zoneWidth||1500)+85,q=project(x,350,0,s),on=mark<=(g.checkpointIndex||0),r=Math.max(6,15*q.z);
+  const x=mark*(g.zoneWidth||1500)+85,q=project(x,350,0,s),on=mark<=(g.checkpointIndex||0),r=Math.max(6/k,15*q.z);
   c.strokeStyle=on?'#97ffc6':'#ffe19b';c.fillStyle=on?'#133e35cc':'#3e381fcc';c.lineWidth=2;c.beginPath();c.ellipse(q.x,q.y,r,r*.4,0,0,7);c.fill();c.stroke();
-  c.beginPath();c.moveTo(q.x,q.y-7);c.lineTo(q.x,q.y-22);c.stroke();label(c,'CP '+mark+(on?' ✓':''),q.x,q.y-27,10,on?'#aeffca':'#ffe4a3');
+  c.beginPath();c.moveTo(q.x,q.y-7/k);c.lineTo(q.x,q.y-22/k);c.stroke();label(c,'CP '+mark+(on?' ✓':''),q.x,q.y-27/k,10/k,on?'#aeffca':'#ffe4a3');
  }
  const exit=project(s.gate?.x??length-160,s.gate?.y??350,0,s),ready=s.gateReady;
  c.strokeStyle=ready?'#b8ffff':'#ffd78b';c.lineWidth=2;c.shadowBlur=15;c.shadowColor=c.strokeStyle;c.beginPath();c.ellipse(exit.x,exit.y,Math.max(9,exit.z*25),Math.max(4,exit.z*10),0,0,Math.PI*2);c.stroke();c.shadowBlur=0;
- label(c,ready?'PATH OPEN →':'FINISH THE MISSION',exit.x,exit.y-22,11);
- label(c,Number.isInteger(g.pictureBossApproach)||g.wave===1?'BOSS ENTRANCE':'CONTINUE TO PART 2',exit.x,exit.y-36,10,'#cffff3');
- for(const [i,p] of ps.entries())add(p.x,p.y,(q,z)=>{b.player(c,p,q,z);label(c,'P'+(i+1),q.x,q.y-68*z,Math.max(9,12*z),['#a4fff2','#ffe2a6','#f4beff','#aecfff'][i]);},p.jumpHeight||0);
+ label(c,ready?'PATH OPEN →':'FINISH THE MISSION',exit.x,exit.y-22/k,11/k);
+ label(c,Number.isInteger(g.pictureBossApproach)||g.wave===1?'BOSS ENTRANCE':'CONTINUE TO PART 2',exit.x,exit.y-36/k,10/k,'#cffff3');
+ for(const [i,p] of ps.entries())add(p.x,p.y,(q,z)=>{b.player(c,p,q,z);label(c,'P'+(i+1),q.x,q.y-68*z,Math.max(9/k,12*z),['#a4fff2','#ffe2a6','#f4beff','#aecfff'][i]);},p.jumpHeight||0);
  queue.sort((a,b)=>a.depth-b.depth);for(const q of queue)q.draw();
  for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*q.z)},clock);}
  for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*q.z,points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
