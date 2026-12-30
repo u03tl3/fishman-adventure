@@ -2004,9 +2004,9 @@ function stats(grid){
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
 <script src="future-armory.js?build=20261229-r5"></script>
-<script src="pictured-worlds.js?build=20261230-r13"></script>
-<script src="picture-paths.js?build=20261230-r13"></script>
-<script src="future-pathways.js?build=20261230-r13"></script>
+<script src="pictured-worlds.js?build=20261230-r14"></script>
+<script src="picture-paths.js?build=20261230-r14"></script>
+<script src="future-pathways.js?build=20261230-r14"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -4946,8 +4946,8 @@ workshopFrame();const dt=Math.min(.033,((now-last)||16)/1000);last=now;pollXboxC
   showScreen('<span class="tag">ADVENTURE PAUSED SAFELY</span><h1>Let’s get you playing</h1><p>A game or graphics error interrupted the adventure. Your saved checkpoints are kept.</p><div class="buttonrow"><button class="primary" data-do="retry">Retry checkpoint</button><button class="secondary" data-do="menu">Main menu</button><a class="secondary" href="?view=classic">Compatibility mode</a></div>');
  }finally{requestAnimationFrame(drawFrame);}
 }
-function startPictureLevel(index=0){
- index=clamp(Math.trunc(index)||0,0,9);clearAllInput();level=index===4||index===9?8:index;start(0);
+function startPictureLevel(index=0,remainingLives=null){
+ index=clamp(Math.trunc(index)||0,0,9);clearAllInput();level=index===4||index===9?8:index;start(0,remainingLives);
  if(index===4||index===9){g.pictureLevel=index;g.pictureBossApproach=index;g.items.forEach(it=>it.type='crystal');}
  localPrepare();saveExpedition(true);
  say('PART 1 · Complete the mission along this path. Checkpoints save your progress.',4);
@@ -4964,7 +4964,7 @@ function finishPicturePart(){
  if(g.wave===0){if(level===5)setupSub(1);else setupArea(1);localPrepare();g.pictureFade=.65;saveExpedition(true);return;}
  startChapterArena(false,level);localPrepare();
 }
-function command(doit){if(net()?.role==='guest')return;frameFaulted=false;if(doit==='saved'){resumeExpedition();return;}switch(doit){case 'continue':intro(Math.max(0,unlock-1));break;case 'new':intro(0);break;case 'boss':intro(4);break;case 'submarine':intro(5);break;case 'bonus':intro(6);break;case 'play':startPictureLevel(level);break;case 'retry':if(g?.lives>0&&g.challenge)reviveArena();else if(g?.lives>0&&g.checkpointState)restoreRunCheckpoint();else if(g?.lives>0)start(g.wave||0,g.lives);else start(0);break;case 'next':intro(Math.min(N-1,level+1));break;case 'menu':menu();break;case 'difficulty':difficulty=difficulty==='classic'?'expert':difficulty==='expert'?'nightmare':'classic';hardMode=difficulty!=='classic';try{localStorage.setItem('fishmanDifficulty',difficulty);}catch{}menu();break;case 'resume':pause();break;}}
+function command(doit){if(net()?.role==='guest')return;frameFaulted=false;if(doit==='saved'){resumeExpedition();return;}switch(doit){case 'continue':intro(Math.max(0,unlock-1));break;case 'new':intro(0);break;case 'boss':intro(4);break;case 'submarine':intro(5);break;case 'bonus':intro(6);break;case 'play':startPictureLevel(level);break;case 'retry':if(Number.isInteger(g?.pictureBossApproach)&&!g.checkpointState){startPictureLevel(g.pictureBossApproach,g.lives>0?g.lives:null);}else if(g?.lives>0&&g.challenge)reviveArena();else if(g?.lives>0&&g.checkpointState)restoreRunCheckpoint();else if(g?.lives>0)start(g.wave||0,g.lives);else start(0);break;case 'next':intro(Math.min(N-1,level+1));break;case 'menu':menu();break;case 'difficulty':difficulty=difficulty==='classic'?'expert':difficulty==='expert'?'nightmare':'classic';hardMode=difficulty!=='classic';try{localStorage.setItem('fishmanDifficulty',difficulty);}catch{}menu();break;case 'resume':pause();break;}}
 screen.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.picture!==undefined)startPictureLevel(+b.dataset.picture);else if(b.dataset.do)command(b.dataset.do);else if(b.dataset.start!==undefined)intro(+b.dataset.start);else if(b.dataset.diff){difficulty=b.dataset.diff;hardMode=difficulty!=='classic';try{localStorage.setItem('fishmanDifficulty',difficulty);}catch{}menu();}});
 document.getElementById('menuBtn').addEventListener('click',()=>{if(net()?.role==='guest'){document.getElementById('mpOpen').click();return;}scene==='playing'?pause():menu();});document.getElementById('soundBtn').addEventListener('click',e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'♫ Music: On':'♫ Music: Off';if(soundOn)sfx('collect');window.FishmanMusic?.toggle(soundOn,{scene,level,difficulty});});
 switchEl.addEventListener('click',e=>{const b=e.target.closest('button[data-hero]');if(b)switchHero(b.dataset.hero);});

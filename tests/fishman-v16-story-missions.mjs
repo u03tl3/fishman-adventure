@@ -96,3 +96,8 @@ for(let chapter=0;chapter<10;chapter++)for(let seat=0;seat<4;seat++){
  transitions++;
 }
 console.log(`PASS ${transitions} picture-scene launches: all ten chapters have enemies, missions and checkpoints; every player can enter completed-part exits; both boss approaches enter the original fights.`);
+
+// A death before the first boss-path checkpoint must retry that approach, not chapter 9.
+vm.runInContext(fn(src,'command'),missionScenes);
+for(const chapter of [4,9]){missionScenes.startPictureLevel(chapter);missionScenes.g.lives=2;missionScenes.g.checkpointState=null;missionScenes.command('retry');assert.equal(missionScenes.g.pictureLevel,chapter);assert.equal(missionScenes.g.pictureBossApproach,chapter);assert.ok(missionScenes.g.items.length&&missionScenes.g.hazards.length);}
+console.log('PASS: early retries retain both boss approach scenes and their missions.');
