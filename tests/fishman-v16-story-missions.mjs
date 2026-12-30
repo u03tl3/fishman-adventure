@@ -44,6 +44,7 @@ for(const difficulty of ['classic','expert','nightmare'])for(const level of chap
   // Teammate interactions must never run a transition while P1 fields are swapped.
   if(seat>1){move(gate.x,gate.y);act(()=>core.interact());assert.equal(core.g.wave,wave);assert.equal(core.bossIndex,null);}
   core.g.exitConfirmUntil=0;core.g.x=gate.x;core.g.y=gate.y;core.interact();assert.equal(core.g.wave,wave);assert.equal(core.bossIndex,null,'first P1 B confirms exit');core.interact();
+  assert.equal(core.g.weapon,'rapid','B exits keep the equipped weapon');
   if(wave===0){assert.equal(core.g.wave,1);assert.equal(core.g.collect,0);assert.equal(core.g.adventureMission,null);assert.equal(core.g.x,level===5?167:116);}else assert.equal(core.bossIndex,level);
   seatRuns++;
  }

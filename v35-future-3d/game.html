@@ -403,7 +403,7 @@ html.local-coop #localControllerBoard{display:grid!important;grid-template-colum
   <div class="stick-unit"><div id="joystick" class="stick-base" role="group" tabindex="0" aria-label="Move: drag the thumbstick in any direction"><div class="stick-arrows" aria-hidden="true"><span class="up">▲</span><span class="left">◀</span><span class="right">▶</span><span class="down">▼</span></div><div id="stickKnob" class="stick-knob"><span class="stick-grip"></span></div></div><span class="stick-caption">LEFT STICK<small>Slide your thumb<br>to move freely</small></span></div>
   <div class="touch-right" aria-label="Right joystick aims and fires">
   <div id="aimStick" class="stick-base aim-stick" role="group" tabindex="0" aria-label="Right thumbstick: aim and shoot in any direction"><div class="stick-arrows" aria-hidden="true"><span class="up">▲</span><span class="left">◀</span><span class="right">▶</span><span class="down">▼</span></div><div id="aimKnob" class="stick-knob"><span class="stick-grip"></span></div><span class="aim-mark">AIM · FIRE</span></div>
-  <div class="action-pair"><button class="joy-button" data-key="interact" aria-label="B button: use or dodge"><span class="button-letter">B</span><span class="button-name">USE</span></button><button class="joy-button action" data-key="action" aria-label="A button: fire toward target"><span class="button-letter">A</span><span class="button-name">FIRE</span></button><button class="joy-button skill-action" data-key="skill" id="skillBtn" aria-label="S button: special skill"><span class="button-letter">S</span><span class="button-name" id="skillName">SKILL</span><span id="skillCooldown" class="skill-cooldown"></span></button><button class="joy-button weapon-action" data-key="weapon" aria-label="Player 1 switch weapon"><span class="button-letter">W</span><span class="button-name">SWAP</span></button></div>
+  <div class="action-pair"><button class="joy-button" data-key="interact" aria-label="B button: use or dodge"><span class="button-letter">B</span><span class="button-name">USE</span></button><button class="joy-button action" data-key="action" aria-label="A button: fire toward target"><span class="button-letter">A</span><span class="button-name">FIRE</span></button><button class="joy-button skill-action" data-key="skill" id="skillBtn" aria-label="S button: special skill"><span class="button-letter">S</span><span class="button-name" id="skillName">SKILL</span><span id="skillCooldown" class="skill-cooldown"></span></button><button class="joy-button weapon-action" data-key="weapon" aria-label="Player 1 weapon details"><span class="button-letter">W</span><span class="button-name">INFO</span></button></div>
  </div>
  </div>
  <div class="under"><p>For the easiest play, turn your phone sideways. Left stick = move · Hold A = attack · B = interact · Keyboard controls also work.</p><div class="keys"><span class="key">W A S D / ↑ ↓ ← →</span><span class="key">SPACE Power</span><span class="key">E Interact</span><span class="key">1 2 3 Swap hero</span><span class="key">P Pause</span></div></div>
@@ -2000,7 +2000,7 @@ function stats(grid){
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
 <script src="future-armory.js?build=20261229-r5"></script>
-<script src="future-pathways.js?build=20261230-r8"></script>
+<script src="future-pathways.js?build=20261230-r9"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2615,7 +2615,7 @@ function freshWeaponState(){return {weapon:'basic',weaponLevels:{basic:1,rapid:1
 function ensureWeaponState(player=g){if(!player)return;const b=freshWeaponState();for(const key of Object.keys(b))if(player[key]===undefined)player[key]=b[key];}
 function persistWeaponProgress(player){if(!player||player!==g||net()?.role==='guest'||coopAimOverride!==null)return;
   progress.weaponLevels={...player.weaponLevels};progress.weaponsOwned=[...player.weaponsOwned];progress.activeWeapon=player.weapon;saveProgress();}
-function cycleWeapon(){if(scene!=='playing'||!g)return;if(net()?.role==='guest'){net()?.sendAction?.('weapon');return;}ensureWeaponState();const a=g.weaponsOwned,i=a.indexOf(g.weapon);g.weapon=a[(i+1)%a.length]||'basic';g.cool=0;persistWeaponProgress(g);say(WEAPON_LABEL[g.weapon]+' Lv.'+g.weaponLevels[g.weapon]+' · '+WEAPON_POWER_INFO[g.weapon],2.8);sfx('collect');}
+function cycleWeapon(){if(scene!=='playing'||!g)return;ensureWeaponState();say(WEAPON_LABEL[g.weapon]+' Lv.'+g.weaponLevels[g.weapon]+' · Find a different weapon pickup to change weapons.',2.8);}
 function upgradeWeapon(player,reason='STAR BONUS'){
  ensureWeaponState(player);
  const key=player.weapon||'basic',was=player.weaponLevels[key]||1;
@@ -2628,10 +2628,10 @@ function upgradeWeapon(player,reason='STAR BONUS'){
 }
 function penalizeWeapon(player=g){if(!player)return;ensureWeaponState(player);if(player.weaponShield>0)return;
  const key=player.weapon;if(key==='basic')return;const was=player.weaponLevels[key]||1;
- if(was>1){player.weaponLevels[key]=was-1;if(player===g&&coopAimOverride===null)say('⚠ POWER DOWN! '+WEAPON_LABEL[key]+' Lv.'+(was-1),2.2);}
- else{player.weaponsOwned=player.weaponsOwned.filter(w=>w!==key);player.weapon='basic';if(player===g&&coopAimOverride===null)say('⚠ WEAPON LOST! PICK UP TO RECLAIM',2.4);}
- persistWeaponProgress(player);
+ if(was>1){player.weaponLevels[key]=was-1;if(player===g&&coopAimOverride===null)say('⚠ POWER DOWN! '+WEAPON_LABEL[key]+' Lv.'+(was-1),2.2);persistWeaponProgress(player);}
+ // Taking damage never removes or replaces the equipped weapon.
 }
+
 function createWeaponDrops(){if(!g)return;ensureWeaponState();g.weaponPickups=[];
  if(!g.runLength&&!g.challenge&&level===4){g.weaponPickups=[{x:205,y:260,key:'naughty-rapid',type:'rapid',got:false},{x:310,y:455,key:'naughty-charge',type:'charge',got:false},{x:445,y:280,key:'naughty-electric',type:'electric',got:false}];}
  if(g.runLength){const arr=['rapid','spread','charge','homing','electric','shield','gold'];for(let i=0;i<arr.length;i++){
@@ -2693,10 +2693,10 @@ function menu(){scene='menu';g=null;cameraX=0;particles=[];toastLife=0;switchEl.
  const picks=chapters.map((ch,i)=>`<button class="chapterpick" data-start="${i}" ${i>=unlock?'disabled':''}><b>${i<unlock?'CHAPTER '+(i+1):'🔒 LOCKED'}</b><span>${ch.icon} ${ch.short}</span></button>`).join('');
  const rule=difficulty==='nightmare'?'☠ NIGHTMARE · 3 hearts in stages, 5 boss hearts, frantic volleys, extra trackers, fastest attacks and limited time.':difficulty==='expert'?'⚔ HERO · 6 items per zone, chasers, tighter dodge timing, 7 boss hearts and timed objectives.':'🌟 EASY · 4 items per zone, longer warnings, extra hearts, forgiving attacks and no boss timer.';
  const diffButtons=[['classic','🌟 EASY','Gentle · learn'],['expert','⚔ HERO','Tough · tactical'],['nightmare','☠ NIGHTMARE','Brutal · intense']].map(([key,name,desc])=>`<button class="diff-card ${difficulty===key?'active':''}" data-diff="${key}" aria-pressed="${difficulty===key}"><strong>${name}</strong><small>${desc}</small></button>`).join('');
- showScreen(`<span class="tag">V35 STORY · FULL 3D CAMERA · 1–4 PLAYERS · FISHMAN WORKSHOP</span><h1><span>FISHMAN</span><br>THE UNDERWATER<br>ADVENTURE</h1><p>${rule}<br>Walk connected futuristic pathways through ten chapters, with V16 missions, original character artwork, abilities and tracker rewards. Visit Fishman’s workshop at checkpoints to tune each player’s equipment and enter optional three-room dungeons. Jump with Z / Xbox LT. Face a different boss every chapter, then all nine in the final arena. McTreeFace still has his three boss forms. LEFT STICK moves; RIGHT STICK aims. Hold RT to fire on Xbox controllers. Your health resets when you revive, using one of your limited lives. On touch, A attacks and B interacts/dodges. Xbox controller: A interacts/dodges, B switches weapon, X uses special skill, Y switches hero, RT fires, and Menu pauses. Collect ★ stars and character food! Tilt your phone sideways for Joy-Con-style play.</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A USE · B WEAPON · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p>`);
+ showScreen(`<span class="tag">V35 STORY · FULL 3D CAMERA · 1–4 PLAYERS · FISHMAN WORKSHOP</span><h1><span>FISHMAN</span><br>THE UNDERWATER<br>ADVENTURE</h1><p>${rule}<br>Walk connected futuristic pathways through ten chapters, with V16 missions, original character artwork, abilities and tracker rewards. Visit Fishman’s workshop at checkpoints to tune each player’s equipment and enter optional three-room dungeons. Jump with Z / Xbox LT. Face a different boss every chapter, then all nine in the final arena. McTreeFace still has his three boss forms. LEFT STICK moves; RIGHT STICK aims. Hold RT to fire on Xbox controllers. Your health resets when you revive, using one of your limited lives. On touch, A attacks and B interacts/dodges. Xbox controller: A/B interact/dodge, RB shows weapon details, X uses special skill, Y switches hero, RT fires, and Menu pauses. Collect ★ stars and character food! Tilt your phone sideways for Joy-Con-style play.</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p>`);
 }
 function intro(n){level=n;scene='intro';g=null;cameraX=0;particles=[];toastLife=0;keys={};held={};resetStick();const d=chapters[n];switchEl.style.display='none';
- const xboxTip=window.FishmanGamepad?.current?.().connected?'<br><strong style="color:#aff6ff">🎮 XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A USE/DODGE · B WEAPON · X SKILL · Y HERO · MENU PAUSE</strong>':'';
+ const xboxTip=window.FishmanGamepad?.current?.().connected?'<br><strong style="color:#aff6ff">🎮 XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE/DODGE · X SKILL · Y HERO · MENU PAUSE</strong>':'';
  const goal=n===9?'FINAL BOSS RUSH: Defeat all nine bosses. Dodge, aim carefully and use each hero’s unique strengths.':
  n===4?'MCTREEFACE THREE TRIALS: Read the warning marks, dodge the BARKSHIP, ROOT PORTALS and THORN CROWN. On Xbox use RT to fire and A to dodge; on touch hold A to fire and tap B to dodge.':
  n===5?d.task:
@@ -4014,7 +4014,7 @@ function target(x,y,type,label,available){if(window.FishmanV29Art?.gate(c,type,x
  c.restore();txt(label,x,y+78,15,available?'#fff1b9':'#d9f6eb','center',850);
 }
 function hud(){c.save();roundRect(16,15,968,84,15,'#062234e5');c.strokeStyle='#3d718a9c';c.lineWidth=1.4;c.strokeRect(17,16,965,82);
- txt('CHAPTER '+(level+1)+' / '+N,36,38,13,'#83ecdf');txt(window.FishmanHeroMotionV35?.STYLES?.[g.hero]?.title||'',810,93,12,'#bafaff','center',850);txt('★ '+progress.stars+'  ·  ⚡ '+(WEAPON_LABEL[g.weapon||'basic']||'Basic')+' Lv.'+(g.weaponLevels?.[g.weapon||'basic']||1)+'  ◂ TAP TO SWITCH ▸',38,93,12,'#ffe48a');txt(chapters[level].short,36,72,22,'#fff');
+ txt('CHAPTER '+(level+1)+' / '+N,36,38,13,'#83ecdf');txt(window.FishmanHeroMotionV35?.STYLES?.[g.hero]?.title||'',810,93,12,'#bafaff','center',850);txt('★ '+progress.stars+'  ·  ⚡ '+(WEAPON_LABEL[g.weapon||'basic']||'Basic')+' Lv.'+(g.weaponLevels?.[g.weapon||'basic']||1)+' · PICKUPS CHANGE WEAPON',38,93,12,'#ffe48a');txt(chapters[level].short,36,72,22,'#fff');
  if(net()?.connected&&g.coopP2)txt('P2 '+g.coopP2.hero.toUpperCase()+' ♥ '+Math.max(0,g.coopP2.hp)+'/'+g.coopP2.maxHp+'  L '+g.coopP2.lives,482,104,12,'#96ffe5','center',950);txt('LIVES',376,38,13,'#b8f3ee');
  for(let i=0;i<g.maxLives;i++)txt(i<g.lives?'♥':'♡',435+i*29,39,24,i<g.lives?'#ff809e':'#65889e','center',900);
  roundRect(369,52,238,22,9,'#102d41');
@@ -4762,7 +4762,7 @@ function pollXboxController(){
   return;
  }
  if(!gamepadConnected&&scene==='playing'){
-  say('🎮 CONTROLLER READY · LEFT MOVE · RIGHT AIM · RT FIRE · A USE · B WEAPON · X SKILL · Y HERO',4.8);
+  say('🎮 CONTROLLER READY · LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO',4.8);
  }
  gamepadConnected=true;
  if(scene!=='playing'){
@@ -4800,12 +4800,12 @@ function pollXboxController(){
   else pause();
   return;
  }
- if(pressed.includes('a')){interact();window.FishmanGamepad.rumble('tap');}
- if(pressed.includes('b')||pressed.includes('rb')){cycleWeapon();window.FishmanGamepad.rumble('tap');}
+ if(pressed.includes('a')||pressed.includes('b')){interact();window.FishmanGamepad.rumble('tap');}
+ if(pressed.includes('rb')){cycleWeapon();window.FishmanGamepad.rumble('tap');}
  if(pressed.includes('x')){useSpecialSkill();window.FishmanGamepad.rumble('skill');}
  if(pressed.includes('y'))gamepadNextHero(1);
  if(pressed.includes('lb'))gamepadNextHero(-1);
- if(pressed.includes('view'))say('🎮 LEFT MOVE · RIGHT AIM · RT FIRE · A INTERACT/DODGE · B WEAPON · X SKILL · Y HERO · MENU PAUSE',4.0);
+ if(pressed.includes('view'))say('🎮 LEFT MOVE · RIGHT AIM · RT FIRE · A/B INTERACT/DODGE · X SKILL · Y HERO · MENU PAUSE',4.0);
 }
 
 /* V35 LOCAL 1–4 PLAYER MODE: each additional player has independent movement,
@@ -4855,8 +4855,8 @@ function localTick(dt){
  for(let slot=1;slot<localCount;slot++){
   const p=localTeam[slot],map=localControls[slot-1],pad=window.FishmanGamepad?.seat(slot);
   const padState=window.FishmanGamepad?.pollSeat(slot);
-  if(padState?.pressed.includes('b')||padState?.pressed.includes('rb'))localWith(p,()=>cycleWeapon());
-  if(padState?.pressed.includes('a'))localWith(p,()=>interact());
+  if(padState?.pressed.includes('rb'))localWith(p,()=>cycleWeapon());
+  if(padState?.pressed.includes('a')||padState?.pressed.includes('b'))localWith(p,()=>interact());
   if(padState?.pressed.includes('y')){const all=['fish','kai','roxy','humpty','gozilla','sub'];p.hero=all[(all.indexOf(p.hero)+1)%6];if(window.FishmanNet?.players?.[slot+1]){window.FishmanNet.players[slot+1].hero=p.hero;window.FishmanNet.players[slot+1].input.hero=p.hero;}}
   if(padState?.pressed.includes('menu')){pause();return;}
   const ax=padState?.left.x||Number(!!localHeld[map.right])-Number(!!localHeld[map.left]);
@@ -5145,7 +5145,7 @@ function craftTick(dt){for(const p of partyActors()){
 function installCraft(slot,grid){if(scene!=='workshop')return {ok:false,message:'Visit a checkpoint workshop.'};const p=partyActors()[slot-1];if(!p)return {ok:false,message:'Choose an active player.'};const a=window.FishmanCraft.stats(grid);if(!a.connected||a.arms.length===0)return {ok:false,message:'Connect every part to the cockpit.'};if(a.misplaced)return {ok:false,message:'Wheels, tracks, floats, jets and springs belong on the lower deck.'};p.craft=grid.slice();p.craftActive=true;p.craftEnergy=a.capacity;saveParty();saveExpedition();return {ok:true,message:'P'+slot+' vehicle equipped! Jump activates rotors / springs. Use Pack vehicle to walk.'};}
 function toggleCraft(slot){const p=partyActors()[slot-1];if(!p?.craft)return false;p.craftActive=!p.craftActive;saveParty();return p.craftActive;}
 if(window.fishmanTest)Object.assign(window.fishmanTest,{stepAll(seconds=.1){for(let i=0;i<Math.ceil(seconds/.025);i++){tick(.025);localTick(.025);if(scene==='playing')craftTick(.025);}},fireSeat(slot){const p=partyActors()[slot-1];p.cool=0;if(slot===1)weaponFire();else localWith(p,weaponFire);},defeat: h=>defeatEnemy(h),collectSeat(slot){const p=partyActors()[slot-1];if(slot===1){collectRewards();collectWeapons();}else localWith(p,()=>{collectRewards();collectWeapons();});}});
-function shopEquip(slot,type){if(scene!=='workshop')return false;const p=partyActors()[Number(slot)-1];if(!p||!p.weaponsOwned?.includes(type))return false;p.weapon=type;p.cool=0;if(Number(slot)===1)persistWeaponProgress(p);saveParty();saveExpedition();return true;}
+function shopEquip(slot,type){if(scene!=='workshop')return false;const p=partyActors()[Number(slot)-1];if(!p||!p.weaponsOwned?.includes(type))return false;return p.weapon===type;}
 window.FishmanWorkshopBridge={equip:shopEquip,install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
 
 const drawV35Hero=drawPlayer;drawPlayer=function(){drawV35Hero();if(!g||g.hero==='sub'||!window.FishmanArmory)return;const face=g.facing||1;c.save();c.translate(g.x+face*28,g.y+4);c.scale(face,1);window.FishmanArmory.drawPickup(c,g.weapon||'basic',0,0,t,.49,true);c.restore();};
@@ -5429,7 +5429,7 @@ updateUI();
  function makeButton(slot,key,label){
   const button=document.createElement('button');button.type='button';
   button.className='pad-button '+(key==='attack'?'pad-attack':key==='skill'?'pad-skill':key==='weapon'?'pad-weapon':'pad-use');
-  button.setAttribute('aria-label','Player '+slot+' '+(key==='attack'?'attack':key==='interact'?'use / dodge':key==='weapon'?'switch weapon':'special skill'));
+  button.setAttribute('aria-label','Player '+slot+' '+(key==='attack'?'attack':key==='interact'?'use / dodge':key==='weapon'?'weapon details':'special skill'));
   button.innerHTML='<span>'+(key==='attack'?'A':key==='interact'?'B':key==='weapon'?'W':'S')+'</span><small>'+label+'</small>';
   let activePointer=null;
   button.addEventListener('pointerdown',ev=>{
@@ -5469,7 +5469,7 @@ updateUI();
    const row=document.createElement('div');row.className='pad-controls';
    row.append(makeStick(slot,'move'),makeStick(slot,'aim'));
    const buttons=document.createElement('div');buttons.className='pad-buttons';
-   buttons.append(makeButton(slot,'interact','USE'),makeButton(slot,'attack','FIRE'),makeButton(slot,'skill','SKILL'),makeButton(slot,'weapon','SWAP'));
+   buttons.append(makeButton(slot,'interact','USE'),makeButton(slot,'attack','FIRE'),makeButton(slot,'skill','SKILL'),makeButton(slot,'weapon','INFO'));
    row.appendChild(buttons);pad.appendChild(row);
   }
   board.appendChild(pad);return pad;
@@ -5483,7 +5483,7 @@ updateUI();
    const b=pad.querySelector('.pad-use small');if(b)b.textContent=getG()?.challenge||window.FishmanMultiplayerBridge?.getLevel?.()===4?'DODGE':'USE';
    let info=pad.querySelector('.pad-weapon small');if(!info&&slot===1)info=pad.querySelector('.weapon-action .button-name');
    if(info){const player=slot===1?getG():p,weapon=player?.weapon||'basic',owned=player?.weaponsOwned?.length||1;
-    info.textContent=owned>1?'Lv'+(player?.weaponLevels?.[weapon]||1):'LOCK';}
+    info.textContent='INFO';}
    const currentPlayer=slot===1?getG():p;
    const ability=pad.querySelector('.pad-ability');
    if(ability){
@@ -5645,7 +5645,7 @@ function renderBuilder(){
  on('craft-load',()=>{try{const a=JSON.parse(localStorage.getItem(blueprintKey()));if(Array.isArray(a)&&[25,50].includes(a.length)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=63)){changeGrid(craft.padGrid(a));message('Blueprint loaded.');}else message('That blueprint slot is empty.');}catch{message('That blueprint could not be loaded.');}});
  on('craft-equip',()=>{const r=api.install(selected,grid);message(r.message);renderBuilder();});on('craft-pack',()=>{const p=api.state().players[selected-1];if(!p?.craft){message('Equip a vehicle first.');return;}const active=api.toggleCraft(selected);message('P'+selected+(active?' is riding their vehicle.':' packed their vehicle.'));renderBuilder();});
 }
-function renderArmory(){const armory=window.FishmanArmory;if(!armory)return;let box=panel.querySelector('#shop-armory');if(!box){box=document.createElement('section');box.id='shop-armory';panel.querySelector('#shop-upgrades').after(box);}const p=api.state().players[selected-1];box.innerHTML='<h3>Photon armory</h3><p>Equip a weapon you have collected. Trackers unlock and upgrade your arsenal.</p><div class="armory-grid"></div>';const list=box.querySelector('.armory-grid');armory.keys.forEach((key,i)=>{const b=document.createElement('button');b.className='armory-card';b.disabled=!p.weaponsOwned.includes(key);b.setAttribute('aria-pressed',String(p.weapon===key));b.innerHTML='<span class="weapon-art" style="background-position:'+((i%3)*50)+'% '+(Math.floor(i/3)*100)+'%"></span><strong>'+armory.names[key]+'</strong><small>'+armory.descriptions[key]+'</small><small>'+(b.disabled?'Find this weapon':p.weapon===key?'EQUIPPED · Lv '+p.weaponLevels[key]:'Equip · Lv '+p.weaponLevels[key])+'</small>';b.onclick=()=>{api.equip(selected,key);paint();};list.append(b);});}
+function renderArmory(){const armory=window.FishmanArmory;if(!armory)return;let box=panel.querySelector('#shop-armory');if(!box){box=document.createElement('section');box.id='shop-armory';panel.querySelector('#shop-upgrades').after(box);}const p=api.state().players[selected-1];box.innerHTML='<h3>Photon armory</h3><p>Your weapon stays equipped until you find a different weapon pickup. Trackers drop new weapons and upgrades.</p><div class="armory-grid"></div>';const list=box.querySelector('.armory-grid');armory.keys.forEach((key,i)=>{const b=document.createElement('button');b.className='armory-card';b.disabled=true;b.setAttribute('aria-pressed',String(p.weapon===key));b.innerHTML='<span class="weapon-art" style="background-position:'+((i%3)*50)+'% '+(Math.floor(i/3)*100)+'%"></span><strong>'+armory.names[key]+'</strong><small>'+armory.descriptions[key]+'</small><small>'+(p.weapon===key?'EQUIPPED · Lv '+p.weaponLevels[key]:p.weaponsOwned.includes(key)?'Find again to equip':'Find this weapon')+'</small>';list.append(b);});}
 function paint(){basePaint();renderArmory();renderBuilder();}
 
 panel.querySelector('#shop-preview').onclick=()=>{const preview=panel.classList.toggle('show-preview');panel.querySelector('#shop-preview').textContent=preview?'Back to build':'Preview vehicle';};

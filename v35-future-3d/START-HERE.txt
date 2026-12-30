@@ -77,7 +77,7 @@ CONTROLS
 V16 screen proportions and original twin-stick controller sizes are restored.
 Four players use the V16 two-by-two controller board.
 On-screen controls: left stick moves; right stick aims and fires;
-A fires; B uses/interacts/dodges; S uses the hero skill; W switches weapon.
+A fires; B uses/interacts/dodges; S uses the hero skill; W shows the equipped weapon details.
 Every active player gets their own twin sticks and A/B/S/W buttons.
 V adds a player, minus removes the last player. Up to four players.
 Use each player's character menu to choose any of the six heroes.
@@ -88,7 +88,7 @@ P3: IJKL move; O fire; semicolon skill; U jump.
 P4: 8456 move; 0 fire; 9 skill; / jump.
 
 Xbox / standard browser-mapped gamepads: left stick/D-pad moves; right
-stick aims; RT fires; A interacts/dodges; B/RB changes weapon; X uses the
+stick aims; RT fires; A/B interact/dodge; RB shows weapon details; X uses the
 skill; Y changes hero; LT jumps; Menu pauses. Connect each controller and
 press a button on it. Physical gamepads were not available for hardware
 testing; touch controls and the browser gamepad code are included.
@@ -191,3 +191,12 @@ branches widen from 104 to 164. Normal difficulty has at most two roaming
 enemies per zone, harder difficulties at most three. Extra ambushes are
 removed; surviving trackers still give their named rewards. Old checkpoints
 stretch to the larger layout while keeping collected items and equipment.
+
+PICKUP-ONLY WEAPONS — 30 DECEMBER 2026
+B uses exits, interacts and dodges on touch and physical controllers. Xbox A
+also keeps its existing use action; RT fires. Weapons change only when that
+player picks up another weapon. W/RB show weapon details. The workshop can
+upgrade the equipped weapon but cannot swap it. Damage can reduce a weapon
+level, but it never removes or replaces that weapon. Four-player loadouts
+stay independent across area exits and checkpoint retries.
+Checks: node tests/fishman-weapon-pickup-lock.mjs
