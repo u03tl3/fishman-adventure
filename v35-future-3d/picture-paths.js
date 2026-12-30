@@ -12,7 +12,11 @@ const originals=[
  {name:'Crystal Castle',cell:3,nodes:[[259,424,61,.72],[206,410,44,.64],[154,396,34,.55],[111,382,25,.48],[104,370,19,.43],[137,357,16,.38],[188,348,14,.34],[201,343,12,.32],[164,339,11,.30],[110,330,10,.28],[65,321,9,.26],[32,306,8,.25],[29,289,7,.24],[59,280,7,.23],[104,274,6,.22],[176,273,6,.21],[253,273,6,.20],[334,273,6,.19],[395,274,7,.19]],end:'ENTER THE CRYSTAL CASTLE'}
 ];
 const extension=new Image();extension.src='assets/pathway-chapters.png';
-const images=[image,extension];
+const inside=new Image();inside.src='assets/inside.webp';
+const images=[image,extension,inside];
+const indoor=s=>s?.g?.wave===1&&!s.g.pictureBossApproach&&enabled(s);
+const rooms=['Jelly Lab','Bloom Hall','Reef Observatory','Sunlit Arcade','','Engine Room','Grand Archive','Geode Gallery','Emerald Court'];
+let camera={x:0,y:0,k:1};
 const newRoad=(name,cell,nodes)=>({name,cell,nodes,atlas:1,rows:3,lateral:'horizontal',end:'CONTINUE ON THE PATH'});
 const levels=[
  newRoad('Ocean Laboratory',0,[[402,422,125,.78],[402,370,95,.65],[394,315,67,.53],[425,262,44,.41],[481,219,28,.32],[526,194,17,.25],[528,178,15,.22]]),
@@ -45,13 +49,15 @@ function build(def){const pts=[];
 for(const def of levels)def.route=build(def);
 function sample(route,d){const ps=route.pts;if(d<=0)return {...ps[0],x:ps[0].x+ps[0].tx*d,y:ps[0].y+ps[0].ty*d};if(d>=route.total){const p=ps.at(-1),v=d-route.total;return {...p,x:p.x+p.tx*v,y:p.y+p.ty*v};}
  let lo=0,hi=ps.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ps[m].d<d)lo=m;else hi=m;}const a=ps[lo],b=ps[hi],prev=ps[Math.max(0,lo-1)],next=ps[Math.min(ps.length-1,hi+1)],span=b.d-a.d,t=(d-a.d)/span,t2=t*t,t3=t2*t;return Object.fromEntries(['x','y','w','scale','tx','ty','nx','ny'].map(k=>{const m0=(b[k]-prev[k])/Math.max(.0001,b.d-prev.d)*span,m1=(next[k]-a[k])/Math.max(.0001,next.d-a.d)*span;return [k,(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*b[k]+(t3-t2)*m1];}));}
-function raw(x,y,s){const def=level(s),q=sample(def.route,x/(s.g.runLength||6000)*def.route.total),across=(y-350)/240;return {x:q.x+(def.lateral==='horizontal'?1:q.nx)*q.w*across,y:q.y+(def.lateral==='horizontal'?0:q.ny)*q.w*across,scale:q.scale};}
+function raw(x,y,s){if(indoor(s))return {x:x*.512,y:270+(y-350)*.53,scale:.76};const def=level(s),q=sample(def.route,x/(s.g.runLength||6000)*def.route.total),across=(y-350)/240;return {x:q.x+(def.lateral==='horizontal'?1:q.nx)*q.w*across,y:q.y+(def.lateral==='horizontal'?0:q.ny)*q.w*across,scale:q.scale};}
 const SCALE=1000/768,TOP=(620-432*SCALE)/2;
 function project(x,y,h=0,s=bridge?.state()){if(!s?.g)return {x,y,z:1};const p=raw(x,y,s);return {x:p.x*SCALE,y:TOP+p.y*SCALE-h*17*p.scale,z:p.scale*SCALE};}
 function jacobian(x,y,s){const e=.0001,a=raw(x-e,y,s),b=raw(x+e,y,s),c=raw(x,y-e,s),d=raw(x,y+e,s);return {a:(b.x-a.x)/(2*e),b:(d.x-c.x)/(2*e),c:(b.y-a.y)/(2*e),d:(d.y-c.y)/(2*e)};}
 function solve(j,x,y){const det=j.a*j.d-j.b*j.c;if(Math.abs(det)<1e-10)return {x:0,y:0};return {x:(j.d*x-j.b*y)/det,y:(-j.c*x+j.a*y)/det};}
 function screenMove(x,y,actor,s=bridge?.state()){if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
+function aimAt(x,y,actor,s=bridge?.state()){return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
 function inverse(x,y,actor,s=bridge?.state()){
+ if(indoor(s))return {x:x/SCALE/.512,y:350+((y-TOP)/SCALE-270)/.53};
  if(!s?.g)return {x,y};const target={x:x/SCALE,y:(y-TOP)/SCALE},def=level(s),length=s.g.runLength||6000;
  let best=null,dist=Infinity;for(const p of def.route.pts){const dd=Math.hypot(p.x-target.x,p.y-target.y);if(dd<dist){dist=dd;best=p;}}
  let xx=best.d/def.route.total*length,yy=350+(def.lateral==='horizontal'?target.x-best.x:(target.x-best.x)*best.nx+(target.y-best.y)*best.ny)/best.w*240;
@@ -61,10 +67,11 @@ function inverse(x,y,actor,s=bridge?.state()){
  return {x:clamp(xx,-100,length+100),y:clamp(yy,-1000,1500)};
 }
 function move(p,dx,dy,dt,speed,s,bounds){
+ speed*=p.hero==="fish"?1.7:1.55;
  const magnitude=Math.min(1,Math.hypot(dx,dy)),from={x:p.x,y:p.y};
  if(magnitude<.001){p.motionVX=0;p.motionVY=0;p.moveIntensity=0;return;}
  const j=jacobian(p.x,p.y,s),px=j.a*dx+j.b*dy,py=j.c*dx+j.d*dy,n=Math.hypot(px,py)||1;
- const ux=px/n,uy=py/n,rate=level(s).route.total/(s.g.runLength||6000)*speed*magnitude;
+ const ux=px/n,uy=py/n,rate=(indoor(s)?.512:level(s).route.total/(s.g.runLength||6000))*speed*magnitude;
  const count=Math.max(1,Math.ceil(dt/.01));
  for(let k=0;k<count;k++){
   const before=raw(p.x,p.y,s),v=solve(jacobian(p.x,p.y,s),ux*rate*dt/count,uy*rate*dt/count),x=p.x,y=p.y;
@@ -80,11 +87,27 @@ function constrain(p,s){p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
  const g=s.g,def=level(s),art=images[def.atlas],length=g.runLength||6000,ps=s.players;c.save();c.clearRect(0,0,1000,620);c.fillStyle='#061d32';c.fillRect(0,0,1000,620);
- if(art.complete&&art.width)c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
- else{label(c,'Loading the picture pathway…',500,310,24);c.restore();return true;}
+ const room=indoor(s),points=ps.map(p=>project(p.x,p.y,0,s)),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const k=Math.max(room?.25:1,Math.min(room?1:1/Math.max(.18,...points.map(p=>p.z)),810/Math.max(1,right-left),390/Math.max(1,bottom-top)));
+ const ox=clamp(500-(left+right)*k/2,1000-(room?4000:1000)*k,0);
+ const oy=room?310-310*k:clamp(370-(top+bottom)*k/2,620-TOP-(620-TOP)*k,TOP-TOP*k);
+ camera={k,x:ox,y:oy};
+ const sheet=room?inside:art;
+ if(!sheet.complete||!sheet.width){label(c,'Loading the picture pathway…',500,310,24);c.restore();return true;}
+ c.save();c.beginPath();c.rect(0,TOP,1000,432*SCALE);c.clip();c.translate(ox,oy);c.scale(k,k);
+ if(room){
+  const cell=[0,1,2,3,0,4,5,6,7][s.level];
+  for(let i=0;i<4;i++){
+   c.drawImage(inside,cell%2*inside.width/2,Math.floor(cell/2)*inside.height/4,inside.width/2,inside.height/4,i*1000,TOP,1000,432*SCALE);
+   const found=g.rescued?.[i];label(c,found?'SAVED ✓':'B · RESCUE',500+i*1000,232,16,found?'#94ffbc':'#ffed97');
+   if(!found){const x=i*1000+500,y=254+Math.sin(clock*4)*4;c.fillStyle='#ffae44';c.beginPath();c.ellipse(x,y,15,11,0,0,7);c.fill();label(c,'••',x,y+3,14);}
+   label(c,'0'+(i+1)+'   ›',i*1000+900,323,24,'#cfffff');
+  }
+ }else c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
  const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x<-90||q.x>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,q.z)});};
  // Only nearby rewards are shown: distant labels must not cover the picture.
- const near=x=>ps.some(p=>Math.abs(p.x-x)<1050);
+ const near=x=>ps.some(p=>Math.abs(p.x-x)<(room?1150:800));
  for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;add(it.x,it.y,(q,z)=>b.reward(c,it,kind,q,z));}
  for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>b.enemy(c,h,q,z));
  for(let mark=1;mark<4;mark++){
@@ -101,13 +124,14 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
  for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*q.z)},clock);}
  for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*q.z,points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
  for(const p of s.particles||[]){const q=project(p.x,p.y,.5,s);c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,Math.max(1,p.r*q.z),Math.max(1,p.r*q.z));}c.globalAlpha=1;
+ c.restore();
  // Slim bars outside the artwork leave the complete image visible, including the path entrance.
- c.fillStyle='#061d32';c.fillRect(0,0,1000,TOP);c.fillRect(0,620-TOP,1000,TOP);c.font='800 13px system-ui';c.fillStyle='#cdfaff';c.textAlign='left';c.fillText((def.index+1)+' / '+levels.length+' · '+def.name.toUpperCase(),15,20);c.textAlign='right';c.fillStyle='#ffe1a0';c.fillText('♥ '+Math.ceil(g.hp||0)+' · '+(Number.isInteger(g.pictureBossApproach)?'BOSS APPROACH':'PART '+((g.wave||0)+1)+' / 2')+' · CHECKPOINT '+(g.checkpointIndex||0)+' / 3',985,20);
+ c.fillStyle='#061d32';c.fillRect(0,0,1000,TOP);c.fillRect(0,620-TOP,1000,TOP);c.font='800 13px system-ui';c.fillStyle='#cdfaff';c.textAlign='left';c.fillText((def.index+1)+' / '+levels.length+' · '+(room?rooms[s.level]+' · '+Object.keys(g.rescued||{}).length+'/4 rescued':def.name).toUpperCase(),15,20);c.textAlign='right';c.fillStyle='#ffe1a0';c.fillText('♥ '+Math.ceil(g.hp||0)+' · '+(Number.isInteger(g.pictureBossApproach)?'BOSS APPROACH':'PART '+((g.wave||0)+1)+' / 2')+' · CHECKPOINT '+(g.checkpointIndex||0)+' / 3',985,20);
  label(c,s.objective||'COMPLETE THE MISSION · FOLLOW THE PATH',500,612,11,'#e1faff');
  if(g.pictureFade>0){g.pictureFade=Math.max(0,g.pictureFade-dt);c.fillStyle='rgba(151,255,249,'+Math.min(.4,g.pictureFade*.6)+')';c.fillRect(0,TOP,1000,432*SCALE);}
  if(s.toast){c.fillStyle='#08293ddd';c.fillRect(160,TOP+8,680,27);label(c,s.toast,500,TOP+26,10);}
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Picture pathways · '+def.name;
  c.restore();return true;
 }
-window.FishmanPicturePaths={levels,image,images,enabled,level,raw,project,inverse,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
+window.FishmanPicturePaths={levels,image,images,enabled,level,raw,project,inverse,aimAt,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
 })();

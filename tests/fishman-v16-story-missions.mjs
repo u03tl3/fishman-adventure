@@ -70,7 +70,7 @@ assert.ok(!fn(src,'tick').includes('setupSub(1)'),'walking near the dock must no
 assert.ok(fn(src,'setupDungeonRoom').includes('FishmanAdventureV35.create'),'optional workshop dungeons retained');
 console.log(`PASS: ${layouts} V16 mission sequences match the original across 50% longer zones; ${seatRuns} all-player mission completions and exits; submarine capture/pass/cell requirements; city B interactions; checkpoints and old-save migration.`);
 // The ten picture cards launch playable mission scenes, never empty walking demos.
-const missionScenes=make(src);missionScenes.clearAllInput=()=>{};missionScenes.localWorld=null;missionScenes.localWave=0;missionScenes.localArena=false;missionScenes.localCount=4;
+const missionScenes=make(src);missionScenes.musicStart=()=>{};missionScenes.clearAllInput=()=>{};missionScenes.localWorld=null;missionScenes.localWave=0;missionScenes.localArena=false;missionScenes.localCount=4;
 missionScenes.window.FishmanPicturePaths={enabled:s=>!!s.g&&!s.g.challenge&&!s.g.arena&&!s.g.dungeon&&s.scene==='playing',spawn(p,slot,g){p.x=g.x+slot*100;p.y=350}};
 missionScenes.localCreate=slot=>({...fresh(),hero:['fish','kai','roxy','humpty'][slot],localLevel:missionScenes.level});
 missionScenes.partyActors=()=>[missionScenes.g,...missionScenes.localTeam.slice(1)];
