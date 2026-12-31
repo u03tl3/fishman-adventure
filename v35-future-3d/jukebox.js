@@ -2,7 +2,7 @@
 'use strict';
 const groups=['Gauntlet','Classic','Aquarium','Twin Tides'];
 const records=[
- ['Pulse Rush','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
+ ['Pulse Rush','pulse-rush-turbo'],['Pulse Rush Classic','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
  ['Skybolt Rally','skybolt-rally'],['Stellar Breaker','stellar-breaker-v2'],['Photon Sprint','photon-sprint'],
  ['Hyperdrive Tower','hyperdrive-tower'],['Photon Gauntlet','868814eebf0da11b916a'],['Tower Rush','../v35-3d/assets/gauntlet-original'],
  ['Title Screen','menu',1],['Ocean','ocean',1],['Science Lab','science',1],['Jungle','jungle',1],
@@ -59,7 +59,16 @@ const el=s=>box.querySelector(s),audio=new Audio(),seek=el('input'),list=el('mai
 let current=0,album=-1,pool=records,shuffle=false,restore=null,run=0;
 const storage='fishman.jukebox.song';
 let selected=null,repeat=false,decision='';
-try{selected=records.find(r=>r.url===localStorage.getItem(storage))||null;}catch{}
+try{
+ let saved=localStorage.getItem(storage);
+ // Carry existing Pulse Rush selections forward once. Classic remains selectable.
+ if(saved==='assets/pulse-rush.mp3'&&!localStorage.getItem(storage+'.r29')){
+  saved='assets/pulse-rush-turbo.mp3';
+  localStorage.setItem(storage,saved);
+ }
+ localStorage.setItem(storage+'.r29','1');
+ selected=records.find(r=>r.url===saved)||null;
+}catch{}
 function choose(item){
  selected=item;
  try{if(item)localStorage.setItem(storage,item.url);else localStorage.removeItem(storage);}catch{}
