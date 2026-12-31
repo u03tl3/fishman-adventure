@@ -52,9 +52,35 @@ function drawPickup(ctx,type,x,y,t=0,scale=1,held=false){const i=keys.indexOf(ty
  if(atlas.complete&&atlas.naturalWidth){const sw=atlas.naturalWidth/3,sh=atlas.naturalHeight/2;ctx.drawImage(atlas,(i%3)*sw,Math.floor(i/3)*sh,sw,sh,-55,-43,110,73);}
  else {ctx.fillStyle='#cee5f3';ctx.fillRect(-28,-17,40,25);ctx.fillStyle=color;const n=type==='rapid'?6:type==='spread'?3:type==='homing'?4:2;for(let j=0;j<n;j++){ctx.fillRect(2,-23+j*7,type==='charge'?47:30,4);}ctx.fillStyle='#173653';ctx.fillRect(-20,5,9,20);}
  ctx.shadowBlur=0;if(!held){ctx.strokeStyle=color;ctx.globalAlpha=.6;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-44,36);ctx.lineTo(-34,42);ctx.lineTo(34,42);ctx.lineTo(44,36);ctx.stroke();}ctx.restore();return true;}
-function shot(ctx,p,t=0){const hero=p.kind||'fish',weapon=p.weapon||'basic',r=Math.max(4,p.r||8),hex={fish:'#26eaff',kai:'#bd6eff',roxy:'#ff963b',humpty:'#ffd04d',gozilla:'#4effae',sub:'#54bcff'},col=hex[hero]||'#35eaff';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy||0,p.vx||1));ctx.shadowColor=col;ctx.shadowBlur=14;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;
+function shot(ctx,p,t=0){const hero=p.kind||'fish',weapon=p.weapon||'basic',r=p.kind?Math.max(11,Math.min(31,(p.r||8)*1.25)):Math.max(4,p.r||8),hex={fish:'#26eaff',kai:'#bd6eff',roxy:'#ff963b',humpty:'#ffd04d',gozilla:'#4effae',sub:'#54bcff'},col=weapon==='basic'?hex[hero]||'#35eaff':'#'+colors[weapon]?.toString(16).padStart(6,'0');ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy||0,p.vx||1));ctx.shadowColor=col;ctx.shadowBlur=14;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;
  function line(points,width=2,color=col){ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();}
  function diamond(a,b){ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(0,-b);ctx.lineTo(-a*.6,0);ctx.lineTo(0,b);ctx.closePath();ctx.fill();}
+ if(p.kind){
+  const reach=Math.min(122,52+r*2),phase=t*17+(p.age||0)*12;
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowBlur=0;
+  // Dark contour keeps ion exhaust readable over sunlit water.
+  const trail=[[-reach,0],[-r*.9,0],[r,0]];
+  line(trail,12,'#071438c9');line(trail,7,col);line(trail,2.4,'#efffff');
+  for(const sign of [-1,1]){
+   const y=sign*r*.68;
+   line([[-reach*.83,y*.36],[-r*1.65,y],[0,y]],3,col);
+   for(let j=0;j<3;j++){
+    const u=(j/3+phase*.06)%1,x=-r-reach*u;
+    line([[x,y*(1+u)],[x+7,y*(1+u)]],2.5,j===1?'#fff':col);
+   }
+  }
+  ctx.shadowBlur=10;
+  if(weapon==='rapid'){
+   for(const y of [-5,5]){line([[-36,y],[17,y],[24,0]],6,col);line([[-31,y],[17,y]],2,'#fff');}
+  }else if(weapon==='spread'){
+   for(const sign of [-1,1])line([[-r,sign*r*1.24],[r*.6,sign*r*.94],[r*1.6,0]],4,'#ffb455');
+  }else if(weapon==='basic'&&hero==='fish'){
+   for(let j=0;j<2;j++){
+    ctx.beginPath();ctx.ellipse(-j*14,0,r*.98,r*1.52,0,-1.92,1.92);ctx.lineWidth=5;ctx.strokeStyle=j?col:'#cbffff';ctx.stroke();
+   }
+  }
+  ctx.fillStyle=col;ctx.lineWidth=3;ctx.strokeStyle=col;
+ }
  if(hero==='humpty'){ctx.rotate(t*9);for(let j=0;j<6;j++){const a=j*Math.PI/3;line([[Math.cos(a)*r*.7,Math.sin(a)*r*.7],[Math.cos(a)*r*1.35,Math.sin(a)*r*1.35]],3);}ctx.beginPath();ctx.arc(0,0,r*.8,0,Math.PI*2);ctx.stroke();diamond(r*.48,r*.48);}
  else if(hero==='gozilla'){for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(-j*r*.6,0,r*.45,r*(1.3-j*.2),0,-1.7,1.7);ctx.stroke();}diamond(r*1.2,r*.45);}
  else if(weapon==='charge'||hero==='kai'){diamond(r*1.9,r*.65);for(let j=0;j<2;j++){ctx.beginPath();ctx.ellipse(-j*r*.7,0,r*.32,r*(.9+j*.2),-.2,0,Math.PI*2);ctx.stroke();}}
@@ -62,6 +88,6 @@ function shot(ctx,p,t=0){const hero=p.kind||'fish',weapon=p.weapon||'basic',r=Ma
  else if(weapon==='electric'){line([[-r*2,0],[-r,-r*.6],[0,r*.5],[r*.5,-r*.2],[r*1.7,0]],4,'#ffe152');}
  else if(weapon==='spread'||hero==='roxy'){diamond(r*1.45,r*.6);line([[-r*2,-r*.4],[-r*.7,0],[-r*2,r*.4]],2);}
  else {diamond(r*1.7,r*.4);line([[-r*2.2,-r*.45],[0,-r*.45]],2);line([[-r*2.2,r*.45],[0,r*.45]],2);}
- line([[-r*3,0],[-r*.7,0]],Math.max(1,r*.14),col+'80');ctx.restore();return true;}
+ if(p.kind){ctx.fillStyle='#edffff';diamond(r*.92,r*.21);}ctx.restore();return true;}
 window.FishmanArmory={keys,names,colors,descriptions,atlas,create,animate,dispose,drawPickup,shot};
 })();

@@ -289,18 +289,25 @@ function render(c,s,b,t,dt){
    });
   }
  }
- for(const h of g.hazards||[])if(!h.defeated){const p=P(h.x,h.y,H(h.x,h.y));job(p,()=>b.enemy(c,h,p,clamp(p.z,.55,1.18)));}
+ for(const h of g.hazards||[])if(!h.defeated){const p=P(h.x,h.y,H(h.x,h.y));job(p,()=>{
+   if(!h.practice)return b.enemy(c,h,p,clamp(p.z,.55,1.18));
+   c.save();c.translate(p.x,p.y-27);const col=h.flash>0?'#ffe87a':'#48fcff';
+   c.fillStyle='#061d42';c.strokeStyle=col;c.lineWidth=3;c.shadowBlur=10;c.shadowColor=col;
+   for(const r of [25,16,6]){c.beginPath();c.arc(0,0,r,0,tau);c.fill();c.stroke();}
+   c.rotate(t);for(let i=0;i<4;i++){c.rotate(tau/4);c.fillStyle=col;c.fillRect(22,-2,13,4);}
+   c.restore();label(h.hits?'HITS  '+h.hits:'A  •  TARGET',p.x,p.y-72,14,col);
+  });}
  jobs.sort((a,b)=>b[0]-a[0]);for(const [,draw] of jobs)draw();
- for(const p of [...(g.proj||[]),...(g.shots||[])]){
-  const a=P(p.x,p.y,H(p.x,p.y)+27),d=P(p.x+p.vx*.01,p.y+p.vy*.01,H(p.x,p.y)+27);
-  if(visible(a))window.FishmanWeaponVisuals?.shot?.(c,{...p,x:a.x,y:a.y,r:p.r*a.z,vx:(d.x-a.x)*100,vy:(d.y-a.y)*100},t);
- }
- for(const f of g.weaponFX||[]){const a=P(f.x,f.y,H(f.x,f.y)+24);if(visible(a))window.FishmanWeaponVisuals?.effect?.(c,{...f,x:a.x,y:a.y,points:f.points?.map(p=>P(p.x,p.y,H(p.x,p.y)+24))},t);}
  for(const [i,p] of ps.entries()){
   const a=P(p.x,p.y,H(p.x,p.y)),z=clamp(a.z*1.23,.65,1.35);
   circle(p.x,p.y,H(p.x,p.y)+3,44,'#00182266',neon,2,18);
   b.player(c,p,a,z);label('P'+(i+1),a.x,a.y-77*z,13,['#8dfff0','#ffd57c','#efacff','#a0d4ff'][i]);
  }
+ for(const p of [...(g.proj||[]),...(g.shots||[])]){
+  const a=P(p.x,p.y,H(p.x,p.y)+27),d=P(p.x+p.vx*.01,p.y+p.vy*.01,H(p.x,p.y)+27);
+  if(visible(a))window.FishmanWeaponVisuals?.shot?.(c,{...p,x:a.x,y:a.y,r:p.r*a.z,vx:(d.x-a.x)*100,vy:(d.y-a.y)*100},t);
+ }
+ for(const f of g.weaponFX||[]){const a=P(f.x,f.y,H(f.x,f.y)+24);if(visible(a))window.FishmanWeaponVisuals?.effect?.(c,{...f,x:a.x,y:a.y,points:f.points?.map(p=>P(p.x,p.y,H(p.x,p.y)+24))},t);}
  const dist=o=>Math.hypot(o.x-g.x,o.y-g.y);
  let target=remaining.sort((a,b)=>dist(a)-dist(b))[0]||s.gate,action='',title=name;
  if(w){
