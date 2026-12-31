@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const groups=['Gauntlet','Classic','Aquarium','Twin Tides','Adventure'];
+const groups=['Gauntlet','Classic','Aquarium','Twin Tides','Adventure','Overdrive'];
 const records=[
  ['Pulse Rush','pulse-rush-reactor'],['Pulse Rush Turbo','pulse-rush-turbo'],['Pulse Rush Classic','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
  ['Skybolt Rally','skybolt-rally'],['Stellar Breaker','stellar-breaker-v2'],['Photon Sprint','photon-sprint'],
@@ -9,8 +9,17 @@ const records=[
  ['City','city',1],['Boss Battle','boss',1],['Submarine','submarine',1],['Victory','victory',1],
  ['Aquarium','aquarium',2],['Aquarium Boss','aquarium-boss',2],['Tide','twin-tide',3],['Storm','twin-storm',3],
  ['Harbor Hop','harbor-hop',4],['Canopy Capers','canopy-capers',4],['Coral Current','coral-current',4],
- ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound-overdrive'],['Starbound Classic','starbound',4],['Starbound Turbo','starbound-turbo']
-].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure'][group],
+ ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound-overdrive'],['Starbound Classic','starbound',4],['Starbound Turbo','starbound-turbo'],
+ ['Hyperdrive Reignition','hyperdrive-reignition',5],
+ ['Riftbreaker','riftbreaker',5],
+ ['Skyline Champions','skyline-champions',5],
+ ['Pixel Panic','pixel-panic',5],
+ ['Midnight Dynamo','midnight-dynamo',5],
+ ['Inferno Circuit','inferno-circuit',5],
+ ['Clockwork Comet','clockwork-comet',5],
+ ['Tsunami Strike','tsunami-strike',5],
+ ['Supernova Sunrise','supernova-sunrise',5]
+].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure','V35 · Overdrive'][group],
  url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3',i}));
 const box=document.createElement('dialog');
 box.id='jukebox';box.setAttribute('aria-label','Fishman jukebox');
@@ -28,13 +37,13 @@ box.innerHTML=`
 #jukebox button{background:#132f48;color:white;min-width:0;margin:0;padding:10px 12px;box-shadow:none;border:1px solid #34627a;border-radius:12px;cursor:pointer;font:750 14px system-ui;letter-spacing:0;text-transform:none;touch-action:manipulation;white-space:nowrap;min-height:40px}
 #jukebox button:hover,#jukebox button:focus-visible{border-color:#fff}
 #jukebox button[aria-pressed=true],#jukebox button[data-cmd=play]{background:#69f7e9;color:#03192d}
-#jukebox nav{overflow-x:auto;padding:10px;gap:5px}
+#jukebox nav{touch-action:pan-x;overflow-x:auto;padding:10px;gap:5px}
 #jukebox nav button{flex:none;padding:7px 10px;font-size:12px}
 #jukebox main{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:56px;padding:0 10px 12px}
 #jukebox main button{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:5px;background:#0b2138;border-color:transparent;text-align:left;touch-action:pan-y}
 #jukebox main button[aria-current=true]{border-color:#65fbea;background:linear-gradient(100deg,#145560,#222a61)}
 #jukebox main span{color:#94bad4;font:700 12px monospace}
-#jukebox main b{flex:1}
+#jukebox main b{flex:1;white-space:normal;overflow-wrap:anywhere}
 #jukebox main i{color:#add0e4;font:600 11px system-ui}
 #jukebox section{padding:10px 16px 0;border-top:1px solid #215471;font:600 12px monospace}
 #jukebox input{flex:1;width:40px;accent-color:#69f7e9;touch-action:none}
@@ -122,7 +131,7 @@ function show(){
 }
 function filter(n){
  album=n;pool=records.filter(r=>n<0||r.group===n);
- el('nav').innerHTML=[-1,4,0,1,2,3].map(i=>'<button data-group="'+i+'" aria-pressed="'+(i===album)+'">'+(i===-1?'All · '+records.length:groups[i])+'</button>').join('');
+ el('nav').innerHTML=[-1,5,4,0,1,2,3].map(i=>'<button data-group="'+i+'" aria-pressed="'+(i===album)+'">'+(i===-1?'All · '+records.length:groups[i])+'</button>').join('');
  list.innerHTML=pool.map(r=>'<button data-song="'+r.i+'"><span>'+String(r.i+1).padStart(2,'0')+'</span><b>'+r.name+'</b><i>'+groups[r.group]+'</i> ▷</button>').join('');
  list.scrollTop=0;show();
 }
