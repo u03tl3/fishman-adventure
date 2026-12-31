@@ -2033,12 +2033,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261231-r40"></script>
-<script src="pictured-worlds.js?build=20261231-r40"></script>
-<script src="atrium.js?build=20261231-r40"></script>
-<script src="harbor.js?build=20261231-r40"></script>
-<script src="picture-paths.js?build=20261231-r40"></script>
-<script src="future-pathways.js?build=20261231-r40"></script>
+<script src="future-armory.js?build=20261231-r41"></script>
+<script src="pictured-worlds.js?build=20261231-r41"></script>
+<script src="atrium.js?build=20261231-r41"></script>
+<script src="harbor.js?build=20261231-r41"></script>
+<script src="picture-paths.js?build=20261231-r41"></script>
+<script src="future-pathways.js?build=20261231-r41"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2776,7 +2776,7 @@ function menu(){scene='menu';g=null;cameraX=0;particles=[];toastLife=0;switchEl.
  const picks=chapters.map((ch,i)=>`<button class="chapterpick" data-start="${i}" ${i>=unlock?'disabled':''}><b>${i<unlock?'CHAPTER '+(i+1):'🔒 LOCKED'}</b><span>${ch.icon} ${ch.short}</span></button>`).join('');
  const rule=difficulty==='nightmare'?'☠ NIGHTMARE · 3 hearts in stages, 5 boss hearts, frantic volleys, extra trackers, fastest attacks and limited time.':difficulty==='expert'?'⚔ HERO · 6 items per zone, chasers, tighter dodge timing, 7 boss hearts and timed objectives.':'🌟 EASY · 4 items per zone, longer warnings, extra hearts, forgiving attacks and no boss timer.';
  const diffButtons=[['classic','🌟 EASY','Gentle · learn'],['expert','⚔ HERO','Tough · tactical'],['nightmare','☠ NIGHTMARE','Brutal · intense']].map(([key,name,desc])=>`<button class="diff-card ${difficulty===key?'active':''}" data-diff="${key}" aria-pressed="${difficulty===key}"><strong>${name}</strong><small>${desc}</small></button>`).join('');
- showScreen(`<span class="tag">TEN MISSION SCENES · 1–4 PLAYERS</span><h1><span>FISHMAN</span></h1><div class="buttonrow"><button class="primary" data-do="home">◆ Fishman Base · Open World</button><button class="secondary" data-do="gauntlet">⚡ Boss Gauntlet · 9 bosses</button><button class="secondary" data-do="bay">Workshop & Science Lab</button><button class="secondary" data-do="jukebox">♫ Jukebox</button></div><p>Explore Tideport or choose 3D halls below. Tap ↻ Camera to turn the view. A fires · B interacts · S uses a skill.</p><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}<button class="primary" data-picture="0">Start connected adventure</button></div><div class="picture-level-select" aria-label="Choose a chapter scene">${window.FishmanPicturePaths.levels.map((def,i)=>`<button class="picture-level-card" data-picture="${i}"><span class="picture-level-art" style="background-image:url('assets/${def.atlas?'pathway-chapters.png':'pathway-pictures.webp'}');background-size:200% ${def.rows*100}%;background-position:${(def.cell%2)*100}% ${Math.floor(def.cell/2)/(def.rows-1)*100}%"></span><strong>${i+1} · ${def.name}</strong></button>`).join('')}</div><details><summary>Explore 3D halls · Part 2</summary><div class="buttonrow">${[0,1,2,3,5,6,7,8].map(i=>'<button class="secondary" data-hall="'+i+'">'+window.FishmanPicturePaths.levels[i].name+'</button>').join('')}</div></details><details><summary>Story introductions and difficulty</summary><p>${rule}</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p></details>`);
+ showScreen(`<span class="tag">TEN MISSION SCENES · 1–4 PLAYERS</span><h1><span>FISHMAN</span></h1><div class="buttonrow"><button class="primary" data-do="home">◆ Fishman Base · Open World</button><button class="secondary" data-do="gauntlet">⚡ Boss Gauntlet · 9 bosses</button><button class="secondary" data-do="bay">Workshop · Rider World · Science Lab</button><button class="secondary" data-do="jukebox">♫ Jukebox</button></div><p>Explore Tideport or choose 3D halls below. Tap ↻ Camera to turn the view. A fires · B interacts · S uses a skill.</p><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}<button class="primary" data-picture="0">Start connected adventure</button></div><div class="picture-level-select" aria-label="Choose a chapter scene">${window.FishmanPicturePaths.levels.map((def,i)=>`<button class="picture-level-card" data-picture="${i}"><span class="picture-level-art" style="background-image:url('assets/${def.atlas?'pathway-chapters.png':'pathway-pictures.webp'}');background-size:200% ${def.rows*100}%;background-position:${(def.cell%2)*100}% ${Math.floor(def.cell/2)/(def.rows-1)*100}%"></span><strong>${i+1} · ${def.name}</strong></button>`).join('')}</div><details><summary>Explore 3D halls · Part 2</summary><div class="buttonrow">${[0,1,2,3,5,6,7,8].map(i=>'<button class="secondary" data-hall="'+i+'">'+window.FishmanPicturePaths.levels[i].name+'</button>').join('')}</div></details><details><summary>Story introductions and difficulty</summary><p>${rule}</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p></details>`);
 }
 function intro(n){level=n;scene='intro';g=null;cameraX=0;particles=[];toastLife=0;keys={};held={};resetStick();const d=chapters[n];switchEl.style.display='none';
  const xboxTip=window.FishmanGamepad?.current?.().connected?'<br><strong style="color:#aff6ff">🎮 XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE/DODGE · X SKILL · Y HERO · MENU PAUSE</strong>':'';
@@ -5413,7 +5413,25 @@ function installCraft(slot,grid){if(scene!=='workshop')return {ok:false,message:
 function toggleCraft(slot){const p=partyActors()[slot-1];if(!p?.craft)return false;p.craftActive=!p.craftActive;saveParty();return p.craftActive;}
 if(window.fishmanTest)Object.assign(window.fishmanTest,{stepAll(seconds=.1){for(let i=0;i<Math.ceil(seconds/.025);i++){tick(.025);localTick(.025);if(scene==='playing')craftTick(.025);}},fireSeat(slot){const p=partyActors()[slot-1];p.cool=0;if(slot===1)weaponFire();else localWith(p,weaponFire);},defeat: h=>defeatEnemy(h),collectSeat(slot){const p=partyActors()[slot-1];if(slot===1){collectRewards();collectWeapons();}else localWith(p,()=>{collectRewards();collectWeapons();});}});
 function shopEquip(slot,type){if(scene!=='workshop')return false;const p=partyActors()[Number(slot)-1];if(!p||!p.weaponsOwned?.includes(type))return false;return p.weapon===type;}
-window.FishmanWorkshopBridge={equip:shopEquip,install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
+// Rider rewards belong to the pilot slot, just like workshop loadouts.
+function riderReward(slot,command,key){
+ const p=partyActors()[slot-1];
+ if(!p||scene!=='workshop')return null;
+ ensureWeaponState(p);
+ const bank=partyLoadouts.riders??={};
+ const account=bank[slot]??={credits:0,wins:0,best:0};
+ if(command==='finish'&&Number.isFinite(key)&&key>0){
+  account.wins++;account.credits++;
+  if(!account.best||key<account.best)account.best=key;
+  sfx('win');
+ }else if(command==='upgrade'&&account.credits>0&&WEAPON_KEYS.includes(key)&&p.weaponsOwned.includes(key)&&(p.weaponLevels[key]||1)<5){
+  p.weaponLevels[key]=(p.weaponLevels[key]||1)+1;account.credits--;
+  persistWeaponProgress(p);sfx('power');
+ }
+ if(command){saveParty();saveExpedition()}
+ return {...account,weapons:WEAPON_KEYS.filter(k=>p.weaponsOwned.includes(k)).map(k=>({key:k,name:window.FishmanArmory?.names[k]||WEAPON_LABEL[k],rank:p.weaponLevels[k]||1}))};
+}
+window.FishmanWorkshopBridge={riderReward,equip:shopEquip,install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
 
 const drawV35Hero=drawPlayer;drawPlayer=function(){drawV35Hero();if(!g||g.hero==='sub'||!window.FishmanArmory)return;const face=g.facing||1;c.save();c.translate(g.x+face*28,g.y+4);c.scale(face,1);window.FishmanArmory.drawPickup(c,g.weapon||'basic',0,0,t,.49,true);c.restore();};
 menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(drawFrame);
@@ -5927,6 +5945,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?15"><script src="bay.js?16"></script><script src="jukebox.js?build=20261231-r40"></script>
+<link rel="stylesheet" href="bay.css?41"><script src="rider.js?41"></script><script src="bay.js?41"></script><script src="jukebox.js?build=20261231-r41"></script>
 </body>
 </html>

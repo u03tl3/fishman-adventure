@@ -311,3 +311,28 @@
 #bay button:hover{outline:2px solid #fff}
 #bay h2,#bay h3{margin:.25em 0;letter-spacing:normal}
 #bay #bay-extra{font-size:14px;padding:.5em 1em}
+#bay .wkEnd>div{flex-wrap:wrap;justify-content:center;gap:.45em}
+#bay .wkEnd button{padding:.62em .78em}
+#bay [data-do="wk-rider"]{background:linear-gradient(110deg,#56f6ff,#98ffb9);color:#082754;box-shadow:0 0 16px #2efadc66}
+@media(max-width:600px){#bay .wkEnd button{font-size:12px;padding:.65em .55em}}
+#rider{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:0;background:#094260;color:#fff;font:700 15px/1.35 system-ui;touch-action:none;user-select:none}
+#rider canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:block}
+#rider button,#rider .rwTop>* ,#rider .rwGuide{box-sizing:border-box;font:inherit;min-width:0;border-radius:14px;color:#edffff;border:1px solid #aeffff8c;background:#041936de;padding:10px 15px;cursor:pointer;touch-action:none;box-shadow:0 3px 14px #06214736}
+#rider .rwTop,#rider .rwBottom,#rider .rwGuide{position:absolute;display:none}
+#rider.flying .rwTop,#rider.flying .rwBottom{display:flex;align-items:center;justify-content:space-between;left:2%;right:2%;gap:5px}
+#rider .rwTop{top:max(10px,env(safe-area-inset-top))}
+#rider .rwTop b{flex:1;text-align:center;color:#ffdf75}
+#rider.flying .rwGuide{display:block;left:50%;transform:translateX(-50%);top:72px;white-space:nowrap;pointer-events:none}
+#rider .rwBottom{bottom:max(15px,env(safe-area-inset-bottom))}
+#rider .rwBottom div{display:flex;gap:6px}
+#rider .rwBottom button{height:clamp(48px,10vh,76px);min-width:clamp(54px,7vw,85px);font-size:clamp(14px,2vw,22px)}
+#rider button[data-key=Boost],#rider button[data-act=fly],#rider button.pressed{background:#ffdf65;color:#112348}
+#rider button.pressed{background:#63fff2}
+#rider .rwCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(490px,92vw);box-sizing:border-box;padding:clamp(16px,3vw,32px);max-height:92dvh;overflow:auto;touch-action:pan-y;border-radius:26px;border:1px solid #99f7ff;background:linear-gradient(130deg,#072449f5,#06122ae8);box-shadow:0 10px 70px #08163580;text-align:center}
+#rider h2{color:#fff;font:950 clamp(28px,5vw,47px)/1 system-ui;margin:12px auto;letter-spacing:-.04em}
+#rider small{color:#72ffeb;letter-spacing:.1em}
+#rider p{font-weight:550;color:#cfeaff;margin:12px 0}
+#rider .rwCard button{margin:4px;padding:12px 18px}
+#rider .rwShop{background:#143859;border-radius:15px;margin:12px auto;padding:10px;color:#ffdf65}
+#rider .rwShop button{font-size:14px;color:#90fff6;padding:8px 12px}
+@media(max-width:630px){#rider .rwTop>*{padding:7px 5px;font-size:12px}#rider .rwBottom div{flex-direction:column}#rider .rwBottom div:first-child{flex-direction:row}#rider .rwBottom div:last-child{flex-direction:column-reverse}#rider .rwBottom button{padding:8px 11px}#rider .rwGuide{top:68px;font-size:13px}}
