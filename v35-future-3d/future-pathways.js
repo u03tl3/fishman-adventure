@@ -5,9 +5,9 @@ const palette=[['#153f63','#b9eff0','#24eaff'],['#173e44','#bceccf','#4affb8'],[
 let bridge=null,current=null,lastG=null,lastKey='',fallback=false,view={cx:360,cy:350,zoom:1},clock=0;
 function closest(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return {x:a.x+dx*t,y:a.y+dy*t};}
 function make(s){
- const g=s.g,length=g.challenge||g.arena?1000:g.runLength||4000,arena=!!(g.challenge||g.arena),segments=[],pads=[];
+ const g=s.g,length=g.challenge?.final?1600:g.challenge||g.arena?1000:g.runLength||4000,arena=!!(g.challenge||g.arena),segments=[],pads=[];
  const add=(a,b,width=140)=>segments.push({a:{...a},b:{...b},width});
- if(arena){pads.push({x:500,y:350,rx:480,ry:210,arena:true});return {length,arena,segments,pads};}
+ if(arena){pads.push(g.challenge?.final?{x:800,y:350,rx:790,ry:345,arena:true}:{x:500,y:350,rx:480,ry:210,arena:true});return {length,arena,segments,pads};}
  const spine=[];for(let x=70;x<length-70;x+=120)spine.push({x,y:350+Math.sin(x/380+s.level*.63)*64});spine.push({x:length-70,y:350});
  for(let i=1;i<spine.length;i++)add(spine[i-1],spine[i],245);for(const p of spine)pads.push({...p,rx:122.5,ry:122.5});
  const points=[{x:116,y:425},{x:167,y:455},s.gate||{x:length-135,y:300}];
@@ -25,7 +25,7 @@ function boundaries(r){const edges=[];
  for(const p of r.pads)for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12,m=(a+b)/2;if(surfaceInside({x:p.x+Math.cos(m)*(p.rx+2),y:p.y+Math.sin(m)*(p.ry+2)},r))continue;edges.push([{x:p.x+Math.cos(a)*p.rx,y:p.y+Math.sin(a)*p.ry},{x:p.x+Math.cos(b)*p.rx,y:p.y+Math.sin(b)*p.ry}]);}return edges;}
 function ensure(s){if(!s?.g)return null;const g=s.g,key=[s.level,g.wave,!!g.challenge,!!g.arena,g.runLength,g.zoneWidth,g.items?.length,g.weaponPickups?.length,g.adventureMission?.nodes?.length].join(':');if(g!==lastG||key!==lastKey){lastG=g;lastKey=key;current=make(s);}return current;}
 function nearest(p,r){let point=null,distance=Infinity;
- if(r.arena){const pad=r.pads[0],x=clamp(p.x,45,955),y=clamp(p.y,160,545);return {x,y,inside:x===p.x&&y===p.y};}
+ if(r.arena){const pad=r.pads[0],x=clamp(p.x,45,r.length===1600?1555:955),y=clamp(p.y,r.length===1600?25:160,r.length===1600?675:545);return {x,y,inside:x===p.x&&y===p.y};}
  for(const seg of r.segments){const q=closest(p,seg.a,seg.b),d=Math.hypot(p.x-q.x,p.y-q.y),radius=seg.width/2-14;const gap=d-radius;if(gap<=1e-7)return {...p,inside:true};if(gap<distance){distance=gap;point={x:q.x+(p.x-q.x)*radius/(d||1),y:q.y+(p.y-q.y)*radius/(d||1)};}}
  for(const pad of r.pads){const d=Math.hypot(p.x-pad.x,p.y-pad.y),radius=pad.rx-14,gap=d-radius;if(gap<=1e-7)return {...p,inside:true};if(gap<distance){distance=gap;point={x:pad.x+(p.x-pad.x)*radius/(d||1),y:pad.y+(p.y-pad.y)*radius/(d||1)};}}
  return {...point,inside:false};
@@ -55,15 +55,34 @@ function render(c,dt){if(!bridge)return false;if(window.FishmanPicturePaths?.ren
  const minX=Math.min(...xx),maxX=Math.max(...xx),minY=Math.min(...yy),maxY=Math.max(...yy),zoom=Math.min(1.05,820/(maxX-minX+500),340/(maxY-minY+260));
  const targetX=r.arena?500:clamp((minX+maxX)/2+190,350,r.length-300),targetY=(minY+maxY)/2-90;
  view.cx+=(targetX-view.cx)*Math.min(1,dt*6||1);view.cy+=(targetY-view.cy)*Math.min(1,dt*6||1);view.zoom+=(zoom-view.zoom)*Math.min(1,dt*6||1);
+ if(g.challenge?.final){
+  const u=xx.map((x,i)=>.94*x+.34*yy[i]),v=xx.map((x,i)=>-.24*x+.67*yy[i]);
+  const mid=a=>(Math.min(...a)+Math.max(...a))/2,span=a=>Math.max(...a)-Math.min(...a);
+  const z=Math.min(.91,870/(span(u)+175),398/(span(v)+160));
+  const X=mid(u),Y=mid(v)+14/z;
+  view.cx=(.67*X-.34*Y)/.7114;view.cy=(.24*X+.94*Y)/.7114;view.zoom=z;
+ }
  c.save();c.clearRect(0,0,1000,620);
  const world=window.FishmanPicturedWorlds,b=world?.theme(s.level)||{stone:col[1],side:col[0],gold:col[2],name:'FUTURISTIC PATHWAYS'};
  if(world)world.backdrop(c,s,clock,project,view);else{c.fillStyle='#2484aa';c.fillRect(0,0,1000,620);}
- const polygons=r.arena?[rectCorners(500,350,970,430)]:[...r.segments.map(seg=>segmentCorners(seg)),...r.pads.map(p=>circleCorners(p.x,p.y,p.rx,24))];
+ const polygons=r.arena?[rectCorners(r.pads[0].x,350,r.pads[0].rx*2+10,r.pads[0].ry*2+10)]:[...r.segments.map(seg=>segmentCorners(seg)),...r.pads.map(p=>circleCorners(p.x,p.y,p.rx,24))];
  // All walls first, then all joined tops: junctions stay level and visibly continuous.
  for(const poly of polygons){const hi=poly.map(p=>project(p.x,p.y)),lo=poly.map(p=>project(p.x,p.y,-2));for(let i=0;i<poly.length;i++){const j=(i+1)%poly.length;face(c,[lo[i],lo[j],hi[j],hi[i]],b.side);}}
  for(const poly of polygons)face(c,poly.map(p=>project(p.x,p.y)),b.stone);
  for(const seg of r.segments){const corners=segmentCorners(seg,10);for(const f of [.25,.75]){const a={x:corners[0].x+(corners[1].x-corners[0].x)*f,y:corners[0].y+(corners[1].y-corners[0].y)*f},d={x:corners[3].x+(corners[2].x-corners[3].x)*f,y:corners[3].y+(corners[2].y-corners[3].y)*f};line(c,project(a.x,a.y,.01),project(d.x,d.y,.01),'#577e8740',1);}}
  for(const [a,d] of r.edges||[]){line(c,project(a.x,a.y),project(d.x,d.y),b.gold,4*view.zoom);line(c,project(a.x,a.y,.7),project(d.x,d.y,.7),b.gold,3*view.zoom);line(c,project(a.x,a.y),project(a.x,a.y,.7),b.stone,5*view.zoom);}
+ if(g.challenge?.final){
+  for(let x=80;x<1600;x+=90)line(c,project(x,5),project(x,695),'#25155436',1);
+  for(let y=35;y<700;y+=90)line(c,project(5,y),project(1595,y),'#25155436',1);
+  for(const inset of [12,22,42]){
+   const corners=rectCorners(800,350,1600-inset*2,700-inset*2);
+   corners.forEach((v,i)=>line(c,project(v.x,v.y),project(corners[(i+1)%4].x,corners[(i+1)%4].y),inset===22?'#52fff4':'#402269',inset===12?8:3));
+  }
+  for(const radius of [108,121,247,254]){
+   const pts=circleCorners(800,350,radius,80);
+   pts.forEach((v,i)=>{const q=pts[(i+1)%pts.length];if(radius!==121||i%4)line(c,project(v.x,v.y),project(q.x,q.y),radius%2?'#6949a9':'#fff0ab',3);});
+  }
+ }
  const queue=[];const add=(x,y,fn,h=0)=>{const p=project(x,y,h);if(p.x<-400||p.x>1400||p.y<-180||p.y>900)return;queue.push({depth:project(x,y).y,draw:()=>fn(p,view.zoom)});};
  window.FishmanPicturedWorlds?.decorations(c,s,add);
  if(!r.arena){for(let i=0;i<Math.ceil(r.length/(g.zoneWidth||1000));i++){const x=i?i*(g.zoneWidth||1000)+88:116;add(x,425,(p,z)=>{line(c,p,{x:p.x,y:p.y-60*z},'#ffd776',4*z);face(c,[{x:p.x,y:p.y-82*z},{x:p.x+12*z,y:p.y-66*z},{x:p.x,y:p.y-50*z},{x:p.x-12*z,y:p.y-66*z}],'#ffe4a0');text(c,'WORKSHOP',p.x,p.y-91*z,10);});}}
@@ -100,5 +119,5 @@ function build3D(T,parent,mesh,s,sx,sz){const r=ensure(s),b=window.FishmanPictur
  for(const [a,d] of r.edges){span(a,d,.08,.23,b.gold);span(a,d,.75,.12,b.gold);mesh(parent,'box',b.stone,sx(a.x),.38,sz(a.y),.16,.76,.16);}
  for(let i=0;i<r.segments.length;i++){const seg=r.segments[i];if(seg.width!==245)continue;const corners=segmentCorners(seg,10);span(corners[0],corners[3],.012,.025,b.side);if(i%3===0)for(const side of [-1,1])mesh(parent,'cylinder',b.side,sx(seg.a.x),-2.2,sz(seg.a.y+side*75),.36,4.4,.36);}
 }
-window.FishmanPathways={make,nearest,ensure,constrain,project,inverse,screenMove,render,build3D,get active(){return fallback;},attach(b){bridge=b;window.FishmanPicturePaths?.attach(b);const motion=window.FishmanHeroMotionV35,step=motion.step;motion.step=function(p,...args){const state=bridge.state();if(window.FishmanPicturePaths?.enabled(state)){window.FishmanPicturePaths.move(p,args[0],args[1],args[2],args[5]||250,state,args[4]);return;}const from={x:p.x,y:p.y};step(p,...args);const s=bridge.state();if(s.scene==='playing')constrain(p,s,from);};},sync(){if(!bridge)return;const s=bridge.state();if(s.scene!=='playing'||!s.g)return;for(const p of s.players)constrain(p,s);for(const h of s.g.hazards||[])if(!h.defeated)constrain(h,s);}};
+window.FishmanPathways={make,nearest,ensure,constrain,project,inverse,screenMove,render,build3D,get active(){return fallback;},attach(b){bridge=b;window.FishmanPicturePaths?.attach(b);const motion=window.FishmanHeroMotionV35,step=motion.step;motion.step=function(p,...args){const state=bridge.state();if(window.FishmanPicturePaths?.enabled(state)){window.FishmanPicturePaths.move(p,args[0],args[1],args[2],args[5]||250,state,args[4]);return;}if(state.g?.challenge?.final)args[4]={minX:60,maxX:1540,minY:25,maxY:675};const from={x:p.x,y:p.y};step(p,...args);const s=bridge.state();if(s.scene==='playing')constrain(p,s,from);};},sync(){if(!bridge)return;const s=bridge.state();if(s.scene!=='playing'||!s.g)return;for(const p of s.players)constrain(p,s);for(const h of s.g.hazards||[])if(!h.defeated)constrain(h,s);}};
 })();
