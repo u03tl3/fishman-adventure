@@ -54,8 +54,8 @@ const SCALE=1000/768,TOP=(620-432*SCALE)/2;
 function project(x,y,h=0,s=bridge?.state()){if(!s?.g)return {x,y,z:1};const p=raw(x,y,s);return {x:p.x*SCALE,y:TOP+p.y*SCALE-h*17*p.scale,z:p.scale*SCALE};}
 function jacobian(x,y,s){const e=.0001,a=raw(x-e,y,s),b=raw(x+e,y,s),c=raw(x,y-e,s),d=raw(x,y+e,s);return {a:(b.x-a.x)/(2*e),b:(d.x-c.x)/(2*e),c:(b.y-a.y)/(2*e),d:(d.y-c.y)/(2*e)};}
 function solve(j,x,y){const det=j.a*j.d-j.b*j.c;if(Math.abs(det)<1e-10)return {x:0,y:0};return {x:(j.d*x-j.b*y)/det,y:(-j.c*x+j.a*y)/det};}
-function screenMove(x,y,actor,s=bridge?.state()){if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
-function aimAt(x,y,actor,s=bridge?.state()){return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
+function screenMove(x,y,actor,s=bridge?.state()){if(s?.g?.sea)return {x,y};if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
+function aimAt(x,y,actor,s=bridge?.state()){if(s?.g?.sea)return window.Tideport.aim(x,y);return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
 function inverse(x,y,actor,s=bridge?.state()){
  if(indoor(s))return {x:x/SCALE/.512,y:350+((y-TOP)/SCALE-270)/.53};
  if(!s?.g)return {x,y};const target={x:x/SCALE,y:(y-TOP)/SCALE},def=level(s),length=s.g.runLength||6000;
@@ -66,7 +66,20 @@ function inverse(x,y,actor,s=bridge?.state()){
  for(let i=0;i<14;i++){const p=raw(xx,yy,s),v=solve(jacobian(xx,yy,s),target.x-p.x,target.y-p.y);xx+=clamp(v.x,-length*.12,length*.12);yy+=clamp(v.y,-250,250);if(Math.hypot(v.x,v.y)<1e-7)break;}
  return {x:clamp(xx,-100,length+100),y:clamp(yy,-1000,1500)};
 }
+// Separate world magnification from sprite size. Use solo scale for pickup
+// distances so spreading out in co-op never vacuums up another lane.
+function focus(x,z,room){return room?1.32:Math.min(10,(1.95+1.65*clamp(x/6000,0,1))/Math.max(.18,z));}
+function touches(p,it,r,s){
+ if(s.g?.sea)return Math.hypot(p.x-it.x,p.y-it.y)<=Math.max(83,r);
+ if(!enabled(s))return Math.hypot(p.x-it.x,p.y-it.y)<=r;
+ const room=indoor(s),dx=Math.abs(p.x-it.x);
+ if(dx>(room?130:Math.max(260,r*3)))return false;
+ const a=project(p.x,p.y,0,s),b=project(it.x,it.y,0,s);
+ const dist=Math.hypot(a.x-b.x,a.y-b.y)*focus(p.x,a.z,room);
+ return dist<=Math.max(75,r*1.08)||Math.hypot(dx,p.y-it.y)<=r;
+}
 function move(p,dx,dy,dt,speed,s,bounds){
+ if(s.g.sea)return window.Tideport.move(p,dx,dy,dt,s,speed);
  speed*=p.hero==="fish"?1.7:1.55;
  const magnitude=Math.min(1,Math.hypot(dx,dy)),from={x:p.x,y:p.y};
  if(magnitude<.001){p.motionVX=0;p.motionVY=0;p.moveIntensity=0;return;}
@@ -76,62 +89,100 @@ function move(p,dx,dy,dt,speed,s,bounds){
  for(let k=0;k<count;k++){
   const before=raw(p.x,p.y,s),v=solve(jacobian(p.x,p.y,s),ux*rate*dt/count,uy*rate*dt/count),x=p.x,y=p.y;
   p.x=clamp(p.x+v.x,Math.max(75,bounds?.minX||75),Math.min((s.g.runLength||6000)-75,bounds?.maxX||Infinity));p.y=clamp(p.y+v.y,Math.max(170,bounds?.minY||170),Math.min(535,bounds?.maxY||535));
+  // Slide along the curb when the stick points over the side of a bend.
+  if(p.y!==y+v.y){
+   const tangent=jacobian(x,y,s),len2=tangent.a**2+tangent.c**2;
+   const step=(ux*tangent.a+uy*tangent.c)*rate*dt/count/Math.max(1e-10,len2);
+   p.x=clamp(x+step,Math.max(75,bounds?.minX||75),Math.min((s.g.runLength||6000)-75,bounds?.maxX||Infinity));
+  }
   const after=raw(p.x,p.y,s);
   // Contact with the road edge may stop or slide the character, never reverse it.
   if((after.x-before.x)*ux+(after.y-before.y)*uy<-.00001){p.x=x;p.y=y;break;}
  }
  p.motionVX=(p.x-from.x)/Math.max(dt,.001);p.motionVY=(p.y-from.y)/Math.max(dt,.001);p.motionHero=p.hero;p.moveIntensity=magnitude;p.motionCharge=clamp((p.motionCharge||0)+dt*.5,0,1);p.motionTrail||=[];
 }
-function spawn(p,slot,leader,s){const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
-function constrain(p,s){p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
+function spawn(p,slot,leader,s){if(s.g.sea){p.x=leader.x+slot*68;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
+function constrain(p,s){if(s.g.sea)return;p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
+ if(s.g.sea)return window.Tideport.render(c,s,b,clock);
  const g=s.g,def=level(s),art=images[def.atlas],length=g.runLength||6000,ps=s.players;c.save();c.clearRect(0,0,1000,620);c.fillStyle='#061d32';c.fillRect(0,0,1000,620);
  const room=indoor(s),points=ps.map(p=>project(p.x,p.y,0,s)),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
- const k=Math.max(room?.25:1,Math.min(room?1:1/Math.max(.18,...points.map(p=>p.z)),810/Math.max(1,right-left),390/Math.max(1,bottom-top)));
+ const k=Math.max(room?.25:1,Math.min(Math.min(...points.map((q,i)=>focus(ps[i].x,q.z,room))),810/Math.max(1,right-left),390/Math.max(1,bottom-top)));
  const ox=clamp(500-(left+right)*k/2,1000-(room?4000:1000)*k,0);
- const oy=room?310-310*k:clamp(370-(top+bottom)*k/2,620-TOP-(620-TOP)*k,TOP-TOP*k);
+ const oy=clamp(355-(top+bottom)*k/2,Math.min(620-TOP-(620-TOP)*k,542-bottom*k),Math.max(TOP-TOP*k,160-top*k));
  camera={k,x:ox,y:oy};
+ const size=q=>Math.min(q.z,1.14/k);
  const sheet=room?inside:art;
  if(!sheet.complete||!sheet.width){label(c,'Loading the picture pathway…',500,310,24);c.restore();return true;}
  c.save();c.beginPath();c.rect(0,TOP,1000,432*SCALE);c.clip();c.translate(ox,oy);c.scale(k,k);
  if(room){
-  const cell=[0,1,2,3,0,4,5,6,7][s.level];
+  const baseCell=[0,1,2,3,0,4,5,6,7][s.level];
   for(let i=0;i<4;i++){
+   const cell=(baseCell+[0,2,5,3][i])%8;
    c.drawImage(inside,cell%2*inside.width/2,Math.floor(cell/2)*inside.height/4,inside.width/2,inside.height/4,i*1000,TOP,1000,432*SCALE);
-   const found=g.rescued?.[i];label(c,found?'SAVED ✓':'B · RESCUE',500+i*1000,232,16,found?'#94ffbc':'#ffed97');
+   const found=g.rescued?.[i];label(c,found?(g.vaultWins?.[i]?'CLEARED ✓':'B · HIDDEN VAULT'):'B · RESCUE',500+i*1000,232,16,found?'#94ffbc':'#ffed97');
    if(!found){const x=i*1000+500,y=254+Math.sin(clock*4)*4;c.fillStyle='#ffae44';c.beginPath();c.ellipse(x,y,15,11,0,0,7);c.fill();label(c,'••',x,y+3,14);}
    label(c,'0'+(i+1)+'   ›',i*1000+900,323,24,'#cfffff');
   }
  }else c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
- const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x*k+ox<-90||q.x*k+ox>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,q.z)});};
+ const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x*k+ox<-90||q.x*k+ox>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,size(q))});};
  // Only nearby rewards are shown: distant labels must not cover the picture.
- const near=x=>ps.some(p=>Math.abs(p.x-x)<(room?1150:800));
- for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;add(it.x,it.y,(q,z)=>b.reward(c,it,kind,q,z));}
+ const near=x=>ps.some(p=>Math.abs(p.x-x)<(room?900:720));
+ const marks=[];
+ const rewards=[];
+ for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;const pt=project(it.x,it.y,0,s);
+  const distance=Math.min(...points.map(p=>Math.hypot(p.x-pt.x,p.y-pt.y)*k));
+  rewards.push({it,kind,pt,distance});
+ }
+ // Keep the nearest icons readable. Retain a small pinpoint for crowded loot.
+ rewards.sort((a,b)=>a.distance-b.distance);
+ for(const {it,kind,pt} of rewards){
+  const gap=kind==='weapon'?72:44;
+  const crowded=marks.some(m=>Math.hypot(m.x-pt.x,m.y-pt.y)*k<Math.max(m.gap,gap));
+  if(!crowded)marks.push({...pt,gap});
+  add(it.x,it.y,(q,z)=>{
+   c.save();c.fillStyle=kind==='item'?'#65fff5':'#ffd765';c.strokeStyle='#13233e';c.lineWidth=1.5/k;
+   c.beginPath();c.ellipse(q.x,q.y,(crowded?5:9)/k,4/k,0,0,7);c.fill();c.stroke();c.restore();
+   if(!crowded)b.reward(c,it,kind,q,kind==='star'?z*.76:z);
+  });
+ }
  for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>b.enemy(c,h,q,z));
  for(let mark=1;mark<4;mark++){
-  const x=mark*(g.zoneWidth||1500)+85,q=project(x,350,0,s),on=mark<=(g.checkpointIndex||0),r=Math.max(6/k,15*q.z);
+  const x=mark*(g.zoneWidth||1500)+85;if(!near(x))continue;const q=project(x,350,0,s),on=mark<=(g.checkpointIndex||0),r=Math.max(6/k,15*size(q));
   c.strokeStyle=on?'#97ffc6':'#ffe19b';c.fillStyle=on?'#133e35cc':'#3e381fcc';c.lineWidth=2;c.beginPath();c.ellipse(q.x,q.y,r,r*.4,0,0,7);c.fill();c.stroke();
   c.beginPath();c.moveTo(q.x,q.y-7/k);c.lineTo(q.x,q.y-22/k);c.stroke();label(c,'CP '+mark+(on?' ✓':''),q.x,q.y-27/k,10/k,on?'#aeffca':'#ffe4a3');
  }
+ if(near(s.gate?.x??length-160)){
  const exit=project(s.gate?.x??length-160,s.gate?.y??350,0,s),ready=s.gateReady;
- c.strokeStyle=ready?'#b8ffff':'#ffd78b';c.lineWidth=2;c.shadowBlur=15;c.shadowColor=c.strokeStyle;c.beginPath();c.ellipse(exit.x,exit.y,Math.max(9,exit.z*25),Math.max(4,exit.z*10),0,0,Math.PI*2);c.stroke();c.shadowBlur=0;
+ c.strokeStyle=ready?'#b8ffff':'#ffd78b';c.lineWidth=2;c.shadowBlur=15;c.shadowColor=c.strokeStyle;c.beginPath();c.ellipse(exit.x,exit.y,Math.max(9,size(exit)*25),Math.max(4,size(exit)*10),0,0,Math.PI*2);c.stroke();c.shadowBlur=0;
  label(c,ready?'PATH OPEN →':'FINISH THE MISSION',exit.x,exit.y-22/k,11/k);
  label(c,Number.isInteger(g.pictureBossApproach)||g.wave===1?'BOSS ENTRANCE':'CONTINUE TO PART 2',exit.x,exit.y-36/k,10/k,'#cffff3');
+ }
  for(const [i,p] of ps.entries())add(p.x,p.y,(q,z)=>{b.player(c,p,q,z);label(c,'P'+(i+1),q.x,q.y-68*z,Math.max(9/k,12*z),['#a4fff2','#ffe2a6','#f4beff','#aecfff'][i]);},p.jumpHeight||0);
  queue.sort((a,b)=>a.depth-b.depth);for(const q of queue)q.draw();
- for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*q.z)},clock);}
- for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*q.z,points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
- for(const p of s.particles||[]){const q=project(p.x,p.y,.5,s);c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,Math.max(1,p.r*q.z),Math.max(1,p.r*q.z));}c.globalAlpha=1;
+ for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*size(q))},clock);}
+ for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*size(q),points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
+ for(const p of s.particles||[]){const q=project(p.x,p.y,.5,s);c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,Math.max(1,p.r*size(q)),Math.max(1,p.r*size(q)));}c.globalAlpha=1;
  c.restore();
  // Slim bars outside the artwork leave the complete image visible, including the path entrance.
  c.fillStyle='#061d32';c.fillRect(0,0,1000,TOP);c.fillRect(0,620-TOP,1000,TOP);c.font='800 13px system-ui';c.fillStyle='#cdfaff';c.textAlign='left';c.fillText((def.index+1)+' / '+levels.length+' · '+(room?rooms[s.level]+' · '+Object.keys(g.rescued||{}).length+'/4 rescued':def.name).toUpperCase(),15,20);c.textAlign='right';c.fillStyle='#ffe1a0';c.fillText('♥ '+Math.ceil(g.hp||0)+' · '+(Number.isInteger(g.pictureBossApproach)?'BOSS APPROACH':'PART '+((g.wave||0)+1)+' / 2')+' · CHECKPOINT '+(g.checkpointIndex||0)+' / 3',985,20);
+ // Locate the nearest missed objective even when it is behind the camera.
+ const target=(g.items||[]).filter(o=>!o.got&&(o.type!=='pass'||g.captured)).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0]||s.gate;
+ if(target){
+  const q=project(target.x,target.y,0,s),x=q.x*k+ox,y=q.y*k+oy;
+  const a=points[0],v=project(g.x+clamp(target.x-g.x,-260,260),Math.abs(target.x-g.x)>400?g.y:target.y,0,s);
+  const angle=Math.atan2(v.y-a.y,v.x-a.x);
+  const arrow=['→','↘','↓','↙','←','↖','↑','↗'][(8+Math.round(angle*4/Math.PI))%8];
+  label(c,arrow+'  '+(target===s.gate?'EXIT':target.type.toUpperCase()),893,612,13,'#ffe98c');
+  if(x>15&&x<985&&y>95&&y<580)label(c,'▼',x,y-57,16,'#ffe580');
+ }
  label(c,s.objective||'COMPLETE THE MISSION · FOLLOW THE PATH',500,612,11,'#e1faff');
  if(g.pictureFade>0){g.pictureFade=Math.max(0,g.pictureFade-dt);c.fillStyle='rgba(151,255,249,'+Math.min(.4,g.pictureFade*.6)+')';c.fillRect(0,TOP,1000,432*SCALE);}
  if(s.toast){c.fillStyle='#08293ddd';c.fillRect(160,TOP+8,680,27);label(c,s.toast,500,TOP+26,10);}
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Picture pathways · '+def.name;
  c.restore();return true;
 }
-window.FishmanPicturePaths={levels,image,images,enabled,level,raw,project,inverse,aimAt,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
+window.FishmanPicturePaths={levels,image,images,enabled,touches,level,raw,project,inverse,aimAt,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
 })();
