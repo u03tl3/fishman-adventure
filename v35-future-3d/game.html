@@ -2032,12 +2032,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261231-r38"></script>
-<script src="pictured-worlds.js?build=20261231-r38"></script>
-<script src="atrium.js?build=20261231-r38"></script>
-<script src="harbor.js?build=20261231-r38"></script>
-<script src="picture-paths.js?build=20261231-r38"></script>
-<script src="future-pathways.js?build=20261231-r38"></script>
+<script src="future-armory.js?build=20261231-r39"></script>
+<script src="pictured-worlds.js?build=20261231-r39"></script>
+<script src="atrium.js?build=20261231-r39"></script>
+<script src="harbor.js?build=20261231-r39"></script>
+<script src="picture-paths.js?build=20261231-r39"></script>
+<script src="future-pathways.js?build=20261231-r39"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2278,7 +2278,9 @@ function photonHalo(parent,color,size,opacity=.32){if(!photonHaloTexture){const 
 }
 function photonShot(p,hostile=false){
  const hero=p.kind||'fish',col=hostile?0xff447b:({fish:0x11e5ff,kai:0xb66bff,roxy:0xff8a30,humpty:0xffd24b,gozilla:0x4effa9,sub:0x42c8ff}[hero]||0x23eaff);
- const r=group(effects),radius=Math.max(.16,(p.r||9)/32),scale=hero==='gozilla'?1.2:1;
+ const r=group(effects),radius=Math.max(.16,(hostile?(p.r||9):Math.min(p.r||9,35))/32);
+ // Keep attack reach and hostile warning sizes unchanged.
+ if(!hostile)r.scale.setScalar(.65);
  r.position.set(sx(p.x),.9,sz(p.y));photonHalo(r,col,Math.max(1.3,radius*6));r.rotation.y=Math.atan2(p.vx||p.tx-p.sx||1,(p.vy||p.ty-p.sy||0)*1.3);
  if(hostile){mesh(r,'crystal',col,0,0,0,radius,radius*.65,radius*1.6,true);for(const x of [-1,1])mesh(r,'box',col,x*radius,0,-radius*.8,.045,.045,radius*2,true,.65);return;}
  if(hero==='humpty'){
@@ -2396,8 +2398,8 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
  for(const p of (s.particles||[]).slice(-65)){const size=Math.max(.035,(p.r||4)/27*Math.min(1,p.life*2));mesh(effects,'sphere',p.color||0xb9ffee,sx(p.x),.5+p.life,sz(p.y),size,size,size,true);}
  for(const f of (g.weaponFX||[]).slice(-45)){
   const color={electric:0xffeaa0,charge:0xbf8dff,homing:0x9bffd7,spread:0xffb565,rapid:0x65e5ff}[f.weapon]||0xaaffef;
-  if(f.kind==='beam'&&f.points){for(let j=1;j<f.points.length;j++){const a=f.points[j-1],b=f.points[j],start=new T.Vector3(sx(a.x),1,sz(a.y)),end=new T.Vector3(sx(b.x),1,sz(b.y)),delta=end.clone().sub(start);const m=mesh(effects,'cylinder',color,0,0,0,.065,delta.length(),.065,true);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());}}
-  else if(['shock','pulse','upgrade','impact'].includes(f.kind))effectRing(f.x,f.y,(f.radius||35)*(1.2-f.life/f.ttl*.7),color);
+  if(f.kind==='beam'&&f.points){for(let j=1;j<f.points.length;j++){const a=f.points[j-1],b=f.points[j],start=new T.Vector3(sx(a.x),1,sz(a.y)),end=new T.Vector3(sx(b.x),1,sz(b.y)),delta=end.clone().sub(start);const m=mesh(effects,'cylinder',color,0,0,0,.045,delta.length(),.045,true);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());}}
+  else if(['shock','pulse','upgrade','impact'].includes(f.kind))effectRing(f.x,f.y,(f.radius||35)*(f.kind==='impact'?.65:1)*(1.2-f.life/f.ttl*.7),color);
  }
  renderWarnings(s);
  for(const [k,m] of entities){if(m.userData.seen!==frame){if(typeof k==='object'&&k.defeated){m.userData.deathAt??=time;const age=time-m.userData.deathAt;if(age<.45){m.position.y=age*3;m.rotation.z+=dt*8;m.scale.setScalar(Math.max(.02,1-age/.45));continue;}}releaseLabels(m);dynamic.remove(m);entities.delete(k);}}
@@ -5456,7 +5458,7 @@ menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(
     for(let k=0;k<ps.length-1;k++){
      const a=ps[k],b=ps[k+1],dx=b.x-a.x,dy=b.y-a.y;
      const zig=[[a.x,a.y],[a.x+dx*.25-dy*.07,a.y+dy*.25+dx*.07],[a.x+dx*.5+dy*.05,a.y+dy*.5-dx*.05],[a.x+dx*.75-dy*.06,a.y+dy*.75+dx*.06],[b.x,b.y]];
-     path(ctx,zig,colors[2],11*(1-ratio*.5));path(ctx,zig,colors[1],5*(1-ratio*.45));path(ctx,zig,colors[0],2.1);
+     path(ctx,zig,colors[2],7*(1-ratio*.5));path(ctx,zig,colors[1],3.5*(1-ratio*.45));path(ctx,zig,colors[0],2.1);
     }
     for(const a of ps.slice(1))disk(ctx,a.x,a.y,7+ratio*8,colors);
    }
@@ -5470,7 +5472,7 @@ menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(
    for(let j=0;j<5;j++){const a=j*TAU/5-Math.PI/2+t*.2;disk(ctx,e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,Math.max(2,7*(1-ratio*.7)),colors);}
    ctx.strokeStyle=colors[0];ctx.lineWidth=4*(1-ratio)+1;ctx.beginPath();ctx.arc(e.x,e.y,r,0,TAU);ctx.stroke();
   }else if(e.kind==='muzzle'){
-   const r=Math.max(23,e.radius||20)*(1-ratio*.65);
+   const r=Math.max(23,e.radius||20)*.65*(1-ratio*.65);
    disk(ctx,e.x,e.y,Math.max(2,r),colors);
    for(let j=0;j<5;j++){const a=j*TAU/5+t;path(ctx,[[e.x+Math.cos(a)*r*.5,e.y+Math.sin(a)*r*.5],[e.x+Math.cos(a)*r*1.6,e.y+Math.sin(a)*r*1.6]],colors[0],2.5);}
   }else if(e.kind==='hit-confirm'){
@@ -5478,7 +5480,7 @@ menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(
    ctx.strokeStyle=colors[0];ctx.lineWidth=Math.max(1,3*(1-ratio));
    for(let j=0;j<4;j++){const a=j*Math.PI/2;path(ctx,[[e.x+Math.cos(a)*r*.55,e.y+Math.sin(a)*r*.55],[e.x+Math.cos(a)*r,e.y+Math.sin(a)*r]],colors[0],ctx.lineWidth);}
   }else if(e.kind==='impact'){
-   const r=Math.max(30,e.radius||24)*(.3+ratio);
+   const r=Math.max(30,e.radius||24)*.65*(.3+ratio);
    disk(ctx,e.x,e.y,r*(1-ratio*.6),colors);
    for(let j=0;j<7;j++){const a=j*TAU/7+t*2;path(ctx,[[e.x+Math.cos(a)*r*.35,e.y+Math.sin(a)*r*.35],[e.x+Math.cos(a)*r*1.45,e.y+Math.sin(a)*r*1.45]],colors[1],2.8);}
   }
@@ -5917,6 +5919,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?15"><script src="bay.js?16"></script><script src="jukebox.js?build=20261231-r38"></script>
+<link rel="stylesheet" href="bay.css?15"><script src="bay.js?16"></script><script src="jukebox.js?build=20261231-r39"></script>
 </body>
 </html>
