@@ -2032,12 +2032,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261231-r25"></script>
-<script src="pictured-worlds.js?build=20261231-r25"></script>
-<script src="atrium.js?build=20261231-r25"></script>
-<script src="harbor.js?build=20261231-r25"></script>
-<script src="picture-paths.js?build=20261231-r25"></script>
-<script src="future-pathways.js?build=20261231-r25"></script>
+<script src="future-armory.js?build=20261231-r26"></script>
+<script src="pictured-worlds.js?build=20261231-r26"></script>
+<script src="atrium.js?build=20261231-r26"></script>
+<script src="harbor.js?build=20261231-r26"></script>
+<script src="picture-paths.js?build=20261231-r26"></script>
+<script src="future-pathways.js?build=20261231-r26"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2447,9 +2447,9 @@ window.FishmanGamepad={poll:()=>pollSeat(0),pollSeat,seat,axis,current:()=>state
 <script>/* New original Sound-generated recording, used only in the final V35 gauntlet.
    All other music remains the user-provided original V35 score. */
 (()=>{'use strict';const original=window.FishmanMusic;if(!original)return;
-const recording=new Audio('assets/nova-overdrive.mp3');recording.loop=true;recording.preload='none';recording.volume=.87;
+const recording=new Audio('assets/fin-frenzy.mp3');recording.loop=true;recording.preload='none';recording.volume=.87;
 let finale=false,sequence=0;
-const tracks=['assets/nova-overdrive.mp3','assets/void-surge.mp3'];
+const tracks=['assets/fin-frenzy.mp3','assets/void-surge.mp3'];
 let enabled=false,mode='',state={scene:'menu',level:0},failed=false;
 function route(){const desired=!enabled||document.hidden||['paused','gameOver'].includes(state.scene)?'silent':state.level===9&&state.scene==='playing'&&!failed?'gauntlet':'v35';const change=desired==='gauntlet'&&finale!==(state.phase===2);
  if(desired===mode&&!change){if(mode==='v35')original.update(state);return;}mode=desired;
@@ -2460,7 +2460,7 @@ function route(){const desired=!enabled||document.hidden||['paused','gameOver'].
   recording.play().catch(error=>{if(ticket!==sequence||mode!=='gauntlet'||error?.name==='AbortError')return;failed=true;mode='';route();});}
  else{recording.pause();if(mode==='v35')original.toggle(true,state);else original.toggle(false,state);}
 }
-window.FishmanMusic={toggle(value,next){enabled=!!value;state={...state,...next};failed=false;if(enabled&&mode==='v35'&&!original.status().playing)mode='';if(enabled&&mode==='gauntlet'&&recording.paused)mode='';route();return enabled;},update(next){state={...state,...next};route();},status(){return {on:enabled,track:mode==='gauntlet'?(finale?'Void Surge':'Nova Overdrive'):mode==='v35'?original.status().track:'paused',source:mode,playing:mode==='gauntlet'?!recording.paused&&recording.readyState>=2:mode==='v35'&&original.status().playing,loaded:recording.readyState>=2};}};
+window.FishmanMusic={toggle(value,next){enabled=!!value;state={...state,...next};failed=false;if(enabled&&mode==='v35'&&!original.status().playing)mode='';if(enabled&&mode==='gauntlet'&&recording.paused)mode='';route();return enabled;},update(next){state={...state,...next};route();},status(){return {on:enabled,track:mode==='gauntlet'?(finale?'Void Surge':'Fin Frenzy'):mode==='v35'?original.status().track:'paused',source:mode,playing:mode==='gauntlet'?!recording.paused&&recording.readyState>=2:mode==='v35'&&original.status().playing,loaded:recording.readyState>=2};}};
 document.addEventListener('visibilitychange',()=>{mode='';route();});
 })();
 </script>
