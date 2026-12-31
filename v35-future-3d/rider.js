@@ -130,7 +130,8 @@ window.launchRider=function({slot,grid,stats,machines,Raster,api,exit}){
   else if(e.code==='KeyR'&&!e.repeat)action('reset');
   else held.add(e.code)
  });
- on(window,'blur',()=>{if(mode==='fly')menu('pause')});
+ on(window,'blur',e=>{if(e.target===window)clear()});
+ on(document,'visibilitychange',()=>{if(document.hidden&&mode==='fly')menu('pause')});
  for(const b of ui.querySelectorAll('[data-key]')){
   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.key);b.classList.add('pressed')};
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{pointers.delete(e.pointerId);b.classList.remove('pressed')}
