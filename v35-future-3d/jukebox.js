@@ -2,7 +2,7 @@
 'use strict';
 const groups=['Gauntlet','Classic','Aquarium','Twin Tides'];
 const records=[
- ['Pulse Rush','pulse-rush-turbo'],['Pulse Rush Classic','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
+ ['Pulse Rush','pulse-rush-reactor'],['Pulse Rush Turbo','pulse-rush-turbo'],['Pulse Rush Classic','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
  ['Skybolt Rally','skybolt-rally'],['Stellar Breaker','stellar-breaker-v2'],['Photon Sprint','photon-sprint'],
  ['Hyperdrive Tower','hyperdrive-tower'],['Photon Gauntlet','868814eebf0da11b916a'],['Tower Rush','../v35-3d/assets/gauntlet-original'],
  ['Title Screen','menu',1],['Ocean','ocean',1],['Science Lab','science',1],['Jungle','jungle',1],
@@ -67,6 +67,11 @@ try{
   localStorage.setItem(storage,saved);
  }
  localStorage.setItem(storage+'.r29','1');
+ if(saved==='assets/pulse-rush-turbo.mp3'&&!localStorage.getItem(storage+'.r30')){
+  saved='assets/pulse-rush-reactor.mp3';
+  localStorage.setItem(storage,saved);
+ }
+ localStorage.setItem(storage+'.r30','1');
  selected=records.find(r=>r.url===saved)||null;
 }catch{}
 function choose(item){
