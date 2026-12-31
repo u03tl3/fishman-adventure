@@ -1,14 +1,16 @@
 (()=>{
 'use strict';
-const groups=['Gauntlet','Classic','Aquarium','Twin Tides'];
+const groups=['Gauntlet','Classic','Aquarium','Twin Tides','Adventure'];
 const records=[
  ['Pulse Rush','pulse-rush-reactor'],['Pulse Rush Turbo','pulse-rush-turbo'],['Pulse Rush Classic','pulse-rush'],['Fin Frenzy','fin-frenzy'],['Void Surge','void-surge'],['Nova Overdrive','nova-overdrive'],
  ['Skybolt Rally','skybolt-rally'],['Stellar Breaker','stellar-breaker-v2'],['Photon Sprint','photon-sprint'],
  ['Hyperdrive Tower','hyperdrive-tower'],['Photon Gauntlet','868814eebf0da11b916a'],['Tower Rush','../v35-3d/assets/gauntlet-original'],
  ['Title Screen','menu',1],['Ocean','ocean',1],['Science Lab','science',1],['Jungle','jungle',1],
  ['City','city',1],['Boss Battle','boss',1],['Submarine','submarine',1],['Victory','victory',1],
- ['Aquarium','aquarium',2],['Aquarium Boss','aquarium-boss',2],['Tide','twin-tide',3],['Storm','twin-storm',3]
-].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides'][group],
+ ['Aquarium','aquarium',2],['Aquarium Boss','aquarium-boss',2],['Tide','twin-tide',3],['Storm','twin-storm',3],
+ ['Harbor Hop','harbor-hop',4],['Canopy Capers','canopy-capers',4],['Coral Current','coral-current',4],
+ ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4]
+].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure'][group],
  url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3',i}));
 const box=document.createElement('dialog');
 box.id='jukebox';box.setAttribute('aria-label','Fishman jukebox');
@@ -106,7 +108,7 @@ function show(){
 }
 function filter(n){
  album=n;pool=records.filter(r=>n<0||r.group===n);
- el('nav').innerHTML=['All · '+records.length,...groups].map((s,i)=>'<button data-group="'+(i-1)+'" aria-pressed="'+(i-1===album)+'">'+s+'</button>').join('');
+ el('nav').innerHTML=[-1,4,0,1,2,3].map(i=>'<button data-group="'+i+'" aria-pressed="'+(i===album)+'">'+(i===-1?'All · '+records.length:groups[i])+'</button>').join('');
  list.innerHTML=pool.map(r=>'<button data-song="'+r.i+'"><span>'+String(r.i+1).padStart(2,'0')+'</span><b>'+r.name+'</b><i>'+groups[r.group]+'</i> ▷</button>').join('');
  list.scrollTop=0;show();
 }

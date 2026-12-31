@@ -2032,12 +2032,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261231-r30"></script>
-<script src="pictured-worlds.js?build=20261231-r30"></script>
-<script src="atrium.js?build=20261231-r30"></script>
-<script src="harbor.js?build=20261231-r30"></script>
-<script src="picture-paths.js?build=20261231-r30"></script>
-<script src="future-pathways.js?build=20261231-r30"></script>
+<script src="future-armory.js?build=20261231-r31"></script>
+<script src="pictured-worlds.js?build=20261231-r31"></script>
+<script src="atrium.js?build=20261231-r31"></script>
+<script src="harbor.js?build=20261231-r31"></script>
+<script src="picture-paths.js?build=20261231-r31"></script>
+<script src="future-pathways.js?build=20261231-r31"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2444,27 +2444,69 @@ function pollSeat(i){const pad=seat(i);if(!pad){states[i]={connected:false,left:
 window.FishmanGamepad={poll:()=>pollSeat(0),pollSeat,seat,axis,current:()=>states[0]||{},rumble(kind){try{seat(0)?.vibrationActuator?.playEffect('dual-rumble',{duration:kind==='hit'?180:65,strongMagnitude:.2,weakMagnitude:.25})?.catch(()=>{});}catch{}},inspect:()=>{assign();return [...seats];},version:'v35-four-seats'};
 })();
 </script>
-<script>/* New original Sound-generated recording, used only in the final V35 gauntlet.
-   All other music remains the user-provided original V35 score. */
-(()=>{'use strict';const original=window.FishmanMusic;if(!original)return;
-const recording=new Audio('assets/pulse-rush-reactor.mp3');recording.loop=true;recording.preload='none';recording.volume=.87;
-let finale=false,sequence=0;
-const tracks=['assets/pulse-rush-reactor.mp3','assets/void-surge.mp3'];
-let enabled=false,mode='',state={scene:'menu',level:0},failed=false;
+<script>/* Automatic score. A jukebox choice overrides all scene and phase changes. */
+(()=>{'use strict';
+const original=window.FishmanMusic;if(!original)return;
+const recording=new Audio();
+recording.loop=true;recording.preload='none';recording.volume=.87;
+const names={
+ 'harbor-hop':'Harbor Hop','canopy-capers':'Canopy Capers',
+ 'coral-current':'Coral Current','neon-express':'Neon Express',
+ 'citadel-flight':'Citadel Flight','reactor-riot':'Reactor Riot',
+ 'pulse-rush-reactor':'Pulse Rush','void-surge':'Void Surge'
+};
+const stages=['harbor-hop','canopy-capers','coral-current','neon-express','citadel-flight',
+ 'neon-express','coral-current','coral-current','canopy-capers','citadel-flight'];
+function cue(s){
+ if(s.scene==='menu'||s.scene==='workshop'||s.home&&s.scene==='playing')return 'harbor-hop';
+ if(!['intro','playing'].includes(s.scene))return '';
+ if(s.scene==='playing'){
+  if(s.level===9)return s.phase===2?'void-surge':'pulse-rush-reactor';
+  if(s.boss||s.level===4)return 'reactor-riot';
+  if(s.vault)return 'citadel-flight';
+ }
+ return stages[s.stage??s.level]||'harbor-hop';
+}
+let sequence=0,enabled=false,mode='',current='',failed='',state={scene:'menu',level:0};
 function route(){
  const playlist=window.FishmanPlaylist;
- const desired=!enabled||document.hidden||['paused','gameOver'].includes(state.scene)?'silent':playlist?.selected?'jukebox':state.level===9&&state.scene==='playing'&&!failed?'gauntlet':'v35';const change=desired==='gauntlet'&&finale!==(state.phase===2);
- if(desired===mode&&!change){if(mode==='v35')original.update(state);return;}mode=desired;
+ const track=cue(state);
+ const desired=!enabled||document.hidden||['paused','gameOver'].includes(state.scene)?'silent':
+  playlist?.selected?'jukebox':track&&track!==failed?(state.level===9&&state.scene==='playing'?'gauntlet':'adventure'):'v35';
+ const recorded=desired==='adventure'||desired==='gauntlet';
+ if(desired===mode&&(!recorded||current===track)){
+  if(mode==='v35')original.update(state);
+  return;
+ }
+ mode=desired;
  const ticket=++sequence;
  if(mode==='jukebox'){recording.pause();original.toggle(false,state);playlist.play();return;}
  playlist?.pause();
- if(mode==='gauntlet'){
+ if(recorded){
   original.toggle(false,state);
-  if(change){finale=!finale;recording.src=tracks[Number(finale)];}
-  recording.play().catch(error=>{if(ticket!==sequence||mode!=='gauntlet'||error?.name==='AbortError')return;failed=true;mode='';route();});}
- else{recording.pause();if(mode==='v35')original.toggle(true,state);else original.toggle(false,state);}
+  if(current!==track){current=track;recording.src='assets/'+track+'.mp3';}
+  recording.play().catch(error=>{
+   if(ticket!==sequence||error?.name==='AbortError')return;
+   failed=track;route();
+  });
+ }else{
+  recording.pause();original.toggle(mode==='v35',state);
+ }
 }
-window.FishmanMusic={toggle(value,next){enabled=!!value;state={...state,...next};failed=false;if(enabled&&mode==='v35'&&!original.status().playing)mode='';if(enabled&&mode==='gauntlet'&&recording.paused)mode='';if(enabled&&mode==='jukebox'&&!window.FishmanPlaylist?.playing)mode='';route();return enabled;},update(next){state={...state,...next};route();},status(){if(mode==='jukebox')return {on:enabled,source:mode,track:window.FishmanPlaylist.selected?.name,playing:window.FishmanPlaylist.playing};return {on:enabled,track:mode==='gauntlet'?(finale?'Void Surge':'Pulse Rush'):mode==='v35'?original.status().track:'paused',source:mode,playing:mode==='gauntlet'?!recording.paused&&recording.readyState>=2:mode==='v35'&&original.status().playing,loaded:recording.readyState>=2};}};
+window.FishmanMusic={
+ toggle(value,next){
+  enabled=!!value;state={...state,...next};failed='';
+  if(enabled&&!this.status().playing)mode='';
+  route();return enabled;
+ },
+ update(next){state={...state,...next};route();},
+ status(){
+  if(mode==='jukebox')return {on:enabled,source:mode,track:window.FishmanPlaylist.selected?.name,playing:window.FishmanPlaylist.playing};
+  if(mode==='v35')return {...original.status(),source:mode};
+  const loaded=recording.readyState>=2;
+  return {on:enabled,source:mode,track:mode==='silent'?'paused':names[current],playing:mode!=='silent'&&!recording.paused&&loaded,loaded};
+ }
+};
 document.addEventListener('visibilitychange',()=>{mode='';route();});
 })();
 </script>
@@ -5020,7 +5062,7 @@ workshopFrame();
    craftTick(step);v35UniqueTick(step);sweepDefeatedEnemies();window.FishmanPathways?.sync();
   }
  }else{t+=dt*.45;if(g){g.deathMotion=Math.max(0,(g.deathMotion||0)-dt);g.reviveMotion=Math.max(0,(g.reviveMotion||0)-dt);}}
- try{window.FishmanMusic?.update({scene,level,difficulty,phase:g?.challenge?.phase});}catch(e){if(!musicFault){musicFault=true;console.warn('Music paused after an audio error.',e);}}if(soundOn){const btn=document.getElementById('soundBtn'),music=window.FishmanMusic?.status(),label=music?.source==='silent'?'♫ Paused':!music?.playing?'♫ Tap to play':['gauntlet','jukebox'].includes(music.source)?'♫ '+music.track+' · On':'♫ Music: On';if(btn.textContent!==label)btn.textContent=label;}if(Math.floor(now/140)!==Math.floor((now-16)/140))updateSkillButton();if(net()?.role==='host'&&net()?.connected)net().sendSnapshot(now);if(net()?.role==='guest')net().sendInput(now,{x:stick.x,y:stick.y,aim:rightStick.pointerId!==null?{x:rightStick.x,y:rightStick.y}:aim.manual?{x:aim.vx,y:aim.vy}:null,fire:held.action||keys.action||gamepadFire||(rightStick.pointerId!==null&&Math.hypot(rightStick.x,rightStick.y)>.13)});if(!window.Fishman3D?.render(dt)&&!window.FishmanPathways?.render(c,dt)){drawSyncedFrame(dt);localDraw();if(scene==='playing')v35UniqueDraw();}
+ try{window.FishmanMusic?.update(soundtrackState());}catch(e){if(!musicFault){musicFault=true;console.warn('Music paused after an audio error.',e);}}if(soundOn){const btn=document.getElementById('soundBtn'),music=window.FishmanMusic?.status(),label=music?.source==='silent'?'♫ Paused':!music?.playing?'♫ Tap to play':['gauntlet','adventure','jukebox'].includes(music.source)?'♫ '+music.track+' · On':'♫ Music: On';if(btn.textContent!==label)btn.textContent=label;}if(Math.floor(now/140)!==Math.floor((now-16)/140))updateSkillButton();if(net()?.role==='host'&&net()?.connected)net().sendSnapshot(now);if(net()?.role==='guest')net().sendInput(now,{x:stick.x,y:stick.y,aim:rightStick.pointerId!==null?{x:rightStick.x,y:rightStick.y}:aim.manual?{x:aim.vx,y:aim.vy}:null,fire:held.action||keys.action||gamepadFire||(rightStick.pointerId!==null&&Math.hypot(rightStick.x,rightStick.y)>.13)});if(!window.Fishman3D?.render(dt)&&!window.FishmanPathways?.render(c,dt)){drawSyncedFrame(dt);localDraw();if(scene==='playing')v35UniqueDraw();}
  }catch(error){
   frameFaulted=true;window.FishmanRuntime?.report(error);
   try{window.Fishman3D?.setActive(false);}catch{}
@@ -5128,9 +5170,13 @@ function finishPicturePart(){
  if(g.wave===0){if(level===5)setupSub(1);else setupArea(1);localPrepare();say("Explore the galleries · B rescues Pips on the upper decks",4);g.pictureFade=.65;saveExpedition(true);return;}
  startChapterArena(false,level);localPrepare();
 }
+function soundtrackState(){
+ return {scene,level,difficulty,stage:g?.sea?.index??g?.pictureLevel??level,home:!!g?.sea?.home,
+  vault:!!g?.sea?.vault||!!g?.dungeon,boss:!!(g?.challenge||g?.arena),phase:g?.challenge?.phase};
+}
 function musicStart(){
  if(!soundOn&&!musicMuted){soundOn=true;document.getElementById('soundBtn').textContent='♫ Music: On';}
- window.FishmanMusic?.toggle(soundOn,{scene,level,difficulty,phase:g?.challenge?.phase});
+ window.FishmanMusic?.toggle(soundOn,soundtrackState());
 }
 let musicMuted=false;try{musicMuted=localStorage.getItem('fishmanMuted')==='1'}catch{}
 function unlockMusic(e){
@@ -5140,16 +5186,16 @@ function unlockMusic(e){
 document.addEventListener?.('pointerup',unlockMusic,true);
 document.addEventListener?.('keydown',unlockMusic,true);
 function command(doit){if(net()?.role==='guest')return;frameFaulted=false;if(doit==='saved'){resumeExpedition();musicStart();return;}switch(doit){case 'jukebox':{
- const resume=soundOn;clearAllInput();window.FishmanMusic.toggle(false,{scene,level,difficulty});
+ const resume=soundOn;clearAllInput();window.FishmanMusic.toggle(false,soundtrackState());
  window.openFishmanJukebox(choice=>{
   clearAllInput();
   if(choice){soundOn=true;musicMuted=false;try{localStorage.setItem('fishmanMuted','0');}catch{}}
-  window.FishmanMusic.toggle(choice?true:resume,{scene,level,difficulty});
+  window.FishmanMusic.toggle(choice?true:resume,soundtrackState());
   if(!soundOn)window.FishmanPlaylist.pause();
  });break;
  }case 'home':enterSea();break;case 'gauntlet':clearAllInput();level=9;start(0);localPrepare();musicStart();break;case 'bay':musicStart();if(!hasExpedition()||!resumeExpedition()){level=0;start(0);localPrepare();}scene='workshop';hideScreen();window.FishmanWorkshop.open();break;case 'continue':intro(Math.max(0,unlock-1));break;case 'new':intro(0);break;case 'boss':intro(4);break;case 'submarine':intro(5);break;case 'bonus':intro(6);break;case 'play':startPictureLevel(level);break;case 'retry':if(Number.isInteger(g?.pictureBossApproach)&&!g.checkpointState){startPictureLevel(g.pictureBossApproach,g.lives>0?g.lives:null);}else if(g?.lives>0&&g.challenge)reviveArena();else if(g?.lives>0&&g.checkpointState)restoreRunCheckpoint();else if(g?.lives>0)start(g.wave||0,g.lives);else start(0);break;case 'next':intro(Math.min(N-1,level+1));break;case 'menu':menu();break;case 'difficulty':difficulty=difficulty==='classic'?'expert':difficulty==='expert'?'nightmare':'classic';hardMode=difficulty!=='classic';try{localStorage.setItem('fishmanDifficulty',difficulty);}catch{}menu();break;case 'resume':pause();break;}}
 screen.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hall!==undefined){clearAllInput();level=+b.dataset.hall;start(1);localPrepare();musicStart();say('Climb the ramps · Rescue Pips above and recharge below',4);}else if(b.dataset.picture!==undefined)startPictureLevel(+b.dataset.picture);else if(b.dataset.do)command(b.dataset.do);else if(b.dataset.start!==undefined)intro(+b.dataset.start);else if(b.dataset.diff){difficulty=b.dataset.diff;hardMode=difficulty!=='classic';try{localStorage.setItem('fishmanDifficulty',difficulty);}catch{}menu();}});
-document.getElementById('menuBtn').addEventListener('click',()=>{if(net()?.role==='guest'){document.getElementById('mpOpen').click();return;}scene==='playing'?pause():menu();});document.getElementById('soundBtn').addEventListener('click',e=>{soundOn=!soundOn||(!window.FishmanMusic?.status()?.playing&&window.FishmanMusic?.status()?.source!=='silent');musicMuted=!soundOn;try{localStorage.setItem('fishmanMuted',musicMuted?'1':'0')}catch{}e.currentTarget.textContent=soundOn?'♫ Music: On':'♫ Music: Off';if(soundOn)sfx('collect');window.FishmanMusic?.toggle(soundOn,{scene,level,difficulty,phase:g?.challenge?.phase});});
+document.getElementById('menuBtn').addEventListener('click',()=>{if(net()?.role==='guest'){document.getElementById('mpOpen').click();return;}scene==='playing'?pause():menu();});document.getElementById('soundBtn').addEventListener('click',e=>{soundOn=!soundOn||(!window.FishmanMusic?.status()?.playing&&window.FishmanMusic?.status()?.source!=='silent');musicMuted=!soundOn;try{localStorage.setItem('fishmanMuted',musicMuted?'1':'0')}catch{}e.currentTarget.textContent=soundOn?'♫ Music: On':'♫ Music: Off';if(soundOn)sfx('collect');window.FishmanMusic?.toggle(soundOn,soundtrackState());});
 switchEl.addEventListener('click',e=>{const b=e.target.closest('button[data-hero]');if(b)switchHero(b.dataset.hero);});
 const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right',' ':'action',e:'interact',E:'interact'};
 window.addEventListener('keydown',e=>{if(e.target?.matches?.('input,select,textarea'))return;if(keymap[e.key]||['p','P','1','2','3','Escape'].includes(e.key))e.preventDefault();if(e.repeat&&[' ','e','E','p','P'].includes(e.key))return;const k=keymap[e.key];if(k){if(!keys[k]){if(k==='action')attack();if(k==='interact')interact();}keys[k]=true;}if(e.key==='p'||e.key==='P'||e.key==='Escape')pause();if((e.key==='q'||e.key==='Q'||e.key==='Shift')&&!e.repeat){e.preventDefault();useSpecialSkill();}if(['1','2','3'].includes(e.key))switchHero({1:'fish',2:'kai',3:'roxy'}[e.key]);});
@@ -5871,6 +5917,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?15"><script src="bay.js?16"></script><script src="jukebox.js?build=20261231-r30"></script>
+<link rel="stylesheet" href="bay.css?15"><script src="bay.js?16"></script><script src="jukebox.js?build=20261231-r31"></script>
 </body>
 </html>
