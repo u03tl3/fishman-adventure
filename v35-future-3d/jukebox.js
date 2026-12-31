@@ -20,7 +20,7 @@ const records=[
  ['Tsunami Strike','tsunami-strike',5],
  ['Supernova Sunrise','supernova-sunrise',5]
 ].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure','V35 · Overdrive'][group],
- url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3',i}));
+ url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3'+(key==='hyperdrive-reignition'?'?v=36':''),i}));
 const box=document.createElement('dialog');
 box.id='jukebox';box.setAttribute('aria-label','Fishman jukebox');
 box.innerHTML=`
@@ -97,7 +97,7 @@ try{
   }
   localStorage.setItem(storage+'.r34','1');
  }
- selected=records.find(r=>r.url===saved)||null;
+ selected=records.find(r=>r.url===saved||r.url.split('?')[0]===saved)||null;
 }catch{}
 function choose(item){
  selected=item;
