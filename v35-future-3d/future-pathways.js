@@ -86,6 +86,7 @@ function render(c,dt){if(!bridge)return false;if(window.FishmanPicturePaths?.ren
  c.fillStyle='#06172ee8';c.fillRect(16,12,968,79);c.textAlign='left';c.font='800 16px system-ui';c.fillStyle='#d9fbff';c.fillText(s.chapter||'FISHMAN',32,36);c.font='700 12px system-ui';c.fillStyle='#67eaff';c.fillText(b.name.toUpperCase()+' · ZONES '+(g.checkpointIndex+1||1)+'/4',32,58);
  c.textAlign='right';c.fillStyle='#ffd2dd';c.fillText('♥ '+Math.ceil(g.hp)+' / '+g.maxHp+'    LIVES '+g.lives,968,35);c.fillStyle='#ffe4a6';c.fillText(g.challenge?g.challenge.def.name:g.arena?'MCTREEFACE · THREE TRIALS':'OBJECTIVES '+g.collect+' / '+g.total,968,58);
  if(boss){const hp=boss.hp??g.boss,max=boss.maxHp||s.bossMax;c.fillStyle='#452853';c.fillRect(255,73,490,7);c.fillStyle='#ec8cff';c.fillRect(255,73,490*hp/max,7);}
+ if(g.challenge&&boss.hitTimer>0){const hit=project(boss.x,boss.y,1.1);text(c,boss.hitAmount?"−"+boss.hitAmount:"GUARD",Math.max(65,Math.min(935,hit.x)),Math.max(145,hit.y-100+boss.hitTimer*82),24,boss.hitAmount?"#fff295":"#96ffff");}
  c.fillStyle='#06172eeb';c.fillRect(16,565,968,43);text(c,s.objective||'Aim, fire and dodge the warning lanes',500,591,13);if(s.toast){c.fillStyle='#0c345bdd';c.fillRect(100,103,800,31);text(c,s.toast,500,124,11,'#e1fff2');}
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Pathway 3D · compatibility';
  c.restore();return true;
