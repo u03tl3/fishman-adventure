@@ -56,7 +56,7 @@ function render(c,s,b,t){
   const sheet=window.FishmanPicturePaths.images[2],cell=(w.index+g.vaultIndex+2)%8;
   if(sheet.width){c.drawImage(sheet,cell%2*sheet.width/2,Math.floor(cell/2)*sheet.height/4,sheet.width/2,sheet.height/4,0,0,1000,620);c.fillStyle='#06195166';c.fillRect(0,0,1000,620);}
  }
- for(let i=0;i<580;i++){
+ for(let i=0;i<220;i++){
   const p=q(Math.floor(cx/1200)*1200+(i*721%3000)-1100,Math.floor(cy/1200)*1200+(i*163%3000)-1100);
   if(visible(p))line(p,{x:p.x+(5+i%21)*p.z,y:p.y+Math.sin(t+i)*2},'rgba(163,255,255,'+(.18+.15*Math.sin(t*2+i))+')',1.8);
  }
@@ -79,7 +79,7 @@ function render(c,s,b,t){
    oval(top,r/a.z,'#b3ffff','#ffcf62');line(top,q(x+j*25,y,h+32),'#fff4ba',2);
   }
  }
- for(const o of w.ports){
+ for(const o of [...w.ports].sort((a,b)=>a.y-b.y)){
   const p=q(o.x,o.y);if(!visible(p,250))continue;
   const col=o.done?'#8cff96':o.color;
   oval(q(o.x,o.y,-26),168,'#112849','#ffe599',4);oval(p,168,'#254478',col,5);oval(p,155,'#e4f2f2','#f8c460',3);
@@ -95,7 +95,7 @@ function render(c,s,b,t){
    oval(q(x,y,82),12,'#fff',col);
   }
   c.beginPath();c.ellipse(p.x,p.y-52*p.z,93*p.z,99*p.z,0,Math.PI,2*Math.PI);c.strokeStyle=col;c.lineWidth=6*p.z;c.stroke();
-  text(o.done?'✓ ONLINE':o.name,p.x,p.y-164*p.z,clip(16*p.z,11,18),col);
+  if(p.y>40&&(o.n!==-1||!w.home))text(o.done?'✓ ONLINE':o.name,p.x,Math.max(65,p.y-164*p.z),clip(16*p.z,11,18),col);
  }
  for(const it of g.stars)if(!it.got&&s.pickupVisible(it)){const p=q(it.x,it.y,8);if(visible(p))b.reward(c,it,'star',p,p.z);}
  for(const [list,kind] of [[g.weaponPickups,'weapon'],[g.skillCrystals,'skill']])for(const it of list||[])if(s.pickupVisible(it)){const p=q(it.x,it.y,8);if(visible(p))b.reward(c,it,kind,p,p.z);}
@@ -108,7 +108,7 @@ function render(c,s,b,t){
  text('★ '+s.stars+'    ♥ '+g.hp,895,28,16,'#ffe384');
  const close=dist(g,near)<155;
  const hint=w.vault?(goal?'Find '+goal.name+'   ·   B to leave':'B   ·   Claim 5 stars'):close?(near.n===-1&&w.home?'↑ First mission     ← Workshop     Gauntlet →':'B  ·  '+near.name):w.home?'Explore the lagoon  ·  B at a portal':['→','↘','↓','↙','←','↖','↑','↗'][(8+Math.round(Math.atan2(goal.y-g.y,goal.x-g.x)*4/Math.PI))%8]+'  '+goal.name;
- text(hint,565,28,15,'#97ffff');
+ text(hint,572,28,14,'#97ffff');
  if(s.toast)text(s.toast,500,594,14);
  c.fillStyle='#001d39c9';c.fillRect(848,62,136,116);
  for(const p of w.ports){const x=852+p.x/3600*128,y=68+p.y/w.height*104;oval({x,y,z:1},p===goal?6:4,p.done?'#3aed99':p.color);if(w.home&&p.n>=0)text(p.n+1,x,y+4,10);}
