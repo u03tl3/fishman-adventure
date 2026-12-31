@@ -9,7 +9,7 @@ const records=[
  ['City','city',1],['Boss Battle','boss',1],['Submarine','submarine',1],['Victory','victory',1],
  ['Aquarium','aquarium',2],['Aquarium Boss','aquarium-boss',2],['Tide','twin-tide',3],['Storm','twin-storm',3],
  ['Harbor Hop','harbor-hop',4],['Canopy Capers','canopy-capers',4],['Coral Current','coral-current',4],
- ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound-turbo'],['Starbound Classic','starbound',4]
+ ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound-overdrive'],['Starbound Classic','starbound',4],['Starbound Turbo','starbound-turbo']
 ].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure'][group],
  url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3',i}));
 const box=document.createElement('dialog');
@@ -81,6 +81,13 @@ try{
   localStorage.setItem(storage,saved);
  }
  localStorage.setItem(storage+'.r30','1');
+ if(!localStorage.getItem(storage+'.r34')){
+  if(saved==='assets/starbound-turbo.mp3'){
+   saved='assets/starbound-overdrive.mp3';
+   localStorage.setItem(storage,saved);
+  }
+  localStorage.setItem(storage+'.r34','1');
+ }
  selected=records.find(r=>r.url===saved)||null;
 }catch{}
 function choose(item){
