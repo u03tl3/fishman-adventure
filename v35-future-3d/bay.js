@@ -1700,12 +1700,12 @@ class Workshop{
    '<div class="wkHolo"><canvas aria-label="Drag to turn your creation"></canvas><span>Drag to turn</span></div>'+
    '<div class="wkData"></div><div class="wkNote" role="status"></div></section></div>'+
    '<div class="wkSketch"><b>Designs</b>'+templates.map(([name],n)=>button('plan'+n,name)).join('')+button('mine','My build')+'</div>'+
-   '<footer class="wkEnd"><span class="wkHint"></span><div>'+button('save','Save only','blue')+button('wear','Wear pack','blue')+button('ride','Ride now','gold')+button('rider','Rider World','gold')+'</div></footer>'+
+   '<footer class="wkEnd"><span class="wkHint"></span><div>'+button('save','Save kart','blue')+button('wear','Wear pack','blue')+button('ride','Ride now','gold')+button('rider','Rider World','gold')+'</div></footer>'+
    '<section id="wkLab" aria-labelledby="labHeading" hidden></section><section id="wkPlans" hidden></section><section id="wkTests" hidden><h3>Science Lab</h3><p>Choose Science Lab, press L or use Xbox View. Try any experiment, pin the readings and change one thing. Show the maths explains how it works. Predict with a hero to test a change. Experiments never cost stars. Your draft stays the same unless you choose Fit to build.</p><p>In Code, make a sensor rule and test it. Fit it to your pilot to run it on rides. Unplug turns it off. Xbox LB and RB change experiments, X pins, Y shows the maths and B returns. On a keyboard use Q and E to change experiments and Esc to return.</p><h3>Field tests</h3><span>Earn two stars for every hero each time you pass a new test.</span>'+
    '<div class="wkTrials">'+tech.trials.map((n,j)=>'<div>'+partImage([1,2,4,8][j])+'<b>'+n+'</b><em>'+((this.g.s.tech.badges&(1<<j))?'Passed':'★ 2')+'</em></div>').join('')+
    '</div><h3>Building on two levels</h3><p>Chassis holds the wheels, tracks, springs, floats and water jets. Use Upper to fit more parts. Join decks with at least one vertical pair. The ghosted icons show the other deck. Tap Mirror to flip the whole design. Save up to three blueprints per pilot.</p>'+
    '<p>Advanced parts include tracks for slopes, jets for the sea, wings for speed-dependent lift, solar panels, rockets and a stabilising gyro. A covered panel produces no power. A heavy upper deck increases lean. A gyro helps hold your altitude on the sky route. Keyboard shortcuts include D to change deck and T to change tray.</p><h3>Build and pilot</h3><p>Drag a part onto the grid or tap the part and then a socket. Connect each part to the centre along an edge. Select an installed part to move, rotate or remove it. Arrows point the way motors push or turrets fire.</p>'+
-   '<p>Use a design as a starting point. Ride now drives your machine. Wear pack fits a smaller version to your back and keeps your normal jumps. Save only stores it for later. Tap nearby parts or press Use to expand both kits. Teal diamonds on the mini-map mark spares. Orange diamonds mark rides.</p>'+
+   '<p>Use a design as a starting point. Ride now drives your machine. Wear pack fits a smaller version to your back and keeps your normal jumps. Save kart stores this player’s build. Select another player to build their kart, then choose Rider World. Tap nearby parts or press Use to expand both kits. Teal diamonds on the mini-map mark spares. Orange diamonds mark rides.</p>'+
    '<p>Move to steer, Dash to boost, Jump for springs, or hold Jump for rotors. Release to recharge. Use parks a vehicle when there’s no other prompt. Portals pack your ride away. Open Workshop to deploy it again.</p>'+
    '<p>Xbox · Select with A, cycle parts with LB / RB, rotate with Y, remove with X and ride with Menu. Keyboard · Arrows and Enter, R rotates, Delete removes. Press Esc to return.</p>'+
    button('return','Back to workshop','gold')+'</section>';
@@ -1735,7 +1735,9 @@ class Workshop{
    el.querySelector('span').textContent=n;el.setAttribute('aria-label',parts[k][0]+', '+n+' available')
   }
   this.find('#supply').textContent='All parts available';
-  this.find('#wkMode').textContent=a.arms.length+' / 48';
+  this.find('#wkMode').textContent='P'+(this.seat+1)+' · '+a.arms.length+' / 48';
+  this.by('save').textContent='Save P'+(this.seat+1)+' kart';
+  this.by('rider').textContent=this.raceEdit?'Back to race':'Rider World';
   for(let j=0;j<25;j++){
    const index=j+25*this.deck,q=this.by('cell'+j),v=d.grid[index],k=kind(v),other=kind(d.grid[j+25*(1-this.deck)]);
    const nearby=links.has(j+25*(1-this.deck))||[j-5,j+5,...(j%5!==0?[j-1]:[]),...(j%5!==4?[j+1]:[])].some(n=>n>=0&&n<25&&links.has(n+this.deck*25));
@@ -1885,7 +1887,7 @@ class Workshop{
    return this.attach(j,d.part)
   }
   if(id.startsWith('part')){this.tab=Number(n>9);this.held=-1;this.fresh=null;d.part=n;this.refresh();return}
-  if(id.startsWith('seat')){if(!this.g.party[n])return;this.seat=n;this.tab=Number(this.draft.part>9);this.held=-1;this.fresh=null;this.refresh();return}
+  if(id.startsWith('seat')){if(!this.g.party[n])return;this.deck=0;this.seat=n;this.tab=Number(this.draft.part>9);this.held=-1;this.fresh=null;this.refresh();return}
   if(id==='rotate')return this.rotateHere();
   if(id==='remove')return this.remove(this.held);
   if(id==='undo'){
@@ -1900,9 +1902,14 @@ class Workshop{
   }
   if(['ride','wear','save','rider'].includes(id)){
    const p=this.g.party[this.seat],pack=id==='wear'||id==='save'&&d.pack;
-   if(!this.g.loadRig(p,d.grid,pack,id!=='save'))return this.refresh('Connect every part to the centre first.');
    if(id==='rider'){
-    this.reset();return startRider(this.seat+1,d.grid.slice())
+    this.reset();return startRider(this.seat+1)
+   }
+   if(!this.g.loadRig(p,d.grid,pack,id!=='save'))return this.refresh('Connect every part to the centre first.');
+   if(id==='save'){
+    this.g.race.choices[this.seat]=-1;
+    this.g.race.count=Math.max(this.g.race.count,this.seat+1);
+    return this.refresh('P'+(this.seat+1)+' kart saved. Choose another player or open Rider World.')
    }
    this.finish(id,this.seat)
   }
@@ -2002,16 +2009,25 @@ dialog.innerHTML='<section id="panel"></section><button id="bay-extra">Upgrades 
 document.body.append(dialog);
 const panel=dialog.firstChild;
 let shop,frame,prev,rider;
-function startRider(slot,grid){
+function startRider(slot){
  if(rider||!shop)return;
+ const race=shop.g.race;
+ if(!shop.raceEdit)race.count=Math.max(race.count,slot);
  const builds=shop.g.s.tech.slots.map((s,i)=>{
-  const draft=shop.plans[i]?.grid;
-  if(tech.validGrid(draft,shop.inventory))s.grid=draft.slice();
-  return s.grid.slice()
+  const draft=shop.plans[i].grid;
+  if(!tech.validGrid(draft,shop.inventory))return null;
+  const next=tech.trimGrid(draft);
+  if(next.join()!==tech.trimGrid(s.grid).join())race.choices[i]=-1;
+  s.grid=next.slice();return next
  });
  shop.savePlan();
- rider=window.launchRider({slot,grid,tech,builds,machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(){
-  rider=null;shop?.refresh('Ride saved. Finish another circuit to earn an upgrade.');
+ shop.raceEdit=false;
+ rider=window.launchRider({slot,tech,builds,race,machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(edit){
+  rider=null;
+  if(!shop)return;
+  shop.raceEdit=!!edit;
+  if(edit)shop.select('seat'+(edit-1));
+  shop.refresh(edit?'Build P'+edit+'’s kart, then choose Back to race.':'Pick a player to customise their kart.')
  }});
 }
 
@@ -2022,7 +2038,7 @@ function open(){
  let raw;try{raw=JSON.parse(localStorage.getItem('fishmanBay1'))}catch{}
  const data=tech.clean(raw),save=()=>{try{localStorage.setItem('fishmanBay1',JSON.stringify(data))}catch{}};
  const party=Array.from({length:4},(_,id)=>{const p=players[id]||{hero:["fish","kai","roxy","humpty"][id]};if(p.craft&&!raw?.slots?.[id])data.slots[id].grid=p.craft.slice();return {id,kind:p.hero,garageOnly:!players[id]}});
- const game={s:{tech:data},party,loadRig(p,grid,pack,active){
+ const game={s:{tech:data},party,race:{count:Math.max(1,players.length),choices:[-1,-1,-1,-1]},loadRig(p,grid,pack,active){
  const slot=data.slots[p.id];if(!tech.validGrid(grid,tech.stock(data)))return false;
  if(active&&!p.garageOnly&&!api.install(p.id+1,grid).ok)return false;
  Object.assign(slot,{grid:grid.slice(),pack,active});save();return true}};

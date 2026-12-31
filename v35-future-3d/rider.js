@@ -1,5 +1,5 @@
 /* Rider World • local split-screen expedition */
-window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
+window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit}){
  const T=window.THREE,{sin,cos,hypot,atan2,PI}=Math,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const ui=document.createElement('dialog');ui.id='rider';ui.setAttribute('aria-label','Rider World');
  ui.innerHTML='<main class="rwViews"></main><nav><button data-act="exit">‹ Workshop</button><b>RIDER WORLD</b><button data-act="pause">Pause</button></nav><section class="rwCard"></section>';
@@ -158,7 +158,7 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
  const controls=[['KeyA','KeyD','KeyW','KeyS','Space','KeyF'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO'],['Numpad4','Numpad6','Numpad8','Numpad5','Numpad0','NumpadEnter']];
  const hints=['WASD · Space · F','Arrows · R Shift · Enter','IJKL · U · O','Num 8456 · 0 · Enter'];
  const fmt=n=>Math.floor(n/60)+':'+(n%60).toFixed(1).padStart(4,'0');
- let field=[],count=1,riders=[],quality=1,difficulty=1,lights=3,mode='ready',time=0,last=0,frame,closed=false;
+ let field=[],count=clamp(race.count||1,1,4),riders=[],quality=race.quality??1,difficulty=race.difficulty??1,lights=3,mode='ready',time=0,last=0,frame,closed=false;
  const frames=['Tidal Fin','Magma 4×4','Nova Wing','Lime Skiff'],perks=['Fast recharge','High grip','Long drift','Reef speed'];
  const rivals=['Kite','Blitz','Mako','Pico','Sola','Fizz','Vex'];
  const paintwork=[0xff4048,0x9545ff,0xffbf22,0x33f58d,0x399fff,0xf545df,0xe5ff37];
@@ -182,10 +182,19 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
  }
  function standings(){return field.slice().sort((a,b)=>a.done&&b.done?a.place-b.place:b.s-a.s||a.id-b.id)}
  function rank(r){return r.place||standings().indexOf(r)+1}
- const choices=[-1,-1,-1,-1],seats=()=>Array.from({length:count},(_,i)=>(slot-1+i)%4+1);
+ const choices=race.choices||[-1,-1,-1,-1],seats=()=>count===1?[slot]:Array.from({length:count},(_,i)=>i+1);
+ const selected=id=>choices[id-1]>=0?tech.pattern(choices[id-1]):builds[id-1];
+ function preview(id){
+  const grid=selected(id);
+  if(!grid)return '<strong>Finish this kart first</strong>';
+  const cells=Array.from({length:25},(_,j)=>{
+   const part=grid[j+25]||grid[j];
+   return '<i style="background:'+(j===12?'white':part?'#'+colors[tech.kind(part)%6].toString(16).padStart(6,'0'):'#285379')+'"></i>'
+  });
+  return '<span class="rwGrid" aria-hidden="true">'+cells.join('')+'</span>'
+ }
  function createPilot(id,n){
-  const saved=id===slot?grid:builds[id-1],choice=choices[id-1];
-  const layout=choice>=0?tech.pattern(choice):saved&&tech.stats(saved).connected?saved:tech.pattern(n);
+  const layout=selected(id).slice();
   const stats=tech.stats(layout),ship=machines.craft({grid:layout},id-1),body=new T.Group();body.add(ship);ship.rotation.y=PI;ship.position.y=-.75;world.add(body);
  const jets=[];
  for(const side of [-1,1]){
@@ -211,6 +220,7 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
   field.forEach(r=>{world.remove(r.body);if(r.ship)machines.dispose(r.ship)});
   while(shots.length)removeShot(0);
   views.innerHTML='';views.dataset.count=count;
+  if(seats().some(id=>!selected(id))){riders=[];field=[];return}
   riders=seats().map(createPilot);time=0;lights=3;
   field=[...riders,...Array.from({length:8-count},(_,i)=>cpu(i))];
   field.forEach((r,i)=>{
@@ -375,31 +385,36 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
    (ready?'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>'+(8-count)+' CPU rivals · Steer while boosting, then release for a drift boost. Follow a kart for a slipstream. Grab crystals and hold Fire to clear guardians.</p>':'')+
    seats().map((id,n)=>{
     const a=api.riderReward(id),r=riders[n];
-    const select='<select aria-label="P'+id+' vehicle" data-id="'+id+'">'+['Workshop build',...tech.templates.map(t=>t[0])].map((v,i)=>'<option value="'+(i-1)+'" '+(choices[id-1]===i-1?'selected':'')+'>'+v+'</option>').join('')+'</select>';
-    return '<div class="rwRow"><b>P'+id+' · '+frames[id-1]+'</b> '+(ready?select+'<br>'+perks[id-1]+' · '+hints[n]:(r.done?'#'+rank(r)+' · '+fmt(r.elapsed):r.idx+'/45')+' · '+r.score+' pts')+(a.best?' · Best '+fmt(a.best):'')+'</div>'+
+    const select='<select aria-label="P'+id+' vehicle" data-id="'+id+'">'+['P'+id+' kart',...tech.templates.map(t=>t[0])].map((v,i)=>'<option value="'+(i-1)+'" '+(choices[id-1]===i-1?'selected':'')+'>'+v+'</option>').join('')+'</select>';
+    return '<div class="rwRow">'+(ready?preview(id):'')+'<b>P'+id+' · '+frames[id-1]+'</b> '+(ready?select+button('edit-'+id,'Edit P'+id+' kart')+'<br>'+perks[id-1]+' · '+hints[n]:(r.done?'#'+rank(r)+' · '+fmt(r.elapsed):r.idx+'/45')+' · '+r.score+' pts')+(a.best?' · Best '+fmt(a.best):'')+'</div>'+
      (a.credits?'<div class="rwShop">P'+id+' · '+a.credits+' upgrade credit(s) '+a.weapons.filter(w=>w.rank<5).map(w=>button('upgrade-'+id+'-'+w.key,w.name+' → Lv '+(w.rank+1))).join('')+'</div>':'')
    }).join('')+
    (ready?button('cpu','CPU · '+['Easy','Normal','Expert'][difficulty])+button('quality','Detail · '+['Eco','HD','Full HD'][quality]):'<p>'+standings().map((q,i)=>(i+1)+' '+q.name).join(' · ')+'</p>')+
    (ready?'<p>Move · Boost · Fire &nbsp; / &nbsp; Gamepad stick · A · X<br>Each finisher earns a weapon upgrade.</p>':'')+
    button('fly',pause?'Resume':ready?'Launch':'Race again')+button(ready?'exit':'lobby',ready?'Workshop':'Change riders');
   if(ready)card.querySelector('[data-act=number-'+count+']').classList.add('selected');
-  card.querySelector('[data-act=fly]').focus({preventScroll:true})
+  const launch=card.querySelector('[data-act=fly]');
+  launch.disabled=ready&&seats().some(id=>!selected(id));
+  if(!launch.disabled)launch.focus({preventScroll:true})
  }
- function close(){
+ function close(edit){
   if(closed)return;closed=true;cancelAnimationFrame(frame);clear();events.abort();
-  riders.forEach(r=>machines.dispose(r.ship));shapes.forEach(a=>a.dispose());paint.forEach(a=>a.dispose());ui.close();ui.remove();exit()
+  riders.forEach(r=>machines.dispose(r.ship));shapes.forEach(a=>a.dispose());paint.forEach(a=>a.dispose());ui.close();ui.remove();Object.assign(race,{choices,count,quality,difficulty});exit(edit)
  }
  function action(act){
   if(!act)return;
   if(act==='exit')return close();
+  if(act.startsWith('edit-')&&mode==='ready'){
+   const id=Number(act.slice(-1));choices[id-1]=-1;return close(id)
+  }
   if(act==='quality'||act==='cpu'){if(act==='quality')quality=(quality+1)%3;else difficulty=(difficulty+1)%3;menu('ready');start();return}
   if(act==='pause')return menu('pause');
   if(act==='lobby'){menu('ready');start();return}
   if(act.startsWith('number-')){count=+act.slice(-1);menu('ready');start();return}
-  if(act==='fly'){if(mode==='finish')start();menu('fly')}
+  if(act==='fly'){if(!riders.length)return;if(mode==='finish')start();menu('fly')}
   if(act.startsWith('upgrade-')){api.riderReward(+act[8],'upgrade',act.slice(10));menu(mode);card.querySelector('h2').textContent='P'+act[8]+' upgraded!'}
  }
- ui.onchange=e=>{if(e.target.dataset.id){choices[e.target.dataset.id]=+e.target.value;start()}};
+ ui.onchange=e=>{if(e.target.dataset.id){choices[e.target.dataset.id-1]=+e.target.value;menu("ready");start()}};
  ui.onclick=e=>{e.stopPropagation();action(e.target.closest('button')?.dataset.act)};
  ui.oncancel=e=>{e.preventDefault();mode==='fly'?menu('pause'):close()};
  for(const type of ['keydown','keyup'])on(window,type,e=>{

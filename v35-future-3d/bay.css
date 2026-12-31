@@ -360,3 +360,9 @@
 #rider .rwCard button{font-size:14px}
 #rider button[data-act=fly]{padding-inline:26px}
 @media(max-width:620px){#bay .wkTabs{gap:3px;flex-wrap:wrap}#bay .wkTabs button{font-size:11px;padding:5px}}
+#rider .rwGrid{display:inline-grid;float:left;grid-template-columns:repeat(5,1fr);gap:2px;width:48px;height:48px;padding:4px;background:#061631;border-radius:8px}
+#rider .rwGrid i{border-radius:2px}
+#rider .rwRow{display:flow-root}
+#rider .rwRow button{color:#7dfff8;padding:6px 9px}
+#rider button:disabled{opacity:.42}
+@media(max-width:500px){#rider .rwRow b{display:block}#rider .rwRow select{max-width:31vw;margin:0 2px}#rider .rwRow button{font-size:12px;padding:6px}}
