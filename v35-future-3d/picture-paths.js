@@ -54,8 +54,8 @@ const SCALE=1000/768,TOP=(620-432*SCALE)/2;
 function project(x,y,h=0,s=bridge?.state()){if(!s?.g)return {x,y,z:1};const p=raw(x,y,s);return {x:p.x*SCALE,y:TOP+p.y*SCALE-h*17*p.scale,z:p.scale*SCALE};}
 function jacobian(x,y,s){const e=.0001,a=raw(x-e,y,s),b=raw(x+e,y,s),c=raw(x,y-e,s),d=raw(x,y+e,s);return {a:(b.x-a.x)/(2*e),b:(d.x-c.x)/(2*e),c:(b.y-a.y)/(2*e),d:(d.y-c.y)/(2*e)};}
 function solve(j,x,y){const det=j.a*j.d-j.b*j.c;if(Math.abs(det)<1e-10)return {x:0,y:0};return {x:(j.d*x-j.b*y)/det,y:(-j.c*x+j.a*y)/det};}
-function screenMove(x,y,actor,s=bridge?.state()){if(s?.g?.sea)return {x,y};if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
-function aimAt(x,y,actor,s=bridge?.state()){if(s?.g?.sea)return window.Tideport.aim(x,y);return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
+function screenMove(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.direction(x,y);if(s?.g?.sea)return {x,y};if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
+function aimAt(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.aim(x,y)||actor;if(s?.g?.sea)return window.Tideport.aim(x,y);return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
 function inverse(x,y,actor,s=bridge?.state()){
  if(indoor(s))return {x:x/SCALE/.512,y:350+((y-TOP)/SCALE-270)/.53};
  if(!s?.g)return {x,y};const target={x:x/SCALE,y:(y-TOP)/SCALE},def=level(s),length=s.g.runLength||6000;
@@ -68,9 +68,9 @@ function inverse(x,y,actor,s=bridge?.state()){
 }
 // Separate world magnification from sprite size. Use solo scale for pickup
 // distances so spreading out in co-op never vacuums up another lane.
-function focus(x,z,room){return room?1.32:Math.min(10,(1.95+1.65*clamp(x/6000,0,1))/Math.max(.18,z));}
+function focus(x,z,room){return room?1.32:Math.min(10,(2.3+1.95*clamp(x/6000,0,1))/Math.max(.18,z));}
 function touches(p,it,r,s){
- if(s.g?.sea)return Math.hypot(p.x-it.x,p.y-it.y)<=Math.max(83,r);
+ if(window.Atrium?.active(s.g)||s.g?.sea)return Math.hypot(p.x-it.x,p.y-it.y)<=Math.max(83,r);
  if(!enabled(s))return Math.hypot(p.x-it.x,p.y-it.y)<=r;
  const room=indoor(s),dx=Math.abs(p.x-it.x);
  if(dx>(room?130:Math.max(260,r*3)))return false;
@@ -80,11 +80,14 @@ function touches(p,it,r,s){
 }
 function move(p,dx,dy,dt,speed,s,bounds){
  if(s.g.sea)return window.Tideport.move(p,dx,dy,dt,s,speed);
- speed*=p.hero==="fish"?1.7:1.55;
+ if(indoor(s)&&window.Atrium)return window.Atrium.walk(p,dx,dy,dt,speed);
+ speed*=p.hero==="fish"?2.65:1.95;
  const magnitude=Math.min(1,Math.hypot(dx,dy)),from={x:p.x,y:p.y};
  if(magnitude<.001){p.motionVX=0;p.motionVY=0;p.moveIntensity=0;return;}
  const j=jacobian(p.x,p.y,s),px=j.a*dx+j.b*dy,py=j.c*dx+j.d*dy,n=Math.hypot(px,py)||1;
- const ux=px/n,uy=py/n,rate=(indoor(s)?.512:level(s).route.total/(s.g.runLength||6000))*speed*magnitude;
+ const ux=px/n,uy=py/n;
+ const zoom=focus(p.x,project(p.x,p.y,0,s).z,false);
+ const rate=(indoor(s)?.512:Math.max(level(s).route.total/(s.g.runLength||6000),.26/(SCALE*zoom)))*speed*magnitude;
  const count=Math.max(1,Math.ceil(dt/.01));
  for(let k=0;k<count;k++){
   const before=raw(p.x,p.y,s),v=solve(jacobian(p.x,p.y,s),ux*rate*dt/count,uy*rate*dt/count),x=p.x,y=p.y;
@@ -101,10 +104,11 @@ function move(p,dx,dy,dt,speed,s,bounds){
  }
  p.motionVX=(p.x-from.x)/Math.max(dt,.001);p.motionVY=(p.y-from.y)/Math.max(dt,.001);p.motionHero=p.hero;p.moveIntensity=magnitude;p.motionCharge=clamp((p.motionCharge||0)+dt*.5,0,1);p.motionTrail||=[];
 }
-function spawn(p,slot,leader,s){if(s.g.sea){p.x=leader.x+slot*68;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
-function constrain(p,s){if(s.g.sea)return;p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
+function spawn(p,slot,leader,s){if(indoor(s)&&!s.g.sea&&window.Atrium){p.x=leader.x+(leader.x>5400?-1:1)*slot*145;p.y=leader.y;window.Atrium.constrain(p);return;}if(s.g.sea){p.x=leader.x+slot*100;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
+function constrain(p,s){if(s.g.sea)return;if(indoor(s)&&window.Atrium){window.Atrium.constrain(p);return;}p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
+ if(window.Atrium?.active(s.g))return window.Atrium.render(c,s,b,clock,dt);
  if(s.g.sea)return window.Tideport.render(c,s,b,clock);
  const g=s.g,def=level(s),art=images[def.atlas],length=g.runLength||6000,ps=s.players;c.save();c.clearRect(0,0,1000,620);c.fillStyle='#061d32';c.fillRect(0,0,1000,620);
  const room=indoor(s),points=ps.map(p=>project(p.x,p.y,0,s)),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
@@ -128,27 +132,19 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
   }
  }else c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
  const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x*k+ox<-90||q.x*k+ox>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,size(q))});};
- // Only nearby rewards are shown: distant labels must not cover the picture.
- const near=x=>ps.some(p=>Math.abs(p.x-x)<(room?900:720));
- const marks=[];
- const rewards=[];
- for(const [key,kind] of [['items','item'],['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon']])for(const it of g[key]||[]){if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;const pt=project(it.x,it.y,0,s);
-  const distance=Math.min(...points.map(p=>Math.hypot(p.x-pt.x,p.y-pt.y)*k));
-  rewards.push({it,kind,pt,distance});
- }
- // Keep the nearest icons readable. Retain a small pinpoint for crowded loot.
- rewards.sort((a,b)=>a.distance-b.distance);
- for(const {it,kind,pt} of rewards){
-  const gap=kind==='weapon'?72:44;
-  const crowded=marks.some(m=>Math.hypot(m.x-pt.x,m.y-pt.y)*k<Math.max(m.gap,gap));
-  if(!crowded)marks.push({...pt,gap});
+ // Stable icons: never hide an unclaimed reward just because another is closer.
+ const range=x=>Math.min(...ps.map(p=>Math.abs(p.x-x)));
+ const near=x=>range(x)<1450;
+ for(const [key,kind] of [['stars','star'],['awards','award'],['skillCrystals','skill'],['weaponPickups','weapon'],['items','item']])for(const it of g[key]||[]){
+  if(it.got||!near(it.x)||(kind!=='item'&&!s.pickupVisible(it)))continue;
   add(it.x,it.y,(q,z)=>{
-   c.save();c.fillStyle=kind==='item'?'#65fff5':'#ffd765';c.strokeStyle='#13233e';c.lineWidth=1.5/k;
-   c.beginPath();c.ellipse(q.x,q.y,(crowded?5:9)/k,4/k,0,0,7);c.fill();c.stroke();c.restore();
-   if(!crowded)b.reward(c,it,kind,q,kind==='star'?z*.76:z);
+   const f=clamp((1450-range(it.x))/850,0,1);
+   c.save();c.globalAlpha*=f;
+   b.reward(c,it,kind,q,z*(kind==='star'?.67:kind==='weapon'?.86:.91)*(.58+.42*f));
+   c.restore();
   });
  }
- for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>b.enemy(c,h,q,z));
+ for(const h of g.hazards||[])if(!h.defeated&&near(h.x))add(h.x,h.y,(q,z)=>{c.save();c.globalAlpha*=clamp((1450-range(h.x))/700,0,1);b.enemy(c,h,q,z);c.restore();});
  for(let mark=1;mark<4;mark++){
   const x=mark*(g.zoneWidth||1500)+85;if(!near(x))continue;const q=project(x,350,0,s),on=mark<=(g.checkpointIndex||0),r=Math.max(6/k,15*size(q));
   c.strokeStyle=on?'#97ffc6':'#ffe19b';c.fillStyle=on?'#133e35cc':'#3e381fcc';c.lineWidth=2;c.beginPath();c.ellipse(q.x,q.y,r,r*.4,0,0,7);c.fill();c.stroke();
@@ -184,5 +180,29 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
  const status=document.getElementById('graphics-compatibility');if(status)status.textContent='Picture pathways · '+def.name;
  c.restore();return true;
 }
-window.FishmanPicturePaths={levels,image,images,enabled,touches,level,raw,project,inverse,aimAt,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
+// Position bonuses once per stage. Mission objects retain their V16 coordinates.
+function spaceLoot(s){
+ const g=s.g;if(!g||g.dungeon||g.sea||g.challenge||g.arena||g.runLength!==6000)return;
+ g.lootLayout=19;
+ const room=g.wave===1;
+ const occupied=[...g.items,...g.hazards].map(o=>({x:o.x,y:o.y}));
+ for(let i=0;i<4;i++)occupied.push({x:i*1500+85,y:350});
+ const map=o=>room?o:raw(o.x,o.y,s);
+ const used=occupied.map(map);
+ for(const key of ['weaponPickups','skillCrystals','awards','stars']){
+  for(const it of g[key]||[]){
+   if(it.got||it.key?.startsWith('enemy-'))continue;
+   const zone=Math.floor(it.x/1500),x=zone*1500;
+   let best=-Infinity,choice;
+   for(let j=0;j<9;j++)for(const y of (room?[-62,85,365,635,766]:[206,282,353,428,505])){
+    const v={x:x+245+j*125,y},pt=map(v);
+    const gap=Math.min(...used.map(u=>(u.x-pt.x)**2+(u.y-pt.y)**2));
+    const score=gap-(room?.025:.00012)*(v.x-it.x)**2;
+    if(score>best){best=score;choice=v;}
+   }
+   Object.assign(it,choice);used.push(map(choice));
+  }
+ }
+}
+window.FishmanPicturePaths={spaceLoot,levels,image,images,enabled,touches,level,raw,project,inverse,aimAt,screenMove,constrain,move,spawn,render,jacobian,get active(){return enabled(bridge?.state());},attach(b){bridge=b;}};
 })();

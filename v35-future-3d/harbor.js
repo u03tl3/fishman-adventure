@@ -26,9 +26,9 @@ function build(index=-1){
  return {index,home,ports,roads,stars,height:home?3000:6000};
 }
 function move(p,dx,dy,dt,s,speed){
- const speedFactor=clip(speed*1.65,310,610)/Math.max(1,Math.hypot(dx,dy));
+ const speedFactor=clip(speed*(p.hero==="fish"?2.7:2.08),410,960)/Math.max(1,Math.hypot(dx,dy));
  p.x=clip(p.x+dx*dt*speedFactor,280,3320);
- p.y=clip(p.y+dy*dt*speedFactor*1.25,250,s.g.sea.height-200);
+ p.y=clip(p.y+dy*dt*speedFactor*1.12,250,s.g.sea.height-200);
  p.motionVX=dx*speedFactor;p.motionVY=dy*speedFactor;p.moveIntensity=Math.min(1,Math.hypot(dx,dy));
 }
 function nearest(g){return g.sea.ports.reduce((a,b)=>dist(g,b)<dist(g,a)?b:a);}
