@@ -18,3 +18,23 @@ for(const [x,y,vx,vy,oldx,oldy] of [[15,300,-100,0,40,300],[985,300,100,0,960,30
 c.window.Fishman3D.walls=()=>[{x1:400,x2:450,y1:200,y2:400}];const p={x:390,y:300,vx:100,vy:0,r:14,ricochet:6,bounces:0};c.bounceShot(p,20,980,145,565,380,300);assert.equal(p.vx,-100);assert.equal(p.bounces,1);
 assert.ok(!src.includes('Math.max(.15,power/19)'),'small shots must not receive a disproportionate damage floor');
 console.log(`PASS: ${count} actual hero/weapon/upgrade/seat/stage attack cases have equal sustained direct damage; distinct speeds, damage, shot sizes; five wall reflections.`);
+
+// Simulate held fire with real frame steps and long-path speed scaling.
+const advance=vm.runInContext('(dt)=>{'+src.match(/g\.cool=g\.cool>0\?g\.cool-dt:0;/)[0]+'}',c);
+c.level=0;c.progress.upgrades={};
+for(const fps of [30,60,120])for(const hero of heroes){
+ c.g=player(hero);c.g.runLength=5000;
+ let total=0;
+ for(let frame=0;frame<60*fps;frame++){
+  advance(1/fps);
+  if(c.g.cool>0)continue;
+  c.weaponFire();
+  const shot=c.g.proj.pop();
+  total+=shot.damage;
+  assert.ok(c.g.inv<roles[hero].interval&&c.g.shield<roles[hero].interval);
+  if(hero==='roxy')assert.ok(shot.vx>1420);
+  if(hero==='kai')assert.ok(shot.vx<1420);
+ }
+ assert.ok(Math.abs(total-3000)<=roles[hero].damage+1e-6,hero+' at '+fps+' fps: '+total);
+}
+console.log('PASS held fire over 60 seconds at 30, 60 and 120 fps, long-path speed differences and no continuous firing shield.');
