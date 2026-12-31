@@ -348,3 +348,15 @@
 #rider:not(.flying) :is(header,aside,footer){display:none}
 #rider:not(.flying) .rwViews{pointer-events:none}
 @media(max-height:500px){#rider .rwCard{font-size:13px;padding:10px}#rider .rwRow{font-size:12px;margin:3px;padding:2px}#rider p{margin:5px 0}}
+#bay .wkTabs button:nth-child(1){--pilot:#19dff4}
+#bay .wkTabs button:nth-child(2){--pilot:#ff8c35}
+#bay .wkTabs button:nth-child(3){--pilot:#ff59af}
+#bay .wkTabs button:nth-child(4){--pilot:#bcfc28}
+#bay .wkTabs button{border-bottom:3px solid var(--pilot)}
+#bay .wkTabs button.chosen{background:var(--pilot);color:#071930}
+#rider .rwRow{font-size:clamp(12px,1.8vmin,15px);line-height:1.55}
+#rider .rwRow b{display:inline-block}
+#rider .rwCard{overscroll-behavior:contain}
+#rider .rwCard button{font-size:14px}
+#rider button[data-act=fly]{padding-inline:26px}
+@media(max-width:620px){#bay .wkTabs{gap:3px;flex-wrap:wrap}#bay .wkTabs button{font-size:11px;padding:5px}}

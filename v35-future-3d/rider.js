@@ -158,7 +158,30 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
  const controls=[['KeyA','KeyD','KeyW','KeyS','Space','KeyF'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO'],['Numpad4','Numpad6','Numpad8','Numpad5','Numpad0','NumpadEnter']];
  const hints=['WASD · Space · F','Arrows · R Shift · Enter','IJKL · U · O','Num 8456 · 0 · Enter'];
  const fmt=n=>Math.floor(n/60)+':'+(n%60).toFixed(1).padStart(4,'0');
- let count=1,riders=[],mode='ready',time=0,last=0,frame,closed=false;
+ let field=[],count=1,riders=[],quality=1,difficulty=1,lights=3,mode='ready',time=0,last=0,frame,closed=false;
+ const frames=['Tidal Fin','Magma 4×4','Nova Wing','Lime Skiff'],perks=['Fast recharge','High grip','Long drift','Reef speed'];
+ const rivals=['Kite','Blitz','Mako','Pico','Sola','Fizz','Vex'];
+ const paintwork=[0xff4048,0x9545ff,0xffbf22,0x33f58d,0x399fff,0xf545df,0xe5ff37];
+ function cpu(i){
+  const body=new T.Group(),c=paintwork[i];world.add(body);
+  obj(body,'box',0x121836,0,-.55,0,2.75,.65,3.4);
+  obj(body,'rock',c,0,-.02,-.25,1.86,.92,2.43,true);
+  obj(body,'rock',0x173969,0,.48,-.17,1.03,.86,1.36);
+  obj(body,'box',c,0,.65,1.63,3.48,.21,.66,true);
+  const jets=[];
+  for(const d of [-1,1]){
+   obj(body,'box',0x182446,d*.92,.17,1.53,.22,1,.3);
+   for(const z of [-1.12,1.13]){
+    obj(body,'post',0x141935,d*1.44,-.64,z,.61,.62,.61).rotation.z=PI/2;
+    obj(body,'post',c,d*1.77,-.64,z,.36,.1,.36,true).rotation.z=PI/2
+   }
+   const jet=obj(body,'cone',0x51fbff,d*.83,-.47,2,.19,1,.19,true);jet.rotation.x=PI/2;jets.push(jet)
+  }
+  return {cpu:true,id:5+i,name:rivals[i],body,jets,stats:{wheels:3,floats:2,jets:1},pace:25+i*1.12+difficulty*5,
+   lane:0,lift:0,bank:0,hp:6,boost:100,cool:0,hit:0,elapsed:0,score:0,done:false,s:0,idx:0}
+ }
+ function standings(){return field.slice().sort((a,b)=>a.done&&b.done?a.place-b.place:b.s-a.s||a.id-b.id)}
+ function rank(r){return r.place||standings().indexOf(r)+1}
  const choices=[-1,-1,-1,-1],seats=()=>Array.from({length:count},(_,i)=>(slot-1+i)%4+1);
  function createPilot(id,n){
   const saved=id===slot?grid:builds[id-1],choice=choices[id-1];
@@ -175,7 +198,7 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
   const pane=document.createElement('div');pane.className='rwPane';views.append(pane);
   pane.innerHTML='<canvas></canvas><header></header><aside></aside><footer>'+['◀','▶','↑','↓','Boost','Fire'].map((v,i)=>'<button data-key="'+i+'">'+v+'</button>').join('')+'</footer>';
   const canvas=pane.querySelector('canvas'),renderer=new Raster(canvas),camera=new T.PerspectiveCamera(62,1,.15,820);
-  renderer.rider=true;renderer.quality=2;renderer.setPixelRatio(1);
+  renderer.rider=true;renderer.quality=1;renderer.setPixelRatio(1);
   for(const b of pane.querySelectorAll('button')){
    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,n*10+Number(b.dataset.key));b.classList.add('pressed')};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{pointers.delete(e.pointerId);b.classList.remove('pressed')}
@@ -185,10 +208,15 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
  }
  function removeShot(i){world.remove(shots[i].g);shots.splice(i,1)}
  function start(){
-  riders.forEach(r=>{world.remove(r.body);machines.dispose(r.ship)});
+  field.forEach(r=>{world.remove(r.body);if(r.ship)machines.dispose(r.ship)});
   while(shots.length)removeShot(0);
   views.innerHTML='';views.dataset.count=count;
-  riders=seats().map(createPilot);time=0;
+  riders=seats().map(createPilot);time=0;lights=3;
+  field=[...riders,...Array.from({length:8-count},(_,i)=>cpu(i))];
+  field.forEach((r,i)=>{
+   r.name=r.name||'P'+r.id;r.lane=(i%4-1.5)*4.65;r.s=i<4?0:8;
+   r.drift=0;r.burst=0;r.shield=0;r.draft=0;r.message='';r.until=0
+  });
   foes.forEach(f=>{f.g.position.copy(pose(f.s).p);f.hp=f.max=f.boss?12+count*3:3+count;f.cool=.55;f.flash=0});
   resize();render()
  }
@@ -206,41 +234,61 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
   shots.push({enemy:true,r,f,g,a,lane:r.lane,lift:r.lift,t:0,duration:1.04})
  }
  function step(dt,pads=[]){
+  if(lights>0){lights=Math.max(0,lights-dt);return}
   time+=dt;
   for(const f of foes){
    if(f.hp<=0)continue;
-   if(!riders.some(r=>!r.done&&f.s>=r.s&&f.s-r.s<180))continue;
+   if(!field.some(r=>!r.done&&f.s>=r.s&&f.s-r.s<180))continue;
    f.cool-=dt;f.flash-=dt;
    const {p,a}=pose(f.s,sin(time*2+f.i)*4,1+sin(time*3));
    f.g.position.copy(p);f.g.rotation.set(0,-a,.2*cos(time*2+f.i));
    f.g.scale.setScalar((f.boss?1.56:1)*(f.flash>0?1.15:1));
-   const near=riders.filter(r=>!r.done&&r.s<f.s&&f.s-r.s<82);
+   const near=field.filter(r=>!r.done&&r.s<f.s&&f.s-r.s<82);
    if(near.length&&f.cool<=0){near.forEach(r=>enemyFire(f,r));f.cool=f.boss?1.52:2.1}
   }
-  for(const r of riders){
+  for(const r of field){
    if(r.done)continue;
-   const pad=pads[r.n],down=k=>held.has(controls[r.n][k])||[...pointers.values()].includes(r.n*10+k);
+   const pad=r.cpu?null:pads[r.n],down=k=>r.cpu?false:held.has(controls[r.n][k])||[...pointers.values()].includes(r.n*10+k);
    const axis=i=>Math.abs(pad?.axes[i]||0)>.16?pad.axes[i]:0;
-   const steer=down(1)-down(0)||axis(0),lift=down(2)-down(3)||-axis(1);
-   const want=down(4)||pad?.buttons[0]?.pressed;
-   r.turbo=want&&r.boost>0;r.boost=clamp(r.boost+(r.turbo?-30:want?0:6)*dt,0,100);
-   r.elapsed+=dt;r.cool-=dt;r.hit-=dt;
+   let steer=down(1)-down(0)||axis(0),lift=down(2)-down(3)||-axis(1);
+   let want=down(4)||pad?.buttons[0]?.pressed;
+   const gem=pickups[r.idx];
+   if(r.cpu){
+    const danger=shots.find(q=>q.enemy&&q.r===r&&q.t>.22);
+    const line=(r.idx*7+r.id*3)%11<2+difficulty*2&&gem.s-r.s>0&&gem.s-r.s<64?gem.lane:5.7*sin(time*.78+r.id*2.3);
+    const aim=danger?(danger.lane>0?-5:5):line;
+    steer=clamp((aim-r.lane)*.4,-1,1);
+    want=r.boost>16&&sin(time*1.22+r.id)>.94-difficulty*.09
+   }
+   const say=msg=>{r.message=msg;r.until=time+.9};
+   if(!r.cpu&&want&&Math.abs(steer)>.34&&Math.abs(r.lane)<7.5&&r.boost>0)r.drift+=dt;
+   else if(r.drift){
+    if(r.drift>.32){r.burst=time+(r.id===3?1.32:.94);say('Drift boost!')}
+    r.drift=0
+   }
+   const behind=field.some(q=>!q.done&&q.s-r.s>4&&q.s-r.s<27&&Math.abs(q.lane-r.lane)<2.3);
+   r.draft=behind?r.draft+dt:0;
+   if(r.draft>(r.cpu?2.1:.8)){r.burst=time+.8;r.draft=0;say('Slipstream!')}
+   r.turbo=want&&r.boost>0;r.boost=clamp(r.boost+(r.turbo?-30:want?0:r.id===1?10:6)*dt,0,100);
+   r.elapsed+=dt;if(r.recover>0){r.recover-=dt;continue}r.cool-=dt;r.hit-=dt;
    r.bank+=(-steer*.32-r.bank)*dt*7;
-   r.lane=clamp(r.lane+steer*dt*16,-7.65,7.65);
+   r.lane=clamp(r.lane+steer*dt*(r.id===2?20:16),-7.65,7.65);
    r.lift=road(r.s)?r.lift*(1-dt*8):clamp(r.lift+lift*dt*12,r.idx<5||r.idx>=40? -2.5:-4.5,4.5);
    const f=foes.find(f=>f.hp>0&&f.s>=r.s&&f.s-r.s<102);
-   if((down(5)||pad?.buttons[2]?.pressed||pad?.buttons[7]?.pressed)&&r.cool<=0){fire(r,f);r.cool=.145}
-   const speed=r.pace+(road(r.s)?8+Math.min(6,r.stats.wheels):Math.min(5,r.stats.jets+r.stats.floats))+(r.turbo?24:0);
+   if(((r.cpu&&f&&f.s-r.s<65)||down(5)||pad?.buttons[2]?.pressed||pad?.buttons[7]?.pressed)&&r.cool<=0){fire(r,f);r.cool=r.cpu?.32:.145}
+   const speed=r.pace+(road(r.s)?8+Math.min(6,r.stats.wheels):Math.min(5,r.stats.jets+r.stats.floats))+(r.turbo?22:0)+(r.burst>time?18:0)+(r.id===4&&r.idx>=5&&r.idx<40&&!road(r.s)?5:0);
    const prev=r.s;
-   r.s=Math.min(end,r.s+dt*speed*(r.hit>0?.52:1),f?.boss?f.s-27:end);
+   r.s=Math.min(end,r.s+dt*(r.cpu&&time<1?speed-8:speed)*(r.hit>0?.52:1),f?.boss?f.s-27:end);
    r.target=f;
-   const gem=pickups[r.idx];
    if(prev<gem.s&&r.s>=gem.s&&hypot(r.lane-gem.lane,r.lift)<2.9){
-    r.hp=Math.min(6,r.hp+1);r.boost=100;r.score+=50;r.gem=time+.8
+    r.hp=Math.min(6,r.hp+1);r.boost=100;r.score+=50;r.gem=time+.8;
+    if(r.idx%3===0){r.shield=time+6;say('Shield!')}
+    else if(r.idx%3===1){r.burst=time+1.85;say('Jet surge!')}
+    else{r.hp=6;say('Full repair!')}
    }
    if(r.s>=gatesAt[r.idx+1]){
     r.idx++;r.boost=Math.min(100,r.boost+15);
-    if(r.idx===45){r.done=true;api.riderReward(r.id,'finish',r.elapsed)}
+    if(r.idx===45){r.place=1+field.filter(q=>q.done).length;r.done=true;if(!r.cpu)api.riderReward(r.id,'finish',r.elapsed)}
    }
   }
   for(let i=shots.length-1;i>=0;i--){
@@ -250,9 +298,9 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
    const b=enemy?pose(r.s,q.lane,q.lift).p:f?f.g.position:q.b;
    g.position.lerpVectors(a,b,Math.min(1,q.t));g.lookAt(b);
    if(q.t<1)continue;
-   if(enemy&&hypot(r.lane-q.lane,r.lift-q.lift)<2.5&&r.hit<=0){
+   if(enemy&&r.shield<=time&&hypot(r.lane-q.lane,r.lift-q.lift)<2.5&&r.hit<=0){
     r.hp--;r.hit=.55;
-    if(!r.hp){r.hp=6;r.elapsed+=3;r.s=gatesAt[r.idx];r.lane=r.lift=0;r.repair=time+1.6}
+    if(!r.hp){r.hp=6;r.recover=3;r.s=gatesAt[r.idx];r.lane=r.lift=0;r.repair=time+3}
    }else if(!enemy&&f){
     f.hp--;f.flash=.08;r.score+=10;
     if(!f.hp){r.score+=f.boss?500:100;f.burst=time+.48}
@@ -265,16 +313,16 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
   for(const {pane,renderer,camera} of riders){
    const w=pane.clientWidth||320,h=pane.clientHeight||180;
    camera.aspect=w/h;camera.fov=w<h?74:61;camera.updateProjectionMatrix();
-   const k=Math.min(1,Math.sqrt(365000/(w*h*count)));renderer.setSize(Math.round(w*k),Math.round(h*k))
+   const k=Math.min(window.devicePixelRatio||1,Math.sqrt([720000,1536000,2073600][quality]/(w*h*count)));renderer.setSize(Math.round(w*k),Math.round(h*k))
   }
  }
  function render(){
   env.t.value=time;
-  for(const r of riders){
+  for(const r of field){
    const {p,a,v}=pose(r.s,r.lane,r.lift);
-   r.body.position.copy(p);r.body.rotation.set(Math.asin(v.y),-a,r.bank,'YXZ');
-   machines.animate(r.ship,r.s,r.pace,time,true);
-   for(const jet of r.jets){jet.scale.y=(r.turbo?3.5:1.2)+.16*sin(time*42);jet.position.z=.53+jet.scale.y/2}
+   r.body.position.copy(p);r.body.rotation.set(Math.asin(v.y),-a+r.bank*(r.drift?.98:.32),r.bank,'YXZ');
+   if(r.ship)machines.animate(r.ship,r.s,r.pace,time,true);
+   for(const jet of r.jets){jet.scale.y=(r.turbo||r.burst>time?3.5:1.2)+.16*sin(time*42);jet.position.z=(r.cpu?1.6:.53)+jet.scale.y/2}
   }
   for(const r of riders){
    const {body,camera,renderer,s,idx}=r,p=body.position,v=pose(s).v,deep=p.y<0;
@@ -286,7 +334,7 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
     g.visible=j>=idx&&j<=idx+2;marks.rotation.z=time*(j===idx?.85:.19);rim.visible=marks.visible=j===idx
    });
    for(const o of scenery)o.g.visible=(!o.sub||deep)&&o.s-s<260&&o.s-s> -42;
-   for(const q of riders)q.body.visible=q===r||(!q.done&&Math.abs(q.s-s)<200&&q.body.position.distanceTo(p)>3.5&&q.s>=s-1);
+   for(const q of field)q.body.visible=q===r||(!q.done&&Math.abs(q.s-s)<200&&q.body.position.distanceTo(p)>3.5&&q.s>=s-1);
    for(const f of foes){
     f.g.visible=f.s-s<180&&f.s>=s&&(f.hp>0||f.burst>time);
     if(f.hp<=0&&f.g.visible){f.g.scale.setScalar((f.burst-time)*3);f.g.rotation.z=time*20}
@@ -295,10 +343,26 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
    surface.visible=!deep;env.realm.value=deep?1:-1;env.climate.value.x=clamp(p.y/205,0,1);
    world.fog.color.setHex(deep?0x068cb4:0xade9ff);
    renderer.render(world,camera);
+   const ctx=renderer.ctx,w=r.canvas.width,h=r.canvas.height;
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+   const size=Math.max(10,Math.min(w*.028,h*.036));
+   ctx.font='bold '+size+'px system-ui';
+   for(const q of field){
+    if(q===r||!q.body.visible||q.s-s<4||q.s-s>67)continue;
+    const point=q.body.position.clone();point.y+=2.2;
+    point.project(camera);if(point.z>1||point.z<0||point.y>.51)continue;
+    const x=(point.x+1)*w/2,y=(1-point.y)*h/2;
+    ctx.fillStyle='#06102ad9';ctx.fillRect(x-2*size,y-size*.72,size*4,size*1.44);
+    ctx.fillStyle=q.cpu?'#ffde64':'#67fff6';ctx.fillText(q.name,x,y)
+   }
+   ctx.fillStyle='#08192b';ctx.fillRect(0,h-5,w,5);
+   ctx.fillStyle='#63ffee';ctx.fillRect(0,h-5,w*s/end,5);
+   for(const q of field){ctx.fillStyle=q===r?'#fff':q.cpu?'#ffb848':'#ff538e';ctx.fillRect((w-5)*q.s/end,h-8,5,8)}
+   ctx.restore();
    const foe=r.target?.hp>0?r.target:null;
-   r.hud.textContent='P'+r.id+'  '+regions[Math.min(8,Math.floor(idx/5))]+'  '+idx+'/45  ♥'+r.hp+'  ⚡'+Math.round(r.boost);
+   r.hud.textContent='P'+r.id+'  •  '+rank(r)+'/8  '+(r.pane.clientWidth<325?'':regions[Math.min(8,Math.floor(idx/5))])+'  '+idx+'/45  ♥'+r.hp+'  ⚡'+Math.round(r.boost);
    r.pane.classList.toggle('hit',r.hit>.25);
-   r.guide.textContent=r.done?'Finished  '+fmt(r.elapsed)+'  +1 upgrade':r.repair>time?'Repaired  +3s':foe?(foe.boss?'GUARDIAN':'DRONE')+'  '+foe.hp+'/'+foe.max+'  •  FIRE':r.gem>time?'Power restored!':fmt(r.elapsed)+'  •  '+r.score+' pts';
+   r.guide.textContent=lights?Math.ceil(lights)+'  •  READY':time<.75?'GO!':r.done?'Finished  '+fmt(r.elapsed)+'  +1 upgrade':r.repair>time?'Repaired  +3s':r.until>time?r.message:r.drift>.32?'Release for boost!':foe?(foe.boss?'GUARDIAN':'DRONE')+'  '+foe.hp+'/'+foe.max+'  •  FIRE':r.gem>time?'Power restored!':fmt(r.elapsed)+'  •  '+(r.shield>time?'SHIELD':r.score+' pts');
   }
  }
  function clear(){held.clear();pointers.clear();ui.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
@@ -308,13 +372,14 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
   if(card.hidden){resize();render();last=performance.now();return}
   const ready=mode==='ready',pause=mode==='pause';
   card.innerHTML='<small>'+ (end/1000).toFixed(1)+' KM  /  45 RINGS  /  9 GUARDIANS</small><h2>'+(ready?'Rider World':pause?'Race paused':'Circuit complete!')+'</h2>'+
-   (ready?'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>Race over the peaks and dive into two reefs. Cruise follows the route. Dodge shots, grab gold crystals and hold Fire to beat each guardian together.</p>':'')+
+   (ready?'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>'+(8-count)+' CPU rivals · Steer while boosting, then release for a drift boost. Follow a kart for a slipstream. Grab crystals and hold Fire to clear guardians.</p>':'')+
    seats().map((id,n)=>{
     const a=api.riderReward(id),r=riders[n];
     const select='<select aria-label="P'+id+' vehicle" data-id="'+id+'">'+['Workshop build',...tech.templates.map(t=>t[0])].map((v,i)=>'<option value="'+(i-1)+'" '+(choices[id-1]===i-1?'selected':'')+'>'+v+'</option>').join('')+'</select>';
-    return '<div class="rwRow"><b>P'+id+'</b> '+(ready?select+' '+hints[n]:(r.done?fmt(r.elapsed):r.idx+'/45')+' · '+r.score+' pts')+(a.best?' · Best '+fmt(a.best):'')+'</div>'+
+    return '<div class="rwRow"><b>P'+id+' · '+frames[id-1]+'</b> '+(ready?select+'<br>'+perks[id-1]+' · '+hints[n]:(r.done?'#'+rank(r)+' · '+fmt(r.elapsed):r.idx+'/45')+' · '+r.score+' pts')+(a.best?' · Best '+fmt(a.best):'')+'</div>'+
      (a.credits?'<div class="rwShop">P'+id+' · '+a.credits+' upgrade credit(s) '+a.weapons.filter(w=>w.rank<5).map(w=>button('upgrade-'+id+'-'+w.key,w.name+' → Lv '+(w.rank+1))).join('')+'</div>':'')
    }).join('')+
+   (ready?button('cpu','CPU · '+['Easy','Normal','Expert'][difficulty])+button('quality','Detail · '+['Eco','HD','Full HD'][quality]):'<p>'+standings().map((q,i)=>(i+1)+' '+q.name).join(' · ')+'</p>')+
    (ready?'<p>Move · Boost · Fire &nbsp; / &nbsp; Gamepad stick · A · X<br>Each finisher earns a weapon upgrade.</p>':'')+
    button('fly',pause?'Resume':ready?'Launch':'Race again')+button(ready?'exit':'lobby',ready?'Workshop':'Change riders');
   if(ready)card.querySelector('[data-act=number-'+count+']').classList.add('selected');
@@ -327,6 +392,7 @@ window.launchRider=function({slot,grid,tech,builds,machines,Raster,api,exit}){
  function action(act){
   if(!act)return;
   if(act==='exit')return close();
+  if(act==='quality'||act==='cpu'){if(act==='quality')quality=(quality+1)%3;else difficulty=(difficulty+1)%3;menu('ready');start();return}
   if(act==='pause')return menu('pause');
   if(act==='lobby'){menu('ready');start();return}
   if(act.startsWith('number-')){count=+act.slice(-1);menu('ready');start();return}

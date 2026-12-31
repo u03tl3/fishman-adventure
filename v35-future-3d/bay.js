@@ -137,7 +137,7 @@ function clean(s){
  save.built=(s?.built|0)&7;
  for(const id of [0,1,2,3]){
   const data=s?.slots?.[id],ok=validGrid(data?.grid,available),park=data?.park;
-  const grid=ok?data.grid.slice():pattern(id?2:3);
+  const grid=ok?data.grid.slice():pattern([3,0,2,1][id]);
   const preset=Number.isInteger(data?.rental)&&templates[data.rental]?data.rental:null;
   const plans=Array.from({length:3},(_,n)=>validGrid(data?.plans?.[n],available)?data.plans[n].slice():null);
   save.slots.push({grid,plans,explored:(data?.explored|0)&255,rule:physics.validate(data?.rule),pack:ok&&data.pack===true,active:ok&&data.active===true,rental:preset,
@@ -487,9 +487,9 @@ class BayRasterizer{
  }
  setPixelRatio(r){this.ratio=r}
  setSize(w,h){
-  const budget=[606000,1580000,288000][this.quality||0];
+  const budget=this.rider?2200000:[606000,1580000,288000][this.quality||0];
   const k=min(sqrt(budget/(w*h)),max(.58,min(this.ratio,this.quality===1?1.32:1)));
-  this.w=this.domElement.width=Math.round(w*k/2)*2;this.h=this.domElement.height=Math.round(h*k);
+  this.w=this.domElement.width=this.rider?Math.max(6,Math.round(w*k/6)*6):Math.round(w*k/2)*2;this.h=this.domElement.height=Math.round(h*k);
   this.bytes=this.ctx.createImageData(this.w,this.h);this.pix=new Uint32Array(this.bytes.data.buffer);
   this.depth=new Float32Array(this.pix.length)
  }
@@ -499,15 +499,15 @@ class BayRasterizer{
   const time=env.t.value*.94,night=env.festival.value!==0||region===0,fy=camera.projectionMatrix.elements[5];
   const north=m[14]< -245,shoal=env.northShore?.value.image.data;
   const cameraY=m[13],{x:ice,y:fire,z:storm}=env.climate.value;
-  const step=this.quality===1?1:2;
+  const step=this.rider?3:this.quality===1?1:2;
   for(let y=0;y<h;y++){
    if(y%step){pix.copyWithin(y*w,(y-1)*w,y*w);depth.copyWithin(y*w,(y-1)*w,y*w);continue}
    const sy=(1-2*(y+.5)/h)/fy,dy=sy*m[5]-m[9],d=-cameraY/dy,row=y*w;
    if(region===1){
     const l=max(0,min(1,.56+dy*.933));depth.fill(0,row,row+w);
-    for(let x=0;x<w;x++){
+    for(let x=0;x<w;x+=this.rider?3:1){
      const v=x/w+.143*dy+.103*m[8],beam=(.5+.5*sin(v*51+cos(v*19+.123*time)+.47*sin(v*98)))**3*(8+13*l);
-     pix[row+x]=rgba(5+32*l+beam,52+144*l+beam*1.6,117+94*l+beam)
+     pix[row+x]=rgba(5+32*l+beam,52+144*l+beam*1.6,117+94*l+beam);if(this.rider)pix[row+x+1]=pix[row+x+2]=pix[row+x]
     }
     continue
    }
@@ -532,7 +532,7 @@ class BayRasterizer{
       light=sh*sh*(e+.38*pot)*(.73+.184*wave(angle*91+wave(angle*22))+.086*wave(angle*37));
       if(((Math.imul(x+599,y+1037)*43991) & 8191)<5)rays+=107
      }
-     pix[row+x+step-1]=pix[row+x]=rgba(min(255,r+rays+light*(76+61*wave(angle*7))),min(255,g+.78*rays+light*143),min(255,b0+rays*.34+light*87))
+     pix[row+x+step-1]=pix[row+x]=rgba(min(255,r+rays+light*(76+61*wave(angle*7))),min(255,g+.78*rays+light*143),min(255,b0+rays*.34+light*87));if(this.rider)pix[row+x+1]=pix[row+x]
     }
     depth.fill(0,row,row+w);continue
    }
@@ -881,11 +881,33 @@ function craft(data,seat=0){
   for(const d of [1,5]){
    if(!frame[j+d]||j<25&&j+d>=25||d===1&&j%5===4)continue;
    const bar=group(body,x,y+.47,z);bar.rotation.y=d===1?PI/2:0;
-   box(bar,ink,0,0,-.5,.4,.253,1.105);box(bar,seat?0xee95fd:teal,0,.126,-.5,.309,.056,.654);
+   box(bar,ink,0,0,-.5,.4,.253,1.105);box(bar,[teal,0xff9836,0xff50ab,0xb7ff38][seat%4],0,.126,-.5,.309,.056,.654);
    bolt(bar,0,.165,-.475)
   }
  });
  pack(body);
+ // Distinct racing hardware stays with each pilot even on identical blueprints.
+ const tint=[0x16e6fa,0xff7623,0xff3592,0xbcfc28][seat%4];
+ for(const d of [-1,1]){
+  const rail=group(body,d*1.52,.42,-.45);
+  box(rail,ink,0,0,0,.32,.38,2.52);
+  box(rail,tint,0,.21,0,.35,.15,2.6);
+  if(seat===0){
+   const fin=group(rail,0,.4,-.78);fin.rotation.x=-.48;
+   box(fin,tint,0,.24,0,.16,.98,.59)
+  }else if(seat===1){
+   for(const z of [-.79,.81]){
+    const tire=group(rail,d*.31,-.27,z);tire.rotation.z=Math.PI/2;
+    cyl(tire,ink,0,0,0,.66,.55,1,10);cyl(tire,tint,0,-d*.29,0,.44,.08,1,10)
+   }
+  }else if(seat===2){
+   const wing=group(rail,d*.24,.57,-.9);wing.rotation.z=d*.34;
+   box(wing,tint,0,0,0,1.79,.16,.83);box(wing,ink,d*.82,.13,0,.14,.53,.76)
+  }else{
+   box(rail,tint,d*.3,-.24,0,.78,.62,3.55);box(rail,ink,d*.3,-.21,-1.7,.58,.45,.28)
+  }
+ }
+ if(seat===1)box(body,tint,0,1.45,-1.52,3.65,.18,.55);
  const moving=[];r.traverse(a=>{if(a.userData.motion)moving.push(a)});
  r.userData={moving,frame:body};
  return r
@@ -1725,6 +1747,7 @@ class Workshop{
   this.by('remove').disabled=this.held===-1;
   this.by('undo').disabled=!d.history.length;
   for(const id of ['ride','wear','save','rider'])this.by(id).disabled=!valid;
+  for(const id of ['ride','wear'])this.by(id).disabled=!valid||this.g.party[this.seat].garageOnly;
   const info=parts[marker]||parts[3];
   const activity=[0,5,1,0,2,3,6,7,0,7,5,1,2,6,0,4][marker]||0;
   const topic=['Push','Float','Flight','Springs','Balance','Gears','Power','Code'][activity];
@@ -1981,7 +2004,13 @@ const panel=dialog.firstChild;
 let shop,frame,prev,rider;
 function startRider(slot,grid){
  if(rider||!shop)return;
- rider=window.launchRider({slot,grid,tech,builds:shop.g.s.tech.slots.map((s,i)=>shop.plans[i]?.grid||s.grid),machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(){
+ const builds=shop.g.s.tech.slots.map((s,i)=>{
+  const draft=shop.plans[i]?.grid;
+  if(tech.validGrid(draft,shop.inventory))s.grid=draft.slice();
+  return s.grid.slice()
+ });
+ shop.savePlan();
+ rider=window.launchRider({slot,grid,tech,builds,machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(){
   rider=null;shop?.refresh('Ride saved. Finish another circuit to earn an upgrade.');
  }});
 }
@@ -1992,10 +2021,10 @@ function open(){
  const players=api.state().players;
  let raw;try{raw=JSON.parse(localStorage.getItem('fishmanBay1'))}catch{}
  const data=tech.clean(raw),save=()=>{try{localStorage.setItem('fishmanBay1',JSON.stringify(data))}catch{}};
- const party=players.map((p,id)=>{if(p.craft&&!raw?.slots?.[id])data.slots[id].grid=p.craft.slice();return {id,kind:p.hero}});
+ const party=Array.from({length:4},(_,id)=>{const p=players[id]||{hero:["fish","kai","roxy","humpty"][id]};if(p.craft&&!raw?.slots?.[id])data.slots[id].grid=p.craft.slice();return {id,kind:p.hero,garageOnly:!players[id]}});
  const game={s:{tech:data},party,loadRig(p,grid,pack,active){
  const slot=data.slots[p.id];if(!tech.validGrid(grid,tech.stock(data)))return false;
- if(active&&!api.install(p.id+1,grid).ok)return false;
+ if(active&&!p.garageOnly&&!api.install(p.id+1,grid).ok)return false;
  Object.assign(slot,{grid:grid.slice(),pack,active});save();return true}};
  dialog.showModal();
  try{shop=new modules.workshop.Workshop(panel,game,0,0,()=>{save();api.close()},()=>{},false,save);prev=performance.now();draw(prev)}
