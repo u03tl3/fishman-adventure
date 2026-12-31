@@ -644,7 +644,7 @@ class BayRasterizer{
     red=encode(cr*(col?col[i]:r)+glow);green=encode(cg*(col?col[i+1]:g)+glow*.91);cyan=encode(cb*(col?col[i+2]:b)+glow*.86);
     if(hold){shade[i]=red;shade[i+1]=green;shade[i+2]=cyan}
    }else{red=shade[i];green=shade[i+1];cyan=shade[i+2]}
-   const haze=this.region===1?max(0,(d-9)/71):this.region>=0?max(0,(d-16)/114):this.horizon>220?max(0,(d-41)/this.horizon):max(0,(d-31)/174),fog=.879*min(1,haze*(1.71-.71*min(1,haze)));
+   const haze=this.region===1?max(0,(d-9)/(this.rider?245:71)):this.region>=0?max(0,(d-16)/114):this.horizon>220?max(0,(d-41)/this.horizon):max(0,(d-31)/174),fog=.879*min(1,haze*(1.71-.71*min(1,haze)));
    if(!raw){
     const dusk=hero?.32*moon:moon;
     red=min(255,red*(1-.17*dusk+.03*rose));green*=1-.18*dusk-.055*rose;cyan=cyan+(255-cyan)*dusk*.124
@@ -1981,7 +1981,7 @@ const panel=dialog.firstChild;
 let shop,frame,prev,rider;
 function startRider(slot,grid){
  if(rider||!shop)return;
- rider=window.launchRider({slot,grid,stats:tech.stats(grid),machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(){
+ rider=window.launchRider({slot,grid,tech,builds:shop.g.s.tech.slots.map((s,i)=>shop.plans[i]?.grid||s.grid),machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(){
   rider=null;shop?.refresh('Ride saved. Finish another circuit to earn an upgrade.');
  }});
 }
