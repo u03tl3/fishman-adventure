@@ -9,7 +9,7 @@ const records=[
  ['City','city',1],['Boss Battle','boss',1],['Submarine','submarine',1],['Victory','victory',1],
  ['Aquarium','aquarium',2],['Aquarium Boss','aquarium-boss',2],['Tide','twin-tide',3],['Storm','twin-storm',3],
  ['Harbor Hop','harbor-hop',4],['Canopy Capers','canopy-capers',4],['Coral Current','coral-current',4],
- ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound',4]
+ ['Neon Express','neon-express',4],['Citadel Flight','citadel-flight',4],['Reactor Riot','reactor-riot',4],['Starbound','starbound-turbo'],['Starbound Classic','starbound',4]
 ].map(([name,key,group=0],i)=>({name,group,version:['V35 3D','V16 · V17 · V19 · V24 · V25 · V35 · V36','V22 · V22.1','Twin Tides','V35 · Adventure'][group],
  url:(key.startsWith('../')?key:'assets/'+(group===1||group===2?'classics/':'')+key)+'.mp3',i}));
 const box=document.createElement('dialog');
@@ -63,6 +63,13 @@ const storage='fishman.jukebox.song';
 let selected=null,repeat=false,decision='';
 try{
  let saved=localStorage.getItem(storage);
+ if(!localStorage.getItem(storage+'.r33')){
+  if(saved==='assets/starbound.mp3'){
+   saved='assets/starbound-turbo.mp3';
+   localStorage.setItem(storage,saved);
+  }
+  localStorage.setItem(storage+'.r33','1');
+ }
  // Carry existing Pulse Rush selections forward once. Classic remains selectable.
  if(saved==='assets/pulse-rush.mp3'&&!localStorage.getItem(storage+'.r29')){
   saved='assets/pulse-rush-turbo.mp3';
