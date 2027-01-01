@@ -107,6 +107,31 @@ function move(p,dx,dy,dt,speed,s,bounds){
 function spawn(p,slot,leader,s){if(indoor(s)&&!s.g.sea&&window.Atrium){p.x=leader.x+(leader.x>5400?-1:1)*slot*145;p.y=leader.y;window.Atrium.constrain(p);return;}if(s.g.sea){p.x=leader.x+slot*100;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
 function constrain(p,s){if(s.g.sea)return;if(indoor(s)&&window.Atrium){window.Atrium.constrain(p);return;}p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
+// Prepare only the current tile. Filtering once avoids a full-screen filter
+// on every frame and keeps neighbouring atlas cells out of the zoomed view.
+let tile;
+function landscape(c,art,def){
+ const x=art.width/2,y=art.height/def.rows,sx=def.cell%2*x,sy=Math.floor(def.cell/2)*y;
+ if(tile?.def!==def){
+  tile={def};
+  try{
+   const layer=document.createElement('canvas');
+   layer.width=Math.min(2048,x*2);layer.height=Math.round(layer.width*y/x);
+   const v=layer.getContext('2d'),w=layer.width,h=layer.height;
+   v.imageSmoothingQuality='high';v.drawImage(art,sx,sy,x,y,0,0,w,h);
+   const data=v.getImageData(0,0,w,h),a=data.data,src=a.slice(),stride=w*4;
+   for(let j=2;j<h-2;j++)for(let i=j*stride+8;i<(j+1)*stride-8;i+=4){
+    for(let k=i;k<i+3;k++){
+     const avg=(src[k-8]+src[k+8]+src[k-2*stride]+src[k+2*stride])*.25;
+     a[k]+=clamp((src[k]-avg)*.48,-14,14)
+    }
+   }
+   v.putImageData(data,0,0);tile.layer=layer;
+  }catch{} // Drawing the original still works if pixel reads are unavailable.
+ }
+ if(tile.layer)c.drawImage(tile.layer,0,TOP,1000,432*SCALE);
+ else c.drawImage(art,sx,sy,x,y,0,TOP,1000,432*SCALE)
+}
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
  if(window.Atrium?.active(s.g))return window.Atrium.render(c,s,b,clock,dt);
  if(s.g.sea)return window.Tideport.render(c,s,b,clock);
@@ -130,7 +155,7 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
    if(!found){const x=i*1000+500,y=254+Math.sin(clock*4)*4;c.fillStyle='#ffae44';c.beginPath();c.ellipse(x,y,15,11,0,0,7);c.fill();label(c,'••',x,y+3,14);}
    label(c,'0'+(i+1)+'   ›',i*1000+900,323,24,'#cfffff');
   }
- }else c.drawImage(art,(def.cell%2)*art.width/2,Math.floor(def.cell/2)*art.height/def.rows,art.width/2,art.height/def.rows,0,TOP,1000,432*SCALE);
+ }else landscape(c,art,def);
  const queue=[],add=(x,y,fn,h=0)=>{const q=project(x,y,h,s);if(q.x*k+ox<-90||q.x*k+ox>1090||q.y<TOP-60||q.y>620)return;queue.push({depth:project(x,y,0,s).y,draw:()=>fn(q,size(q))});};
  // Stable icons: never hide an unclaimed reward just because another is closer.
  const range=x=>Math.min(...ps.map(p=>Math.abs(p.x-x)));
@@ -158,9 +183,22 @@ function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;br
  }
  for(const [i,p] of ps.entries())add(p.x,p.y,(q,z)=>{b.player(c,p,q,z);label(c,'P'+(i+1),q.x,q.y-68*z,Math.max(9/k,12*z),['#a4fff2','#ffe2a6','#f4beff','#aecfff'][i]);},p.jumpHeight||0);
  queue.sort((a,b)=>a.depth-b.depth);for(const q of queue)q.draw();
- for(const p of [...(g.proj||[]),...(g.shots||[])]){const q=project(p.x,p.y,.9,s),v=project(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01,.9,s);window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:Math.max(2,(p.r||10)*size(q))},clock);}
- for(const f of g.weaponFX||[]){const q=project(f.x,f.y,.9,s);window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*size(q),points:f.points?.map(p=>project(p.x,p.y,.9,s))},clock);}
- for(const p of s.particles||[]){const q=project(p.x,p.y,.5,s);c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,Math.max(1,p.r*size(q)),Math.max(1,p.r*size(q)));}c.globalAlpha=1;
+ // Undo camera magnification for combat art, retaining the stage's HD transform.
+ c.scale(1/k,1/k);
+ const screen=(x,y,h=.9)=>{const q=project(x,y,h,s);return {x:q.x*k,y:q.y*k,z:size(q)*k}};
+ for(const p of [...(g.proj||[]),...(g.shots||[])]){
+  const q=screen(p.x,p.y),v=screen(p.x+(p.vx||1)*.01,p.y+(p.vy||0)*.01);
+  window.FishmanWeaponVisuals?.shot?.(c,{...p,x:q.x,y:q.y,vx:(v.x-q.x)*100,vy:(v.y-q.y)*100,r:(p.r||10)*q.z},clock)
+ }
+ for(const f of g.weaponFX||[]){
+  const q=screen(f.x,f.y);
+  window.FishmanWeaponVisuals?.effect?.(c,{...f,x:q.x,y:q.y,radius:(f.radius||20)*q.z,points:f.points?.map(p=>screen(p.x,p.y))},clock)
+ }
+ for(const p of s.particles||[]){
+  const q=screen(p.x,p.y,.5),r=clamp(p.r*q.z,1,5);
+  c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color||'#afffff';c.fillRect(q.x,q.y,r,r)
+ }
+ c.globalAlpha=1;
  c.restore();
  // Slim bars outside the artwork leave the complete image visible, including the path entrance.
  c.fillStyle='#061d32';c.fillRect(0,0,1000,TOP);c.fillRect(0,620-TOP,1000,TOP);c.font='800 13px system-ui';c.fillStyle='#cdfaff';c.textAlign='left';c.fillText((def.index+1)+' / '+levels.length+' · '+(room?rooms[s.level]+' · '+Object.keys(g.rescued||{}).length+'/4 rescued':def.name).toUpperCase(),15,20);c.textAlign='right';c.fillStyle='#ffe1a0';c.fillText('♥ '+Math.ceil(g.hp||0)+' · '+(Number.isInteger(g.pictureBossApproach)?'BOSS APPROACH':'PART '+((g.wave||0)+1)+' / 2')+' · CHECKPOINT '+(g.checkpointIndex||0)+' / 3',985,20);

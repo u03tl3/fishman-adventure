@@ -56,8 +56,9 @@ function shot(ctx,p,t=0){const hero=p.kind||'fish',weapon=p.weapon||'basic',r=p.
  function line(points,width=2,color=col){ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();}
  function diamond(a,b){ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(0,-b);ctx.lineTo(-a*.6,0);ctx.lineTo(0,b);ctx.closePath();ctx.fill();}
  if(p.kind){
-  ctx.scale(.65,.65);
-  const reach=Math.min(96,42+r*1.65),phase=t*17+(p.age||0)*12;
+  const scale=hero==='gozilla'?.46:hero==='roxy'?.36:.41;
+  ctx.scale(scale,scale);
+  const reach=Math.min(64,29+r*1.25),phase=t*17+(p.age||0)*12;
   ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowBlur=0;
   // Dark contour keeps ion exhaust readable over sunlit water.
   const trail=[[-reach,0],[-r*.9,0],[r,0]];
@@ -70,7 +71,7 @@ function shot(ctx,p,t=0){const hero=p.kind||'fish',weapon=p.weapon||'basic',r=p.
     line([[x,y*(1+u)],[x+7,y*(1+u)]],2.5,j===1?'#fff':col);
    }
   }
-  ctx.shadowBlur=6;
+  ctx.shadowBlur=4;
   if(weapon==='rapid'){
    for(const y of [-5,5]){line([[-36,y],[17,y],[24,0]],6,col);line([[-31,y],[17,y]],2,'#fff');}
   }else if(weapon==='spread'){

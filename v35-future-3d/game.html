@@ -768,12 +768,12 @@ function animation(c,level,t,z){
  c.restore();}
 function paint(c,level,t=0,z=0){const l=Math.min(9,Math.max(0,level||0));c.drawImage(sceneImage(l,z),0,0);animation(c,l,t,z);}
 function paintArena(c,index,t=0){const mode=index===1||index===8?8:index===3?3:4;paint(c,mode,t,index);}
-function initHiDPI(canvas,ctx){let ratio=1;function fit(){const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- // Raise the actual render resolution where phone pixel-density exceeds the 1000 logical pixels.
- const resolution=Math.min(1.4,Math.max(1,dpr*Math.max(0,rect.width)/W));if(Math.abs(resolution-ratio)<.06)return;ratio=resolution;
- const w=Math.max(1000,Math.round(W*ratio)),h=Math.max(620,Math.round(H*ratio));canvas.width=w;canvas.height=h;ctx.setTransform(w/W,0,0,h/H,0,0);
+function initHiDPI(canvas,ctx){let ratio=0;function fit(){const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ // Supersample the logical playfield without changing pointer coordinates.
+ const resolution=Math.min(2.4,Math.max(1.6,1.15*dpr*Math.max(0,rect.width)/W));if(Math.abs(resolution-ratio)<.06)return;ratio=resolution;
+ const w=Math.max(1000,Math.round(W*ratio)),h=Math.max(620,Math.round(H*ratio));canvas.width=w;canvas.height=h;ctx.setTransform(w/W,0,0,h/H,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
  }
- fit();window.addEventListener('resize',fit,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fit,120),{passive:true});window.visualViewport?.addEventListener('resize',fit,{passive:true});return fit;}
+ fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(canvas);window.addEventListener('resize',fit,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(fit,120),{passive:true});window.visualViewport?.addEventListener('resize',fit,{passive:true});return fit;}
 
 // Boss models: distinct multi-layer painted silhouettes, highlights and moving parts.
 function bossEye(c,x,y,r,angry=false){
@@ -2033,12 +2033,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20261231-r45"></script>
-<script src="pictured-worlds.js?build=20261231-r45"></script>
-<script src="atrium.js?build=20261231-r45"></script>
-<script src="harbor.js?build=20261231-r45"></script>
-<script src="picture-paths.js?build=20261231-r45"></script>
-<script src="future-pathways.js?build=20261231-r45"></script>
+<script src="future-armory.js?build=20270101-r46"></script>
+<script src="pictured-worlds.js?build=20270101-r46"></script>
+<script src="atrium.js?build=20270101-r46"></script>
+<script src="harbor.js?build=20270101-r46"></script>
+<script src="picture-paths.js?build=20270101-r46"></script>
+<script src="future-pathways.js?build=20270101-r46"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -2124,7 +2124,7 @@ function initRenderer(){stage=$('.stage-wrap');if(!stage)return false;
  const mobile=matchMedia('(pointer:coarse)').matches;
  renderer=new T.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'default'});shaderFailed=false;
  renderer.debug.onShaderError=()=>{shaderFailed=true;};
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.25:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+ renderer.setPixelRatio(Math.min(mobile?2:2.4,Math.max(1.5,window.devicePixelRatio||1),Math.sqrt(3600000/Math.max(1,stage.clientWidth*stage.clientHeight))));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
  renderer.domElement.id='fishman-3d';renderer.domElement.setAttribute('aria-label','Fishman 3D world. Use movement controls, Z to jump and Space to fire.');stage.append(renderer.domElement);
  world=new T.Scene();camera=new T.PerspectiveCamera(48,1,.1,350);scenery=group(world);dynamic=group(world);effects=group(world);
  world.add(new T.HemisphereLight(0xc8f6ff,0x627878,1.2));const sun=new T.DirectionalLight(0xffeed3,2.6);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});sun.shadow.bias=-.001;world.add(sun);world.add(sun.target);world.userData.sun=sun;
@@ -2281,7 +2281,7 @@ function photonShot(p,hostile=false){
  const hero=p.kind||'fish',col=hostile?0xff447b:({fish:0x11e5ff,kai:0xb66bff,roxy:0xff8a30,humpty:0xffd24b,gozilla:0x4effa9,sub:0x42c8ff}[hero]||0x23eaff);
  const r=group(effects),radius=Math.max(.16,(hostile?(p.r||9):Math.min(p.r||9,35))/32);
  // Keep attack reach and hostile warning sizes unchanged.
- if(!hostile)r.scale.setScalar(.65);
+ if(!hostile)r.scale.setScalar(hero==="gozilla"?.46:hero==="roxy"?.36:.41);
  r.position.set(sx(p.x),.9,sz(p.y));photonHalo(r,col,Math.max(1.3,radius*6));r.rotation.y=Math.atan2(p.vx||p.tx-p.sx||1,(p.vy||p.ty-p.sy||0)*1.3);
  if(hostile){mesh(r,'crystal',col,0,0,0,radius,radius*.65,radius*1.6,true);for(const x of [-1,1])mesh(r,'box',col,x*radius,0,-radius*.8,.045,.045,radius*2,true,.65);return;}
  if(hero==='humpty'){
@@ -2400,7 +2400,7 @@ function updateEntities(s,dt){frame++;const g=s.g;effects.clear();
  for(const f of (g.weaponFX||[]).slice(-45)){
   const color={electric:0xffeaa0,charge:0xbf8dff,homing:0x9bffd7,spread:0xffb565,rapid:0x65e5ff}[f.weapon]||0xaaffef;
   if(f.kind==='beam'&&f.points){for(let j=1;j<f.points.length;j++){const a=f.points[j-1],b=f.points[j],start=new T.Vector3(sx(a.x),1,sz(a.y)),end=new T.Vector3(sx(b.x),1,sz(b.y)),delta=end.clone().sub(start);const m=mesh(effects,'cylinder',color,0,0,0,.045,delta.length(),.045,true);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());}}
-  else if(['shock','pulse','upgrade','impact'].includes(f.kind))effectRing(f.x,f.y,(f.radius||35)*(f.kind==='impact'?.65:1)*(1.2-f.life/f.ttl*.7),color);
+  else if(['shock','pulse','upgrade','impact'].includes(f.kind))effectRing(f.x,f.y,(f.radius||35)*(f.kind==='impact'?.4:f.kind==='shock'?.68:1)*(1.2-f.life/f.ttl*.7),color);
  }
  renderWarnings(s);
  for(const [k,m] of entities){if(m.userData.seen!==frame){if(typeof k==='object'&&k.defeated){m.userData.deathAt??=time;const age=time-m.userData.deathAt;if(age<.45){m.position.y=age*3;m.rotation.z+=dt*8;m.scale.setScalar(Math.max(.02,1-age/.45));continue;}}releaseLabels(m);dynamic.remove(m);entities.delete(k);}}
@@ -3584,9 +3584,28 @@ const RUN_SECTORS=4;
 function worldGate(){const b=gates[level];if(!b)return null;return (g&&g.runLength&&level!==4)?{x:g.runLength-135,y:b.y,type:b.type}:b;}
 // Wider routes and longer checkpoint zones preserve the V16 objective sequence.
 function zoneWidth(){return g?.zoneWidth||W;}
+function patrolLimit(){return nightmare()?5:hardMode?4:3}
+// A V45 save remembers only the old sparse patrol. Keep its defeated enemies
+// absent and add new patrols in the widest remaining gaps just once.
+function expandPatrols(){
+ if(g.patrolVersion===1||!g.enemyBlueprints?.length||g.dungeon||g.sea||g.challenge||g.arena||level===4)return;
+ for(let zone=0;zone<RUN_SECTORS;zone++){
+  const roster=g.enemyBlueprints[zone];if(!roster?.length)continue;
+  const start=zone*zoneWidth();
+  for(let extra=patrolLimit()-roster.length;extra>0;extra--){
+   const gap=x=>Math.min(...roster.map(h=>Math.abs(x-(h.bx??h.x))));
+   const x=[330,510,710,910,1120,1270].map(v=>start+v).sort((a,b)=>gap(b)-gap(a))[0];
+   const i=roster.length,y=g.wave===1?(i%2?70:645):(i%2?225:470);
+   const h=spawnEnemy(hazard(x,y,42,38,1.28+i*.1,zone+i,roster[0].type));
+   if(!h)break;
+   if(g.checkpointState?.hazards)g.checkpointState.hazards.push({...h});
+  }
+ }
+ g.patrolVersion=1
+}
 function spaceFutureStage(party=[],restore=false){
  if(!g||g.stageSpaceVersion===2||g.challenge||g.arena||g.dungeon||!g.runLength)return false;
- const scale=1500/(g.zoneWidth||W),limit=hardMode?2:1;
+ const scale=1500/(g.zoneWidth||W),limit=patrolLimit();
  const thin=list=>{const out=[];for(let zone=0;zone<RUN_SECTORS;zone++){
   const candidates=list.filter(h=>Math.floor((h.bx??h.x)/1500)===zone).sort((a,b)=>Number(!!b.hunter)-Number(!!a.hunter)||Number(!!b.elite)-Number(!!a.elite)||(a.bx??a.x)-(b.bx??b.x));
   const chosen=[];while(chosen.length<limit&&candidates.length){let pick=0;if(chosen.length){let widest=-1;for(let i=0;i<candidates.length;i++){const gap=Math.min(...chosen.map(h=>Math.abs((h.bx??h.x)-(candidates[i].bx??candidates[i].x))));if(gap>widest){widest=gap;pick=i;}}}chosen.push(candidates.splice(pick,1)[0]);}out.push(...chosen);
@@ -3619,6 +3638,19 @@ function makeLongRun(){
  if(hardMode){g.timer*=RUN_SECTORS;g.maxTimer=g.timer;}
  if(level===3&&!hardMode){g.deadline=RUN_SECTORS*80;}
  spaceFutureStage();
+ // Keep patrols clear of the checkpoint entries and spread them across lanes.
+ for(let zone=0;zone<RUN_SECTORS;zone++){
+  const patrol=g.hazards.filter(h=>enemyZone(h.bx)===zone).sort((a,b)=>a.bx-b.bx);
+  patrol.forEach((h,i)=>{
+   h.x=h.bx=zone*zoneWidth()+360+i*880/Math.max(1,patrol.length-1);
+   h.ax=Math.min(h.ax,85);
+   if(!h.hunter){
+    const lanes=g.wave===1?[310,70,460,655,240]:[300,456,236,385,320];
+    h.y=h.by=lanes[(i+zone)%lanes.length];
+   }
+  });
+ }
+ g.patrolVersion=1;
  say('LONG RUN '+(g.wave+1)+'/2 — FOUR CHECKPOINT ZONES! COLLECT '+g.total+' OBJECTIVES.',4);
 }
 function saveRunCheckpoint(){
@@ -5335,7 +5367,7 @@ function resumeExpedition(){
  g=saved.g;const migrated=g.storyRules!=='v16';
  if(migrated){if(level===5)setupSub(g.wave||0);else setupArea(g.wave||0);}
  g.inv=3;g.hp=g.maxHp;g.weaponLevels={...progress.weaponLevels};g.weaponsOwned=[...progress.weaponsOwned];g.weapon=progress.activeWeapon;
- localTeam=saved.party||[];localCount=saved.count||1;if(!migrated)spaceFutureStage(localTeam,true);if(!g.lootLayout)window.FishmanPicturePaths?.spaceLoot?.({g,level,scene});
+ localTeam=saved.party||[];localCount=saved.count||1;if(!migrated){spaceFutureStage(localTeam,true);expandPatrols();}if(!g.lootLayout)window.FishmanPicturePaths?.spaceLoot?.({g,level,scene});
  for(let i=1;i<localCount;i++){if(partyLoadouts[i]&&localTeam[i])Object.assign(localTeam[i],cloneState(partyLoadouts[i]));const p=localTeam[i];if(p){p.inv=3;p.hp=p.maxHp;if(net()?.players?.[i+1]){net().players[i+1].hero=p.hero;net().players[i+1].input.hero=p.hero;}}}
  localWorld=migrated?null:g;localWave=g.wave;localArena=false;scene='playing';if(migrated)localPrepare();hideScreen();say(migrated?'V16 missions restored · current area restarted · heroes and equipment kept':'Checkpoint restored · all players and equipment ready',5);return true;
 }
@@ -5479,15 +5511,19 @@ menu();updateSkillButton();window.FishmanRuntime?.ready();requestAnimationFrame(
  function effect(ctx,e,t=0){
   const life=Math.max(.001,e.ttl||.4),ratio=Math.max(0,Math.min(1,1-(e.life||0)/life));
   ctx.save();ctx.globalAlpha=Math.max(0,1-ratio);
-  const colors=PALETTE[e.weapon]||PALETTE.basic;ctx.shadowColor=colors[1];ctx.shadowBlur=15;
+  const colors=PALETTE[e.weapon]||PALETTE.basic;ctx.shadowColor=colors[1];ctx.shadowBlur=7;
+  if(e.kind!=='beam'&&e.kind!=='upgrade'){
+   const k=e.kind==='shock'?.62:.56;
+   ctx.translate(e.x,e.y);ctx.scale(k,k);ctx.translate(-e.x,-e.y);
+  }
   if(e.kind==='beam'){
    const ps=e.points||[];if(ps.length>1){
     for(let k=0;k<ps.length-1;k++){
      const a=ps[k],b=ps[k+1],dx=b.x-a.x,dy=b.y-a.y;
      const zig=[[a.x,a.y],[a.x+dx*.25-dy*.07,a.y+dy*.25+dx*.07],[a.x+dx*.5+dy*.05,a.y+dy*.5-dx*.05],[a.x+dx*.75-dy*.06,a.y+dy*.75+dx*.06],[b.x,b.y]];
-     path(ctx,zig,colors[2],7*(1-ratio*.5));path(ctx,zig,colors[1],3.5*(1-ratio*.45));path(ctx,zig,colors[0],2.1);
+     path(ctx,zig,colors[2],4.5*(1-ratio*.5));path(ctx,zig,colors[1],3.5*(1-ratio*.45));path(ctx,zig,colors[0],2.1);
     }
-    for(const a of ps.slice(1))disk(ctx,a.x,a.y,7+ratio*8,colors);
+    for(const a of ps.slice(1))disk(ctx,a.x,a.y,4+ratio*4,colors);
    }
   }else if(e.kind==='shock'||e.kind==='pulse'){
    const radius=(e.radius||50)*(.26+ratio*.85);
@@ -5946,6 +5982,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?45"><script src="rider.js?45"></script><script src="bay.js?45"></script><script src="jukebox.js?build=20261231-r45"></script>
+<link rel="stylesheet" href="bay.css?45"><script src="rider.js?45"></script><script src="bay.js?45"></script><script src="jukebox.js?build=20270101-r46"></script>
 </body>
 </html>
