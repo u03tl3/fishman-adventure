@@ -2,7 +2,9 @@
 window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit}){
  const T=window.THREE,{sin,cos,hypot,atan2,PI}=Math,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
  const ui=document.createElement('dialog');ui.id='rider';ui.setAttribute('aria-label','Rider World');
- ui.innerHTML='<main class="rwViews"></main><nav><button data-act="exit">‹ Workshop</button><b>RIDER WORLD</b><button data-act="pause">Pause</button></nav><section class="rwCard"></section>';
+ const fullScreenButton=icon=>'<button type="button" data-fullscreen aria-label="Full screen" aria-pressed="false">'+(icon?
+  '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>':'<span data-fs-label>Full screen</span>')+'</button>';
+ ui.innerHTML='<main class="rwViews"></main><nav><button data-act="exit">‹ Workshop</button><b>RIDER WORLD</b>'+fullScreenButton(true)+'<button data-act="pause">Pause</button></nav><section class="rwCard"></section>';
  document.body.append(ui);ui.showModal();
  const views=ui.querySelector('main'),card=ui.querySelector('section'),world=new T.Scene();
  world.fog=new T.Fog(0xade9ff,110,650);
@@ -1020,7 +1022,8 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    r.hud.textContent='P'+r.id+'  •  '+Math.round(Math.abs(r.speed)*3.6)+' km/h  ⚡'+Math.round(r.boost)+'  ◆ '+r.crystals+'  •  Hits '+r.score;
    r.guide.textContent=r.until>time?r.message:r.cooling?'Recharging boost':r.zone+' · '+Math.round(r.air)+' m';
    r.powerButton.classList.toggle('loaded',!!r.power);
-   r.powerButton.textContent=r.power?'▶ '+r.power:([['Rocket',r.warp],['Blitz',r.blitz],['Shield',r.shield],['Magnet',r.magnet],['Infinity',r.infinity]].find(a=>a[1]>time)?.[0]||'? Box')
+   r.powerButton.textContent=r.power?'▶ '+r.power:([['Rocket',r.warp],['Blitz',r.blitz],['Shield',r.shield],['Magnet',r.magnet],['Infinity',r.infinity]].find(a=>a[1]>time)?.[0]||'? Box');
+   setAbilityLabel(r)
   }
  }
  function scatter(){
@@ -1136,7 +1139,11 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const fire=obj(pod,'cone',0x71ffff,0,0,1,.20,1,.2,true);fire.rotation.x=PI/2;jets.push(fire)
  }
   const pane=document.createElement('div');pane.className='rwPane';views.append(pane);
-  pane.innerHTML='<canvas></canvas><header></header><aside></aside><button class="rwPower" data-key="6" aria-label="Use ability">? Box</button><footer>'+['◀','▶','↑','↓','Boost','Fire','Fly',...(free?['Dive']:[])].map((v,i)=>'<button data-key="'+(i>=6?i+1:i)+'">'+v+'</button>').join('')+'</footer>';
+  const steering=['Left','Right','Up','Down'].map((name,k)=>
+   '<button data-key="'+k+'" aria-label="'+name+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H21M11 4l-8 8 8 8"/></svg></button>').join('');
+  const actions=['Boost','Fire','Fly',...(free?['Dive']:[])].map((v,k)=>
+   '<button data-key="'+(k<2?k+4:k+5)+'">'+v+'</button>').join('');
+  pane.innerHTML='<canvas></canvas><header></header><aside></aside><button class="rwPower" data-key="6" aria-label="Use ability">? Box</button><footer aria-label="P'+id+' race controls"><div class="rwSteer">'+steering+'</div><div class="rwSkills">'+actions+'</div></footer>';
   const canvas=pane.querySelector('canvas'),renderer=parkRenderer(canvas,pane,n),camera=new T.PerspectiveCamera(62,1,.15,820);
   renderer.rider=true;renderer.quality=1;renderer.setPixelRatio(1);
   // Keep the map and live timing crisp even if auto detail lowers the scene resolution.
@@ -1151,6 +1158,11 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   }
   const tuning=rig(stats),pace=tuning.pace;
   return {id,n,rig:tuning,powerButton:pane.querySelector('.rwPower'),body,ship,jets,stats,pane,canvas,camera,renderer,pace,hud:pane.querySelector('header'),guide:pane.querySelector('aside'),s:0,idx:0,lane:(n-(count-1)/2)*4,lift:0,bank:0,hp:6,boost:100,cool:0,hit:0,elapsed:0,score:0,done:false}
+ }
+ function setAbilityLabel(r){
+  // Keep the item visible to gamepad users who hide the touch buttons.
+  const label=r.powerButton.textContent==='? Box'?'':r.powerButton.textContent;
+  if(r.guide.dataset.item!==label)r.guide.dataset.item=label
  }
  function removeShot(i){world.remove(shots[i].g);shots.splice(i,1)}
  function start(){
@@ -1648,6 +1660,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    const active=[['Rocket',r.warp],['Infinity',r.infinity],['Slowed',r.shield>time?0:r.slow],['Blitz',r.blitz],['Magnet',r.magnet],['Shield',r.shield]].find(v=>v[1]>time);
    r.powerButton.classList.toggle('loaded',!!r.power);
    r.powerButton.textContent=r.power?'▶ '+r.power:active?active[0]+' '+Math.ceil(active[1]-time):'? Box';
+   setAbilityLabel(r);
    const compact=r.pane.clientWidth<490;
    const zone=compact?'':regions[Math.min(8,Math.floor(idx/5))]+'  ·  ';
    r.hud.textContent='P'+r.id+'  ·  '+(trial?'':rank(r)+'/8  ·  ')+zone+idx+'/45  '+(trial?'':'♥'+r.hp+'  ')+'⚡'+Math.round(r.boost)+(compact?'':'  ·  '+r.kmh+' km/h');
@@ -1669,7 +1682,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const starsHint='<p class="rwTasks">★ Finish in the top 3 &nbsp; ★ Hit 5 pads &nbsp; ★ Take 2 shortcuts</p>';
   const switcher='<div class="rwModes">'+button('battle','Battle Race')+button('trial','Time Trial')+'</div>';
   const grid='<div class="rwLands">'+lands.map((name,i)=>button('land-'+i,name)).join('')+'</div>';
-  const detail=button('controllers','Controllers')+button('quality','Resolution · '+['Eco','HD','1080p','4K UHD','Auto','1440p QHD'][quality]+' ↻');
+  const detail=button('controllers','Controllers')+'<button type="button" data-pad-options>Touch controls</button>'+fullScreenButton(false)+button('quality','Resolution · '+['Eco','HD','1080p','4K UHD','Auto','1440p QHD'][quality]+' ↻');
   const actual=pause&&riders.length?'<p class="rwTips">'+riders.map(r=>'P'+r.id+' · '+(r.renderer.gpu?.domElement||r.canvas).width+' × '+(r.renderer.gpu?.domElement||r.canvas).height).join(' &nbsp; ')+'</p>':'';
   const actions=button('fly',pause?'Resume':ready?(free?'Free drive':trial?'Start trial':'Launch'):'Race again')+(pause&&!free?button('restart','Restart'):'')+button(ready?'exit':'lobby',ready?'Workshop':'Riders & lands');
   card.innerHTML='<small>'+lands[land].toUpperCase()+' · '+heading+'</small><h2>'+(ready?'Rider World':pause?(free?'Test paused':'Race paused'):trial?'Trial complete!':'Circuit complete!')+'</h2>'+
@@ -1761,7 +1774,9 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  }
  function loop(now){
   const input=window.FishmanGamepad;
-  if(input?.isOpen()){last=now;frame=requestAnimationFrame(loop);return}
+  if(input?.isOpen()||document.getElementById?.('touchPrefs')?.open){
+   prev=[];last=now;frame=requestAnimationFrame(loop);return
+  }
   const all=input?.playSeats()||[],ids=seats(),pads=ids.map(id=>all[id-1]||null);
   const old=prev;
   prev=pads.map(p=>p&&({index:p.index,id:p.id,down:p.buttons.map(b=>b.pressed)}));
@@ -1797,6 +1812,12 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   }
   frame=requestAnimationFrame(loop)
  }
- menu('ready');start();on(window,'resize',()=>{resize();render()});
+ menu('ready');start();
+ // Fit the actual drawing area, including mobile toolbar and fullscreen changes.
+ const fitViews=()=>{if(!closed){resize();render()}};
+ if(window.ResizeObserver){
+  const watcher=new ResizeObserver(fitViews);watcher.observe(views);
+  events.signal.addEventListener('abort',()=>watcher.disconnect(),{once:true})
+ }else on(window,'resize',fitViews);
  frame=requestAnimationFrame(loop);return {close}
 };

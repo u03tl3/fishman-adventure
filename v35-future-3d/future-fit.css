@@ -1,58 +1,376 @@
-/* Preserve the v16 twin sticks and 2-by-2 multiplayer board; reserve their space first. */
-html.future-v35,html.future-v35 body{height:100%;min-height:100%;overflow-x:hidden;background:#061b34}
-html.future-v35 .under{display:none!important}
-html.future-v35 .head .brand{min-width:145px}
-html.future-v35 .head .brand small{font-size:9px;letter-spacing:.07em}
-html.future-v35 .top-actions{gap:5px;align-items:center}
-html.future-v35 .tiny-button{padding:7px 10px;font-size:12px}
-html.future-v35 #expedition-tools{width:auto;gap:4px}
-html.future-v35 #safePlayLink{font-size:9px;padding:5px}
-html.future-v35 #graphics-compatibility{font-size:9px}
-html.future-v35[data-controller-fit=stack] .shell{display:flex!important;flex-direction:column!important;width:100%!important;max-width:1130px!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:8px 12px!important;gap:7px!important;overflow:visible!important}
-html.future-v35[data-controller-fit=stack] .head{position:relative!important;inset:auto!important;margin:0!important;min-height:36px!important;flex:none!important;pointer-events:auto!important}
-html.future-v35[data-controller-fit=stack] .stage-wrap{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;grid-area:auto!important;flex:none!important;width:min(100%,1080px)!important;height:var(--fit-stage,44dvh)!important;min-height:0!important;max-height:none!important;margin:0 auto!important;box-shadow:0 6px 24px #020e24!important}
-html.future-v35[data-controller-fit=stack] .stage-wrap canvas{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;aspect-ratio:auto!important}
-html.future-v35[data-controller-fit=stack]:not(.local-coop) #touchControl{display:flex!important;position:relative!important;flex:none!important;margin:0!important;padding:9px 22px!important;width:100%!important;align-items:center!important;min-height:0!important;gap:12px!important}
-html.future-v35[data-controller-fit=stack]:not(.local-coop) #touchControl .touch-right{display:flex!important;position:relative!important;flex-direction:row!important;gap:14px!important;padding:0!important}
-html.future-v35[data-controller-fit=stack]:not(.local-coop) .action-pair{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:7px!important}
-html.future-v35[data-controller-fit=stack]:not(.local-coop) .touch-right .joy-button{min-width:0!important;min-height:0!important}
-html.future-v35 .stick-base{border-color:#9aefff!important;box-shadow:0 0 0 3px #153d56,0 0 15px #25e2e133,inset 0 0 16px #041128!important;background:radial-gradient(circle at 35% 25%,#24647d,#102b49 70%)!important}
-html.future-v35 .stick-knob{border-color:#b9ffef!important;background:radial-gradient(circle at 32% 22%,#b4fff5,#34c6cb 48%,#184665 75%)!important}
-html.future-v35 .aim-stick{border-color:#ffdc88!important}
-html.future-v35 .aim-stick .stick-knob{border-color:#ffe8b5!important;background:radial-gradient(circle at 30% 20%,#fff2bf,#d7aa58 52%,#624c39)!important}
-html.future-v35 #localControllerBoard .local-pad{background:linear-gradient(125deg,#174661,#081e36)!important;box-shadow:inset 0 1px 0 #b8ffff44,0 0 12px #42c7e922!important}
-html.future-v35 .joy-button,html.future-v35 .pad-button{opacity:1!important}
-html.future-v35 .joy-button.cooling{filter:saturate(.6);opacity:.85!important}
-html.future-v35 .pad-loadout{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.future-v35 .world3d-tools{max-width:160px}.world3d-player small{overflow-wrap:anywhere}
-#shop-armory{margin:12px 0;border-block:1px solid #477b9a;padding:12px 0}.armory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.armory-card{display:flex;flex-direction:column;gap:4px!important;text-align:left;overflow:hidden;background:linear-gradient(#1b3c58,#0a1c33)!important}.armory-card[aria-pressed=true]{border:2px solid #83fff2!important;box-shadow:0 0 14px #4cdacb33}.armory-card .weapon-art{display:block;width:100%;aspect-ratio:3/2;background-image:url('assets/photon-armory.png');background-size:300% 200%;background-repeat:no-repeat}.armory-card strong{font-size:11px}.armory-card small{font-size:9px;color:#a8e4f2}.armory-card:disabled{opacity:.55!important}
-@media(max-width:760px){html.future-v35 .brand{display:none!important}html.future-v35 .head{justify-content:center!important}html.future-v35 .top-actions{justify-content:center!important;width:100%}html.future-v35 #expedition-tools{justify-content:center!important}html.future-v35[data-controller-fit=stack] .shell{padding:5px!important;gap:5px!important}html.future-v35 .tiny-button{font-size:10px;padding:6px 7px}html.future-v35 #graphics-compatibility{display:none}html.future-v35[data-controller-fit=stack]:not(.local-coop) #touchControl{padding:9px!important;gap:6px!important}.armory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){html.future-v35[data-controller-fit=stack]:not(.local-coop) .stick-caption{display:none!important}html.future-v35[data-controller-fit=stack]:not(.local-coop) #joystick{width:94px!important;height:94px!important}html.future-v35[data-controller-fit=stack]:not(.local-coop) #aimStick{width:82px!important;height:82px!important}html.future-v35[data-controller-fit=stack]:not(.local-coop) .touch-right .joy-button{width:39px!important;height:39px!important}html.future-v35[data-controller-fit=stack]:not(.local-coop) #touchControl .touch-right{gap:10px!important}}
-@media(orientation:landscape) and (max-height:540px){
- html.future-v35 .tiny-button{padding:4px 6px;font-size:9px}html.future-v35 #expedition-tools button,html.future-v35 #expedition-tools select{padding:3px;font-size:9px}html.future-v35 #safePlayLink{font-size:8px;padding:3px}html.future-v35 .brand,html.future-v35 #graphics-compatibility{display:none!important}
- html.future-v35[data-controller-fit=stack] .shell{padding:3px 6px!important;gap:3px!important}html.future-v35[data-controller-fit=stack] .head{min-height:26px!important}
- html.future-v35.local-coop #localControllerBoard{gap:3px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html.future-v35 #localControllerBoard .local-pad{padding:2px 4px 3px!important}
- html.future-v35 #localControllerBoard .pad-heading{min-height:15px!important;margin-bottom:1px!important;font-size:9px!important}
- html.future-v35 #localControllerBoard .pad-heading select{padding:1px!important;font-size:9px!important;height:18px!important}
- html.future-v35 #localControllerBoard .pad-player-name{font-size:9px!important}
- html.future-v35 #localControllerBoard .pad-loadout{font-size:8px!important;line-height:1!important;margin:0 0 2px!important;padding:1px!important}
- html.future-v35 #localControllerBoard .pad-ability,html.future-v35 #localControllerBoard .pad-caption{display:none!important}
- html.future-v35 #localControllerBoard .stick-base{width:47px!important;height:47px!important;min-width:47px!important;min-height:47px!important}
- html.future-v35 #localControllerBoard .pad-button,html.future-v35 #localControllerBoard .touch-right .joy-button{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}
- html.future-v35 #localControllerBoard .pad-buttons,html.future-v35 #localControllerBoard .action-pair{max-width:58px!important;gap:2px!important}
- html.future-v35 #localControllerBoard .pad-button span,html.future-v35 #localControllerBoard .button-letter{font-size:13px!important}
- html.future-v35 #localControllerBoard .pad-button small,html.future-v35 #localControllerBoard .button-name{font-size:6px!important}
- html.future-v35 .overlay{padding:7px!important}.screen h1{font-size:28px!important;margin:6px!important}.screen p{font-size:11px!important;line-height:1.3!important;margin-bottom:6px!important}.screen .tag{font-size:8px}.screen .primary,.screen .secondary{padding:8px 12px;font-size:11px}.screen .chapterpick{min-height:36px!important}
+/* V56: size the world to the screen. Chrome and controls float above it. */
+html.future-v35{
+ --pad-opacity:.7;
+ --edge-l:env(safe-area-inset-left,0px);--edge-r:env(safe-area-inset-right,0px);
+ --edge-t:env(safe-area-inset-top,0px);--edge-b:env(safe-area-inset-bottom,0px);
+ --edge:clamp(7px,1.5vmin,18px);
+ --stick:clamp(74px,min(22vw,22vh),148px);--key:clamp(39px,min(11vw,10vh),68px);
+ --gap:clamp(5px,1.1vmin,10px);--bar:clamp(36px,5.6vh,44px);
 }
-html.future-v35[data-controller-fit=rails] .shell{height:var(--fishman-viewport-height,100dvh)!important;padding-top:48px!important;padding-bottom:5px!important}
-html.future-v35[data-controller-fit=rails] .head{top:3px!important;left:4px!important;right:4px!important}
-html.future-v35[data-controller-fit=rails] .stage-wrap{max-height:calc(var(--fishman-viewport-height,100dvh) - 60px)!important}
-html.future-v35[data-controller-fit=rails] #touchControl .action-pair{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:4px!important}
-html.future-v35[data-controller-fit=rails] #touchControl .touch-right{gap:5px!important}
-
-/* Attack roles stay readable without changing the v16 panel arrangement. */
-.pad-attack-style{font:800 9px/1.2 system-ui;color:#b9ffef;letter-spacing:.04em;text-align:center;margin:0 0 3px;white-space:nowrap}
+html.future-v35,html.future-v35 body,html.future-v35 .shell,html.future-v35 .stage-wrap{
+ margin:0!important;padding:0!important;min-height:0!important;min-width:0!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ overflow:hidden!important;overscroll-behavior:none!important
+}
+html.future-v35 .shell,html.future-v35 .stage-wrap{
+ position:absolute!important;inset:0!important;display:block!important;aspect-ratio:auto!important;
+ box-shadow:none!important;border:0!important;border-radius:0!important
+}
+html.future-v35 .shell{position:fixed!important;height:100dvh!important}
+html.future-v35 .stage-wrap{background:radial-gradient(ellipse at 50% 40%,#236484,#071b37 82%)}
+html.future-v35 .stage-wrap :is(#fishman-3d,#game){
+ position:absolute!important;inset:0!important;margin:auto!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:fill!important;touch-action:none
+}
+/* The fixed 1000 x 620 illustrated levels keep every HUD corner and hit target.
+   Bound aspect changes on phones in portrait and exceptionally wide screens. */
+html.future-v35.is-playing .stage-wrap #game{
+ max-width:192vh!important;max-width:192dvh!important;max-height:76vw!important
+}
+html.future-v35 .stage-wrap #fishman-3d[hidden],html.future-v35 .head .brand,html.future-v35 .under,
+html.future-v35 #heroSwitch{display:none!important}
+html.future-v35 .stage-wrap #overlay{
+ padding:calc(var(--bar) + var(--edge-t) + var(--edge) * 2) calc(var(--edge-r) + var(--edge)) calc(var(--edge-b) + var(--edge)) calc(var(--edge-l) + var(--edge))!important
+}
+html.future-v35 #screen{
+ width:min(1040px,100%);max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;
+ touch-action:pan-y;padding:4px 8px 12px;scrollbar-color:#7ddfe985 transparent
+}
+html.future-v35 #screen .picture-level-select{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:770px){html.future-v35 #screen .picture-level-select{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+@media(max-height:500px){html.future-v35 #screen h1{font-size:30px;margin:6px auto}}
+/* Compact in-game toolbar. Move it below the painted HUD in landscape. */
+html.future-v35 .shell .head{
+ position:fixed!important;z-index:15!important;top:calc(var(--edge-t) + var(--edge))!important;
+ left:auto!important;right:calc(var(--edge-r) + var(--edge))!important;bottom:auto!important;
+ display:block!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+ background:none!important;pointer-events:none!important
+}
+@media(min-aspect-ratio:1/1){
+ html.future-v35.is-playing .shell .head{top:max(calc(var(--edge-t) + 6px),18vh)!important}
+}
+#displayBar{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+#displayBar button,#gameTools :is(button,a,select){
+ pointer-events:auto;min-width:0;margin:0;gap:7px;line-height:1.15;touch-action:manipulation;
+ font:750 13px/1.1 system-ui,sans-serif;letter-spacing:0;border-radius:14px;padding:10px 13px;
+ background:#072042b8;color:#f5feff;border:1px solid #acf8ff87;box-shadow:0 2px 6px #0515283d;
+ text-shadow:0 1px 3px #031931;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent
+}
+#displayBar button,#gameTools button[data-pad-options]{display:flex;align-items:center;justify-content:center}
+#displayBar button{height:var(--bar);backdrop-filter:blur(8px)}
+#displayBar button[data-fullscreen]{color:#98fff1}
+#displayBar [data-fullscreen]:not([aria-pressed=true]) path+path,
+#displayBar [data-fullscreen][aria-pressed=true] path:first-child{display:none}
+#displayBar button:is(:hover,:focus-visible,[aria-expanded=true]),#gameTools button:hover{background:#105172ed;border-color:#94fff5}
+html.is-playing #displayBar button{padding:0;width:var(--bar);background:#0518329c;border-radius:45%}
+html.is-playing #displayBar button span{display:none}
+html.is-playing #displayBar button:is(:hover,:focus-visible,[aria-expanded=true]){background:#103660ef}
+html:not(.is-playing) #displayBar #menuBtn svg{display:none}
+@media(max-width:460px){#displayBar button{padding-inline:10px;font-size:12px}#toolsToggle span{display:none}}
+html.future-v35 .head #gameTools{
+ pointer-events:auto!important;position:absolute;top:calc(100% + 7px);right:0;
+ width:min(370px,calc(100vw - var(--edge-l) - var(--edge-r) - 2 * var(--edge)));
+ max-height:calc(74dvh - var(--bar) - var(--edge-b) - var(--edge-t));max-width:none;
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ padding:13px;border-radius:19px;border:1px solid #9af9ff8a;box-shadow:0 9px 35px #00112c69;
+ background:#041b36ed;backdrop-filter:blur(10px);display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap
+}
+html.future-v35 .head #gameTools[hidden],#gameTools [hidden]{display:none!important}
+#gameTools button[data-pad-options]{color:#95fff1;border-color:#95fff19e;background:#0c485a}
+#gameTools #expedition-tools{justify-content:flex-start;padding:8px 0;border-block:1px solid #8ccdd646}
+#gameTools #graphics-compatibility{font-size:11px;color:#90b3ca}
+#gameTools #safePlayLink{font-size:11px}
+#gameTools #checkpoint-workshop.ready{color:#08254a;background:#ffe08c;text-shadow:none}
+#touchPrefs{
+ width:min(350px,94vw);max-height:92dvh;margin:auto;overflow:auto;overscroll-behavior:contain;
+ background:linear-gradient(145deg,#10466a,#061936 80%);padding:22px;border:1px solid #80eeff98;border-radius:24px;
+ color:#f0ffff;box-shadow:0 18px 70px #00092780;font:650 15px/1.4 system-ui
+}
+#touchPrefs::backdrop{background:#010f2440}
+#touchPrefs h2,#touchPrefs label,#touchPrefs footer{display:flex;align-items:center;gap:10px}
+#touchPrefs h2{margin:0 0 18px;font-size:21px;color:#a6fff4}
+#touchPrefs input{accent-color:#66ffe0;margin:0;cursor:pointer}
+#touchPrefs input[type=checkbox]{width:20px;height:20px}
+#touchPrefs .padLevel{margin:17px 0 5px;justify-content:space-between}
+#padOpacity{width:100%;height:28px;touch-action:none}
+#padStrength{font-variant-numeric:tabular-nums;color:#ffdc76}
+#touchPrefs footer{justify-content:space-between}
+#touchPrefs button{background:#063050;color:white;border:1px solid #b0faff80;font-size:14px;border-radius:13px;padding:11px 20px}
+#touchPrefs #padDone{background:#8cfff2;color:#041d35;font-weight:850}
+#touchPrefs .padSample{background:linear-gradient(120deg,#18638f,#56b9b8,#3283b9);border-radius:16px;margin:10px auto 18px;display:flex;gap:10px;justify-content:center;padding:8px}
+#touchPrefs .padSample i{font:900 20px/1 system-ui;display:grid;place-items:center;width:44px;height:44px;opacity:var(--pad-opacity);background:#00334aa3;border:2px solid #bbfffa;border-radius:50%;text-shadow:0 1px 3px #001531}
+#touchPrefs .padSample i+i{background:#8c5100a1;border-color:#ffe28c}
+html.pads-hidden #touchPrefs .padSample i{visibility:hidden}
+#displayNotice{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;width:min(400px,90vw);border:1px solid #b0faff80;border-radius:18px;pointer-events:none;background:#071b39f5;padding:16px;color:#fff;text-align:center;font:700 15px/1.4 system-ui}
+@media(max-height:420px){#touchPrefs{padding:12px 18px}#touchPrefs h2,#touchPrefs .padLevel,#touchPrefs .padSample{margin:5px 0}}
+/* Transparent wrappers do not catch taps intended for the game. */
+html.future-v35:not(.local-coop) .shell #touchControl,html.future-v35.local-coop #localControllerBoard{
+ position:fixed!important;inset:auto!important;z-index:10!important;
+ left:calc(var(--edge-l) + 2.4vw)!important;right:calc(var(--edge-r) + 2.4vw)!important;
+ bottom:calc(var(--edge-b) + clamp(14px,6.6vh,72px))!important;
+ width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;
+ padding:0!important;margin:0!important;box-shadow:none!important;background:none!important;
+ border:0!important;overflow:visible!important;pointer-events:none!important;user-select:none
+}
+html.future-v35:not(.local-coop) .shell #touchControl{
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:2px!important
+}
+html.future-v35 #touchControl :is(.stick-unit,.touch-right){
+ position:static!important;display:flex!important;align-items:center!important;align-self:center!important;
+ flex-direction:row!important;padding:0!important;margin:0!important;gap:var(--gap)!important;pointer-events:none
+}
+html.future-v35 #touchControl .stick-caption,html.future-v35 #localControllerBoard .pad-caption{display:none!important}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.action-pair,.pad-buttons){
+ display:grid!important;grid-template-columns:repeat(2,var(--key))!important;gap:var(--gap)!important;
+ width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;pointer-events:none
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.stick-base,.joy-button,.pad-button){
+ --accent:#9ffff4;--glass:#02355185;
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;flex:none!important;flex-direction:column!important;
+ touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+ margin:0!important;padding:0!important;gap:0!important;border-radius:50%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ width:var(--key)!important;height:var(--key)!important;opacity:var(--pad-opacity)!important;
+ background:var(--glass)!important;border:2px solid var(--accent)!important;
+ box-shadow:0 2px 6px #00133152,inset 0 0 12px #cdfbff36!important;
+ color:#fff!important;text-shadow:0 1px 3px #00152f,0 1px 4px #00152f;transition:opacity 85ms ease
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) .stick-base{
+ width:var(--stick)!important;height:var(--stick)!important;
+ background:radial-gradient(circle,#06204431 41%,#03274a87 78%)!important
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.aim-stick,.action,.pad-attack){--accent:#ffe69a;--glass:#a4550099}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.skill-action,.pad-skill){--accent:#ffbef6;--glass:#7724728f}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.weapon-action,.pad-weapon){--accent:#c5ccff;--glass:#372a8294}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.stick-base,.joy-button,.pad-button):is(:active,.active,.down){
+ opacity:1!important;box-shadow:0 0 12px #0e233999,inset 0 0 22px var(--accent)!important;border-color:white!important
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) .stick-knob{
+ width:49%!important;height:49%!important;border:2px solid var(--accent)!important;
+ background:var(--glass)!important;box-shadow:inset 0 0 10px #e6ffff55,0 2px 7px #00123260!important
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) .stick-grip{
+ width:62%;height:62%;border:1px solid var(--accent);opacity:.48;background:none
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) .stick-arrows{
+ inset:6%!important;opacity:.95;color:var(--accent);font-size:clamp(7px,calc(var(--stick) * .095),14px)
+}
+html.future-v35 #touchControl .aim-mark{position:absolute;top:auto;bottom:5%;font-size:clamp(7px,1.1vmin,10px);color:#fff3cb;text-shadow:0 1px 3px black;background:none}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.joy-button .button-letter,.pad-button span){
+ font:900 calc(var(--key) * .4)/1 system-ui!important;pointer-events:none
+}
+html.future-v35 :is(#touchControl,#localControllerBoard) :is(.joy-button .button-name,.pad-button small){
+ max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+ font:850 clamp(6px,calc(var(--key) * .17),10px)/1.2 system-ui!important
+}
+/* Each local player keeps both sticks, four actions and a hero picker. */
+html.future-v35.local-coop #localControllerBoard{
+ --gap:clamp(2px,.58vmin,6px);
+ --stick:clamp(36px,min(12.5vw,14vh),102px);
+ --key:clamp(27px,min(8.7vw,7.3vh),51px);
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:calc(var(--gap) * 2)!important;align-items:end;justify-items:start;
+ left:calc(var(--edge-l) + var(--edge))!important;right:calc(var(--edge-r) + var(--edge))!important
+}
+html.future-v35.local-coop #localControllerBoard .local-pad{
+ width:max-content;max-width:100%;margin:0!important;padding:0!important;min-width:0!important;
+ background:none!important;box-shadow:none!important;border:0!important;
+ display:flex;flex-direction:column;align-items:stretch;pointer-events:none
+}
+html.future-v35.local-coop #localControllerBoard .local-pad:nth-child(even){justify-self:end}
+html.future-v35.local-coop #localControllerBoard .pad-heading{
+ min-height:0;margin:0 0 3px;padding:2px 3px 2px 8px;gap:4px;
+ background:#032040a6;border-radius:12px;border:1px solid var(--pad-color);
+ font-size:clamp(9px,1.35vmin,13px);line-height:1;text-shadow:0 1px 3px #011627;opacity:var(--pad-opacity)
+}
+html.future-v35.local-coop #localControllerBoard .pad-heading:focus-within{opacity:1}
+html.future-v35.local-coop #localControllerBoard .pad-player-name{
+ text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:inherit
+}
+html.future-v35.local-coop #localControllerBoard .pad-heading select{
+ width:45%;box-sizing:border-box;font:inherit;color:white;border:0;border-radius:11px;
+ padding:3px;pointer-events:auto;background:#062544af;cursor:pointer
+}
+html.future-v35.local-coop #localControllerBoard :is(.pad-loadout,.pad-ability,.pad-attack-style){
+ margin:0 auto 2px;font:800 10px/1.1 system-ui;max-width:100%;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#041e3980;
+ border:0;border-radius:10px;padding:2px 6px;text-shadow:0 1px 2px #032340;opacity:var(--pad-opacity)
+}
+html.future-v35.local-coop #localControllerBoard .pad-attack-style{display:none}
+html.future-v35.local-coop #localControllerBoard :is(.pad-controls,#touchControl),
+html.future-v35.local-coop #localControllerBoard #touchControl .touch-right{
+ display:flex!important;justify-content:space-between!important;gap:var(--gap)!important;
+ min-width:0;align-items:center;pointer-events:none
+}
+html.future-v35.local-coop #localControllerBoard #touchControl{position:static!important;flex:none!important}
+html.future-v35.local-coop #localControllerBoard #touchControl .touch-right .joy-button{
+ width:var(--key)!important;height:var(--key)!important;min-width:0!important;min-height:0!important
+}
+@media(max-height:650px),(max-width:720px){
+ html.future-v35.local-coop #localControllerBoard :is(.pad-ability,.pad-loadout){display:none}
+ html.future-v35.local-coop #localControllerBoard .pad-heading{font-size:10px;margin-bottom:2px;padding:1px 2px 1px 5px}
+}
+@media(max-width:420px){
+ html.future-v35.local-coop #localControllerBoard{--gap:2px;--key:8.6vw;--stick:12.5vw}
+ html.future-v35.local-coop #localControllerBoard .pad-heading{font-size:9px}
+}
+@media(min-width:710px) and (max-height:600px){
+ html.future-v35.local-coop #localControllerBoard:has(.p3){
+  --gap:2px;--key:clamp(26px,min(3.9vw,7.5vh),43px);
+  --stick:clamp(39px,min(6.7vw,14vh),82px);
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-items:center
+ }
+ html.future-v35.local-coop #localControllerBoard:has(.p4){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html.future-v35.local-coop #localControllerBoard:has(.p3) .local-pad{justify-self:center}
+}
+@media(min-width:1100px){
+ html.future-v35.local-coop #localControllerBoard:has(.p3){
+  --stick:clamp(80px,min(8vw,11vh),108px);--key:clamp(39px,min(4.05vw,6vh),52px)
+ }
+}
+html.future-v35:is(:not(.is-playing),.pads-hidden,.in-workshop) .shell #touchControl,
+html.future-v35:is(:not(.is-playing),.pads-hidden,.in-workshop) .shell #localControllerBoard,
+html.future-v35.pads-hidden .world3d-jumps,html.future-v35.in-workshop .shell .head{display:none!important}
+/* Keep the WebGL objective and jump buttons clear of the sticks. */
+html.future-v35 .world3d-tools{max-width:160px}
+html.future-v35 .world3d-player small{overflow-wrap:anywhere}
+html.future-v35 .world3d-top{top:calc(var(--edge-t) + var(--edge));left:calc(var(--edge-l) + var(--edge));right:calc(var(--edge-r) + var(--edge))}
+html.future-v35 .world3d-bottom{
+ left:calc(var(--edge-l) + var(--edge));right:calc(var(--edge-r) + var(--edge));
+ bottom:calc(var(--edge-b) + 4px);justify-content:center;align-items:center;gap:6px
+}
+html.future-v35 .world3d-objective{font-size:clamp(9px,1.45vh,14px);padding:4px 10px;line-height:1.15;flex:0 1 auto}
+html.future-v35 .world3d-objective small{display:none}
+html.future-v35 .world3d-jumps{max-width:46%;flex:0 0 auto;gap:2px}
+html.future-v35 .world3d-jumps button{width:auto;padding:5px;font-size:clamp(9px,1.4vh,14px);opacity:var(--pad-opacity)}
+html.future-v35 .world3d-jumps button:active{opacity:1}
+@media(orientation:portrait){
+ html.future-v35 .world3d-top{top:calc(var(--edge-t) + var(--bar) + 2 * var(--edge))}
+}
+@media(max-height:540px){
+ html.future-v35 .world3d-tools{max-width:110px}
+ html.future-v35 .world3d-tools button{font-size:10px;padding:4px}
+ html.future-v35 .world3d-objective{padding:3px 6px}
+ html.future-v35 .world3d-jumps button{padding:3px 4px}
+}
+@media(max-width:760px){.armory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#shop-armory{margin:12px 0;border-block:1px solid #477b9a;padding:12px 0}.armory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.armory-card{display:flex;flex-direction:column;gap:4px!important;text-align:left;overflow:hidden;background:linear-gradient(#1b3c58,#0a1c33)!important}.armory-card[aria-pressed=true]{border:2px solid #83fff2!important;box-shadow:0 0 14px #4cdacb33}.armory-card .weapon-art{display:block;width:100%;aspect-ratio:3/2;background-image:url('assets/photon-armory.png');background-size:300% 200%;background-repeat:no-repeat}.armory-card strong{font-size:11px}.armory-card small{font-size:9px;color:#a8e4f2}.armory-card:disabled{opacity:.55!important}
 #hero-attack-style{color:#b9ffef;font:800 9px system-ui;border:1px solid #477f96;border-radius:6px;padding:4px 6px;white-space:nowrap}
 html.local-coop #hero-attack-style{display:none}
-@media(orientation:landscape) and (max-height:540px){.pad-attack-style{font-size:8px;margin-bottom:1px}#hero-attack-style{font-size:8px;padding:2px 3px}}
+@media(max-width:760px){.armory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Rider World stays edge-to-edge. Only the controls inset around a camera cutout. */
+#rider{
+ --rw-left:env(safe-area-inset-left,0px);--rw-right:env(safe-area-inset-right,0px);
+ --rw-top:env(safe-area-inset-top,0px);--rw-bottom:env(safe-area-inset-bottom,0px);
+ --rw-rail:clamp(32px,5dvh,42px);--rw-inset:clamp(5px,1.2dvh,14px);
+ width:100%;height:100%;height:100dvh
+}
+#rider.flying .rwViews{inset:0}
+#rider .rwCard{
+ width:min(590px,94vw,calc(100vw - 2 * max(var(--rw-left),var(--rw-right)) - 12px));
+ max-height:min(94dvh,calc(100dvh - 2 * max(var(--rw-top),var(--rw-bottom)) - 8px))
+}
+#rider.flying nav{
+ z-index:2;pointer-events:none;background:transparent;
+ inset:calc(var(--rw-top) + var(--rw-inset)) calc(var(--rw-right) + var(--rw-inset)) auto calc(var(--rw-left) + var(--rw-inset));
+ height:var(--rw-rail);gap:6px;letter-spacing:normal
+}
+#rider.flying nav b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#rider.flying nav button{
+ pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;
+ height:100%;padding:0 12px;background:#04163693;color:white;border:1px solid #b0faff90;
+ border-radius:14px;text-shadow:0 1px 3px #000927;box-shadow:0 2px 6px #00082521
+}
+#rider.flying nav button[data-act=exit]{margin-right:auto}
+#rider.flying nav button[data-fullscreen]{width:var(--rw-rail);padding:0;min-width:34px}
+#rider.flying nav button:active{background:#176596cd}
+#rider nav [data-fullscreen]:not([aria-pressed=true]) path+path,
+#rider nav [data-fullscreen][aria-pressed=true] path:first-child{display:none}
+#rider .rwPane{--rw-top-pad:var(--rw-top);--rw-nav-pad:calc(var(--rw-rail) + var(--rw-inset) + 2px)}
+#rider .rwViews:is([data-count="3"],[data-count="4"]) .rwPane:nth-child(-n+2){--rw-bottom:0px}
+#rider .rwViews:is([data-count="3"],[data-count="4"]) .rwPane:nth-child(n+3){--rw-top-pad:0px;--rw-nav-pad:0px}
+#rider .rwViews:is([data-count="3"],[data-count="4"]) .rwPane:first-child,
+#rider .rwViews[data-count="4"] .rwPane:nth-child(3){--rw-right:0px}
+#rider .rwViews:is([data-count="3"],[data-count="4"]) .rwPane:nth-child(even){--rw-left:0px}
+@media not all and (max-aspect-ratio:6/5){
+ #rider .rwViews[data-count="2"] .rwPane:first-child{--rw-right:0px}
+ #rider .rwViews[data-count="2"] .rwPane:last-child{--rw-left:0px}
+}
+@media(max-aspect-ratio:6/5){
+ #rider .rwViews[data-count="2"] .rwPane:first-child{--rw-bottom:0px}
+ #rider .rwViews[data-count="2"] .rwPane:last-child{--rw-top-pad:0px;--rw-nav-pad:0px}
+}
+#rider .rwPane :is(header,aside){
+ pointer-events:none;--rw-line:clamp(9px,min(4cqw,5.3cqh),17px);
+ --rw-base:calc(var(--rw-top-pad) + var(--rw-nav-pad) + clamp(4px,1.4cqh,14px));
+ top:var(--rw-base);font-size:var(--rw-line);line-height:1.28;
+ max-width:calc(100% - var(--rw-left) - var(--rw-right) - 8px);
+ left:calc((100% + var(--rw-left) - var(--rw-right)) / 2);
+ background:#041536a1;text-shadow:0 1px 3px #001531
+}
+#rider .rwPane aside{top:calc(var(--rw-base) + 1.8em + 3px)}
+#rider .rwPane.hit header{background:#c61441d9}
+@container (min-width:820px){
+ #rider .rwPane :is(header,aside){--rw-nav-pad:0px}
+}
+/* Two independent thumb clusters leave an open view of the kart in the middle. */
+#rider .rwPane footer{
+ --rw-key:clamp(32px,min(10.2cqw,12.4cqh),68px);--rw-gap:clamp(3px,1cqw,10px);
+ --rw-action:clamp(39px,12.4cqw,82px);--rw-side:clamp(5px,2.4cqw,42px);
+ bottom:calc(var(--rw-bottom) + clamp(9px,3.8cqh,42px));
+ left:calc(var(--rw-left) + var(--rw-side));right:calc(var(--rw-right) + var(--rw-side));
+ pointer-events:none;align-items:flex-end
+}
+#rider .rwPane footer>div{display:grid;grid-template-rows:repeat(2,var(--rw-key));gap:var(--rw-gap)}
+#rider .rwSteer{grid-template-columns:repeat(3,var(--rw-key))}
+#rider .rwSkills{grid-template-columns:repeat(2,var(--rw-action))}
+#rider .rwPane footer button,#rider .rwPane .rwPower{
+ pointer-events:auto;opacity:var(--pad-opacity,.70);background:#051f43a8;
+ border:1.5px solid #e6ffffdf;box-shadow:0 2px 6px #04132738,inset 0 0 10px #e6ffff23;
+ text-shadow:0 1px 3px #001334,0 0 4px #001334;font-weight:850;color:white;
+ -webkit-tap-highlight-color:transparent;touch-action:none
+}
+#rider .rwPane footer button{
+ margin:0;padding:0;min-width:0;width:100%;height:100%;display:grid;place-items:center;
+ font-size:clamp(10px,calc(var(--rw-action) * .22),18px);border-radius:calc(var(--rw-key) * .35)
+}
+#rider .rwSteer svg{width:53%;height:53%;filter:drop-shadow(0 1px 2px #001737b8);pointer-events:none}
+#rider .rwPane .rwSteer :is([data-key="0"],[data-key="1"]){height:var(--rw-key);grid-row:1 / 3;align-self:center}
+#rider .rwSteer [data-key="0"]{grid-column:1}
+#rider .rwSteer [data-key="1"]{grid-column:3}
+#rider .rwSteer [data-key="1"] svg{transform:rotate(180deg)}
+#rider .rwSteer [data-key="2"] svg{transform:rotate(90deg)}
+#rider .rwSteer [data-key="3"] svg{transform:rotate(-90deg)}
+#rider .rwPane footer [data-key="4"]{grid-area:2/1;background:#8350009c;border-color:#fff497;color:#fff4af}
+#rider .rwPane footer [data-key="5"]{grid-area:2/2;background:#a00b419e;border-color:#ffb6c1}
+#rider .rwPane footer [data-key="7"]{grid-area:1/2;border-color:#7cffff}
+#rider .rwPane footer [data-key="8"]{grid-area:1/1;border-color:#7cffff}
+#rider.trial .rwPane footer [data-key="7"]{grid-area:2/2}
+#rider.trial .rwPane footer [data-key="5"]{display:none}
+#rider .rwPane .rwPower{
+ left:calc(var(--rw-left) + 2.4cqw);top:45%;transform:translateY(-50%);
+ padding:5px 8px;min-height:clamp(30px,8cqh,47px);opacity:var(--pad-opacity,.70)
+}
+#rider .rwPane .rwPower.loaded{opacity:1;background:#42268cca;color:#fff8bc;border-color:#ffdc60}
+#rider .rwPane footer button:is(:active,.pressed),#rider .rwPane .rwPower:active{
+ opacity:1;color:#032139;background:#79fff0e8;border-color:#f0ffff;text-shadow:none
+}
+html.pads-hidden #rider .rwPane :is(footer,.rwPower){display:none}
+html.pads-hidden #rider .rwPane aside[data-item]:not([data-item=""])::after{content:" · " attr(data-item);color:#92ffff}
+@container (max-width:290px){
+ #rider .rwPane footer{--rw-key:clamp(28px,18cqw,45px);--rw-action:clamp(33px,19.5cqw,53px);--rw-gap:3px}
+ #rider .rwPane .rwSteer{grid-template-columns:repeat(2,var(--rw-key))}
+ #rider .rwPane .rwSteer [data-key="0"]{grid-area:2/1}
+ #rider .rwPane .rwSteer [data-key="1"]{grid-area:2/2}
+ #rider .rwPane .rwSteer [data-key="2"]{grid-area:1/1}
+ #rider .rwPane .rwSteer [data-key="3"]{grid-area:1/2}
+}
+@container (max-height:246px){
+ #rider .rwPane footer{--rw-key:clamp(24px,16cqh,34px);--rw-gap:3px;bottom:calc(var(--rw-bottom) + 6px)}
+ #rider .rwPane .rwPower{top:53%;min-height:26px;padding:3px 6px}
+}
+@media(max-height:500px){
+ #rider.flying nav button{border-radius:10px;font-size:12px;padding:0 9px}
+}
