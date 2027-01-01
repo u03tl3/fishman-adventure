@@ -383,3 +383,4 @@
 #rider .rwLands button:nth-child(6){background:linear-gradient(130deg,#251386,#a0188d)}
 #rider .rwLands button:nth-child(7){background:linear-gradient(130deg,#007958,#134125)}
 @media(max-width:500px){#rider .rwLands button{flex-basis:30%}}
+#rider .rwLands button:nth-child(8){background:linear-gradient(130deg,#a95600,#a20d63);color:white}
