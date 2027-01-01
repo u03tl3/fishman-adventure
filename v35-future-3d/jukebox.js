@@ -57,12 +57,12 @@ box.innerHTML=`
 #jukebox .choice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
 #jukebox .choice button{font-size:13px;min-height:36px;padding:7px 10px}
 #jukebox .choice button[data-cmd=pin]{background:#ffdc7f;color:#112039}
-#jukebox .choice small{color:#abdfff;letter-spacing:0}
+#jukebox .choice button[data-cmd=auto]{background:#76f6df;color:#092751}#jukebox .choice small{color:#abdfff;letter-spacing:0}
 @media(max-height:460px){#jukebox .choice{padding:0 2px 3px}#jukebox .choice button{min-height:30px;padding:4px 8px}}
 </style>
 <header><span class="disc">♫</span><div aria-live="polite"><small>FISHMAN JUKEBOX</small><strong></strong><small id="jbVersion"></small></div><button data-cmd="exit" aria-label="Close jukebox">✕</button></header>
 <nav aria-label="Albums"></nav>
-<div class="choice"><button data-cmd="pin">♫ Play in game</button><button data-cmd="auto">Auto music</button><small id="jbChoice"></small></div><main aria-label="Tracks"></main>
+<div class="choice"><button data-cmd="pin">♫ Play in game</button><button data-cmd="auto">Jukebox Off · Level music</button><small id="jbChoice"></small></div><main aria-label="Tracks"></main>
 <section><span>0:00</span><input aria-label="Song position" type="range" min="0" max="1" step=".1" value="0"><span>0:00</span></section>
 <footer><button data-cmd="shuffle" aria-pressed="false">Shuffle</button><button data-cmd="prev" aria-label="Previous song">◀◀</button><button data-cmd="play">▶ Play</button><button data-cmd="next" aria-label="Next song">▶▶</button><button data-cmd="repeat" aria-pressed="false">Repeat</button></footer>`;
 document.body.append(box);
@@ -99,11 +99,18 @@ try{
  }
  selected=records.find(r=>r.url===saved||r.url.split('?')[0]===saved?.split('?')[0])||null;
 }catch{}
+const offButton=document.getElementById('jukeboxOff');
+function updateMode(){if(offButton)offButton.hidden=!selected}
+updateMode();
 function choose(item){
- selected=item;
+ selected=item;updateMode();
  try{if(item)localStorage.setItem(storage,item.url);else localStorage.removeItem(storage);}catch{}
 }
+function off(){
+ ++run;audio.pause();audio.loop=false;choose(null);
+}
 window.FishmanPlaylist={
+ off,
  get selected(){return selected;},get open(){return box.open;},
  get playing(){return !audio.paused&&audio.readyState>=2;},
  play(){
@@ -123,7 +130,7 @@ function sync(){
 }
 function show(){
  const item=records[current];
- el('#jbChoice').textContent=selected?'In game · '+selected.name:'In game · Auto';
+ el('#jbChoice').textContent=selected?'Pinned · '+selected.name:'Jukebox off · Level music on';
  el('[data-cmd=auto]').setAttribute('aria-pressed',String(!selected));
  el('strong').textContent=item.name;el('#jbVersion').textContent=item.version;
  for(const b of list.children)b.setAttribute('aria-current',String(+b.dataset.song===current));
@@ -147,14 +154,19 @@ function skip(step){
  start(pool[at<0?(step<0?pool.length-1:0):(at+delta+pool.length)%pool.length].i);
 }
 for(const type of ['play','pause','timeupdate','loadedmetadata','durationchange'])audio.addEventListener(type,sync);
-audio.onended=()=>skip(1);seek.oninput=()=>{audio.currentTime=+seek.value;sync()};
+audio.onended=()=>{if(box.open)skip(1)};seek.oninput=()=>{audio.currentTime=+seek.value;sync()};
 box.onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.song!==undefined)return start(+b.dataset.song);
  if(b.dataset.group!==undefined)return filter(+b.dataset.group);
  switch(b.dataset.cmd){
  case 'pin':choose(records[current]);decision='pin';audio.loop=true;if(audio.paused)start();box.close();break;
- case 'auto':choose(null);decision='auto';box.close();break;
+ case 'auto':{
+  // Switch inside the tap event so mobile audio can start immediately.
+  const resume=restore;restore=null;decision='auto';box.close();
+  if(resume)resume(decision);else off();
+  break;
+ }
  case 'exit':box.close();break;
  case 'prev':skip(-1);break;
  case 'next':skip(1);break;

@@ -29,6 +29,7 @@
 <style>
 :root{color-scheme:dark;--bg:#061827;--panel:#102b43;--panel2:#173952;--ink:#f2fbff;--soft:#a9c6d8;--aqua:#62f5eb;--gold:#ffcf65;--pink:#ff7699}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#174969 0%,#071a2b 53%,#05121f 100%);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,Segoe UI,Arial,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#jukeboxOff[hidden]{display:none!important}#jukeboxOff{color:#082143;background:#7fffea}
 .shell{max-width:1130px;margin:auto;padding:20px 20px 36px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:12px}.logo{width:47px;height:47px;background:linear-gradient(145deg,#77f8ec,#0aa7cb);color:#063b55;border-radius:15px;display:grid;place-items:center;font-size:27px;box-shadow:0 8px 30px #17c9d347}.brand strong{font-size:18px;letter-spacing:.02em}.brand small{display:block;font-size:12px;color:var(--soft);margin-top:2px;letter-spacing:.09em;text-transform:uppercase}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.tiny-button{border:1px solid #47738c;background:#10334c;color:#e4faff;padding:10px 13px;border-radius:13px;font-size:13px;font-weight:750}.tiny-button:hover{background:#1a4a65}.stage-wrap{position:relative;border:1px solid #426783;border-radius:24px;overflow:hidden;background:#091d31;box-shadow:0 22px 80px #010b18aa,0 0 0 5px #10283a}.stage-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:1000/620;touch-action:none}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(125deg,#071725e8,#0a2941d9);z-index:5}.overlay.hidden{display:none}.screen{width:min(780px,100%);max-height:100%;overflow:auto;text-align:center;scrollbar-width:thin}.tag{display:inline-block;border:1px solid #54c7ca88;background:#2bc6c819;color:#8affec;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}.screen h1{font-size:clamp(29px,5.8vw,66px);letter-spacing:-.055em;line-height:1.03;margin:15px 0 12px;text-shadow:0 5px 20px #0006}.screen h1 span{color:#7af9e8}.screen p{color:#c4dcea;line-height:1.58;max-width:620px;margin:0 auto 19px;font-size:clamp(13px,1.5vw,16px)}.primary{border:0;border-radius:15px;background:linear-gradient(135deg,#ffe082,#ffb85e);color:#172a30;padding:14px 23px;font-size:15px;font-weight:900;box-shadow:0 7px 0 #b76c2f,0 12px 30px #ffc65c44}.primary:hover{filter:brightness(1.07);transform:translateY(-2px)}.primary:active{transform:translateY(3px);box-shadow:0 4px 0 #b76c2f}.secondary{border:1px solid #5d8aa1;color:#e2f7ff;background:#1c4057;padding:14px 20px;font-weight:750;border-radius:15px}.secondary:hover{background:#29576e}.buttonrow{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:20px 0 4px}.chaptergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.chapterpick{padding:11px;text-align:left;background:#17364acb;border:1px solid #3b718485;color:#fff;border-radius:13px;min-height:80px;transition:background .2s}.chapterpick:hover:not(:disabled){background:#246280}.chapterpick:disabled{opacity:.44;cursor:not-allowed}.chapterpick b{display:block;font-size:12px;margin-bottom:5px;color:#82f4df}.chapterpick span{font-size:13px;font-weight:800}.tip{margin-top:17px!important;font-size:12px!important;color:#92b3c5!important}.chapter-top{font-size:13px;text-transform:uppercase;letter-spacing:.21em;color:#82eadf;font-weight:900}.portrait{width:132px;height:132px;position:relative;margin:9px auto 0;background:radial-gradient(circle,#2c8799,#12354b 67%);border:2px solid #77d6cf;border-radius:50%;display:grid;place-items:center;font-size:66px;box-shadow:0 0 60px #1fd8ca44}.goals{text-align:left;max-width:475px;margin:19px auto;background:#12374c;padding:13px 18px;border-radius:14px;border:1px solid #4b8da260}.goals strong{display:block;color:#8af8e8;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}.goals div{font-size:14px;color:#d7edf7;line-height:1.6}
 .under{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:15px}.under p{color:#8dabbd;margin:0;font-size:13px;line-height:1.7}.keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.key{display:inline-block;border:1px solid #49738c;background:#112d43;border-radius:8px;padding:6px 9px;color:#d6eff9;font-size:12px;font-weight:800}.touch{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:17px 0 2px;padding:10px clamp(12px,3vw,34px);touch-action:pan-y;user-select:none;-webkit-user-select:none;background:linear-gradient(100deg,#122f46ee,#0d263bd9);border:1px solid #28536d;border-radius:25px;box-shadow:inset 0 2px 12px #04152688}.stick-unit{display:flex;align-items:center;gap:17px;min-width:0}.stick-base{position:relative;width:142px;height:142px;flex:none;border-radius:50%;border:3px solid #4b8495;background:radial-gradient(circle at 45% 42%,#203f58 0%,#0a2436 66%,#061723 100%);box-shadow:inset 0 0 0 8px #0b2b40,inset 0 0 0 11px #37607a,inset 0 0 24px #010a14,0 7px 18px #020b16aa;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}.stick-base.active{border-color:#78f4e6;box-shadow:inset 0 0 0 8px #0b2b40,inset 0 0 0 11px #396d80,inset 0 0 24px #010a14,0 0 24px #50e9e877;cursor:grabbing}.stick-base:focus-visible{outline:3px solid #ffdc79;outline-offset:4px}.stick-arrows{position:absolute;inset:12px;display:grid;place-items:center;pointer-events:none;color:#6caebf;font-size:12px;font-weight:900;opacity:.68}.stick-arrows span{position:absolute}.stick-arrows .up{top:2px}.stick-arrows .down{bottom:2px}.stick-arrows .left{left:4px}.stick-arrows .right{right:4px}.stick-knob{position:absolute;left:50%;top:50%;width:71px;height:71px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 34% 25%,#8ce8e1 0%,#3c9fae 35%,#1e6479 67%,#154658 100%);border:5px solid #103a4d;box-shadow:inset 0 3px 7px #c0fff79c,inset 0 -8px 12px #06384b,0 5px 13px #000b18b8;pointer-events:none;will-change:transform}.stick-grip{width:39px;height:39px;border-radius:50%;border:2px dashed #c8fffa70;box-shadow:inset 0 0 0 5px #1b687888;background:radial-gradient(circle,#5edbd5cc,#20768700)}.stick-unit .stick-caption{font-weight:900;letter-spacing:.13em;color:#8de8e2;font-size:12px;line-height:1.8}.stick-caption small{display:block;font-weight:600;letter-spacing:0;color:#91b1c3;font-size:12px}.touch button{touch-action:none;-webkit-tap-highlight-color:transparent;color:white;font-weight:900}.touch-right{display:flex;align-items:center;gap:17px;padding-right:10px}.touch-right .joy-button{position:relative;width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;font-size:11px;letter-spacing:.05em;border:4px solid #264a5b;background:radial-gradient(circle at 37% 24%,#3a7891,#19465c 67%,#092538);box-shadow:inset 0 4px 9px #a3f5ee3b,inset 0 -7px 10px #020e1a,0 6px 0 #061724,0 9px 17px #010912aa}.touch-right .joy-button .button-letter{font-size:28px;line-height:1;font-weight:950}.touch-right .joy-button .button-name{font-size:10px}.touch-right .joy-button.action{background:radial-gradient(circle at 32% 24%,#ffe3a1,#e6a64b 54%,#91562b);color:#2e251c;border-color:#966234;box-shadow:inset 0 4px 9px #fff1bfaa,inset 0 -7px 9px #754318,0 6px 0 #37200e,0 9px 17px #010912aa}.touch-right .joy-button.down{transform:translateY(4px);box-shadow:inset 0 4px 9px #071c22,0 2px 0 #061724}.touch-right .joy-button.action.down{box-shadow:inset 0 4px 9px #754318,0 2px 0 #37200e}.controller-note{color:#8dabbd;font-size:11px;white-space:nowrap}.hero-switch{display:none;gap:8px;justify-content:center;align-items:center;margin-top:8px}.hero-switch button{background:#173f57;border:1px solid #4b879a;color:#e3faff;border-radius:10px;padding:9px 13px;font-weight:900}.hero-switch button.selected{background:#ffbd58;color:#193041;border-color:#ffda88}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
@@ -396,7 +397,7 @@ html.local-coop #localControllerBoard{display:grid!important;grid-template-colum
 <main class="shell">
  <header class="head">
   <div class="brand"><div class="logo" aria-hidden="true">🐟</div><div><strong>FISHMAN <span style="color:var(--aqua)">ADVENTURE</span></strong><small>V35 · Future 3D · 1–4 players</small></div></div>
-  <div class="top-actions"><button class="tiny-button" id="soundBtn" aria-label="Toggle game sound">♫ Music: Off</button><button class="tiny-button" id="menuBtn">☰ Menu</button><button class="tiny-button local-add" id="addPlayerBtn" type="button" title="Press V to add a player; W removes a player" aria-label="V add player, W remove player">ⓥ V · ADD PLAYER</button><button class="tiny-button local-remove" id="removePlayerBtn" type="button" title="Press − to remove the last joined player" aria-label="W: remove the last joined local player" disabled>− REMOVE PLAYER</button><a class="tiny-button" id="safePlayLink" href="?view=classic" title="Use compatibility graphics if the game area is blank">Compatibility mode</a><button class="tiny-button" id="mpOpen" aria-label="Open two player online room">👥 2P Online</button></div>
+  <div class="top-actions"><button class="tiny-button" id="soundBtn" aria-label="Toggle game sound">♫ Music: Off</button><button type="button" class="tiny-button" id="jukeboxOff" title="Return to this level’s soundtrack" hidden>Jukebox Off</button><button class="tiny-button" id="menuBtn">☰ Menu</button><button class="tiny-button local-add" id="addPlayerBtn" type="button" title="Press V to add a player; W removes a player" aria-label="V add player, W remove player">ⓥ V · ADD PLAYER</button><button class="tiny-button local-remove" id="removePlayerBtn" type="button" title="Press − to remove the last joined player" aria-label="W: remove the last joined local player" disabled>− REMOVE PLAYER</button><a class="tiny-button" id="safePlayLink" href="?view=classic" title="Use compatibility graphics if the game area is blank">Compatibility mode</a><button class="tiny-button" id="mpOpen" aria-label="Open two player online room">👥 2P Online</button></div>
  </header>
  <section class="stage-wrap" aria-label="Fishman playable video game">
  <button hidden type="button" id="turnView" style="position:absolute;z-index:6;left:1.6%;top:9%;padding:6px 10px;background:#082142db;color:#93fffd;border:1px solid #6afff8;border-radius:20px;font:bold 12px system-ui;touch-action:manipulation">↻ Camera</button>
@@ -2033,12 +2034,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20270101-r46"></script>
-<script src="pictured-worlds.js?build=20270101-r46"></script>
-<script src="atrium.js?build=20270101-r46"></script>
-<script src="harbor.js?build=20270101-r46"></script>
-<script src="picture-paths.js?build=20270101-r46"></script>
-<script src="future-pathways.js?build=20270101-r46"></script>
+<script src="future-armory.js?build=20270101-r47"></script>
+<script src="pictured-worlds.js?build=20270101-r47"></script>
+<script src="atrium.js?build=20270101-r47"></script>
+<script src="harbor.js?build=20270101-r47"></script>
+<script src="picture-paths.js?build=20270101-r47"></script>
+<script src="future-pathways.js?build=20270101-r47"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -5216,13 +5217,20 @@ function soundtrackState(){
  return {scene,level,difficulty,stage:g?.sea?.index??g?.pictureLevel??level,home:!!g?.sea?.home,
   vault:!!g?.sea?.vault||!!g?.dungeon,boss:!!(g?.challenge||g?.arena),round:g?.challenge?.round,phase:g?.challenge?.phase};
 }
+function useLevelMusic(){
+ window.FishmanPlaylist?.off();
+ soundOn=true;musicMuted=false;
+ try{localStorage.setItem('fishmanMuted','0')}catch{}
+ window.FishmanMusic.toggle(true,soundtrackState());
+}
+document.getElementById('jukeboxOff').addEventListener('click',useLevelMusic);
 function musicStart(){
  if(!soundOn&&!musicMuted){soundOn=true;document.getElementById('soundBtn').textContent='♫ Music: On';}
  window.FishmanMusic?.toggle(soundOn,soundtrackState());
 }
 let musicMuted=false;try{musicMuted=localStorage.getItem('fishmanMuted')==='1'}catch{}
 function unlockMusic(e){
- if(document.getElementById('jukebox')?.open||musicMuted||e.target?.closest?.('#soundBtn,[data-do=jukebox]')||document.hidden||scene==='paused')return;
+ if(document.getElementById('jukebox')?.open||musicMuted||e.target?.closest?.('#soundBtn,#jukeboxOff,[data-do=jukebox]')||document.hidden||scene==='paused')return;
  if(!soundOn||!window.FishmanMusic?.status()?.playing)musicStart();
 }
 document.addEventListener?.('pointerup',unlockMusic,true);
@@ -5231,6 +5239,7 @@ function command(doit){if(net()?.role==='guest')return;frameFaulted=false;if(doi
  const resume=soundOn;clearAllInput();window.FishmanMusic.toggle(false,soundtrackState());
  window.openFishmanJukebox(choice=>{
   clearAllInput();
+  if(choice==='auto'){useLevelMusic();return}
   if(choice){soundOn=true;musicMuted=false;try{localStorage.setItem('fishmanMuted','0');}catch{}}
   window.FishmanMusic.toggle(choice?true:resume,soundtrackState());
   if(!soundOn)window.FishmanPlaylist.pause();
@@ -5982,6 +5991,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?45"><script src="rider.js?45"></script><script src="bay.js?45"></script><script src="jukebox.js?build=20270101-r46"></script>
+<link rel="stylesheet" href="bay.css?45"><script src="rider.js?45"></script><script src="bay.js?45"></script><script src="jukebox.js?build=20270101-r47"></script>
 </body>
 </html>
