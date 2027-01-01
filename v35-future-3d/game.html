@@ -2034,12 +2034,12 @@ function stats(grid){
 }
 
 const originalStats=stats,cache=new Map();window.FishmanCraft={parts,templates,pattern,kind,rotation,encode,reflect,padGrid,stats(grid){const key=grid.join(',');if(!cache.has(key)){if(cache.size>120)cache.clear();cache.set(key,originalStats(grid));}return cache.get(key);},preview:null};})();</script>
-<script src="future-armory.js?build=20270101-r48"></script>
-<script src="pictured-worlds.js?build=20270101-r48"></script>
-<script src="atrium.js?build=20270101-r48"></script>
-<script src="harbor.js?build=20270101-r48"></script>
-<script src="picture-paths.js?build=20270101-r48"></script>
-<script src="future-pathways.js?build=20270101-r48"></script>
+<script src="future-armory.js?build=20270101-r49"></script>
+<script src="pictured-worlds.js?build=20270101-r49"></script>
+<script src="atrium.js?build=20270101-r49"></script>
+<script src="harbor.js?build=20270101-r49"></script>
+<script src="picture-paths.js?build=20270101-r49"></script>
+<script src="future-pathways.js?build=20270101-r49"></script>
 <script>/* Fishman V35 Future: original WebGL world, sharing v35's story/combat/reward engine.
    X/Z map the existing playfield; Y is real jump/platform height. No remote assets. */
 (()=>{'use strict';
@@ -5513,23 +5513,24 @@ function toggleCraft(slot){const p=partyActors()[slot-1];if(!p?.craft)return fal
 if(window.fishmanTest)Object.assign(window.fishmanTest,{stepAll(seconds=.1){for(let i=0;i<Math.ceil(seconds/.025);i++){tick(.025);localTick(.025);if(scene==='playing')craftTick(.025);}},fireSeat(slot){const p=partyActors()[slot-1];p.cool=0;if(slot===1)weaponFire();else localWith(p,weaponFire);},defeat: h=>defeatEnemy(h),collectSeat(slot){const p=partyActors()[slot-1];if(slot===1){collectRewards();collectWeapons();}else localWith(p,()=>{collectRewards();collectWeapons();});}});
 function shopEquip(slot,type){if(scene!=='workshop')return false;const p=partyActors()[Number(slot)-1];if(!p||!p.weaponsOwned?.includes(type))return false;return p.weapon===type;}
 // Rider rewards belong to the pilot slot, just like workshop loadouts.
-function riderReward(slot,command,key){
+function riderReward(slot,command,key,land=0){
  if(scene!=='workshop'||!Number.isInteger(slot)||slot<1||slot>4)return null;
  const p=partyActors()[slot-1]||localTeam[slot-1]||partyLoadouts[slot-1]||freshWeaponState();
  ensureWeaponState(p);
  const bank=partyLoadouts.riders??={};
  const account=bank[slot]??={credits:0,wins:0,best:0};
  if(account.course!==43){account.course=43;account.best=0}
+ const times=account.times??={0:account.best||0};
  if(command==='finish'&&Number.isFinite(key)&&key>0){
   account.wins++;account.credits++;
-  if(!account.best||key<account.best)account.best=key;
+  if(!times[land]||key<times[land])times[land]=key;account.best=times[0]||0;
   sfx('win');
  }else if(command==='upgrade'&&account.credits>0&&WEAPON_KEYS.includes(key)&&p.weaponsOwned.includes(key)&&(p.weaponLevels[key]||1)<5){
   p.weaponLevels[key]=(p.weaponLevels[key]||1)+1;account.credits--;
   persistWeaponProgress(p);sfx('power');
  }
  if(command){if(slot>partyActors().length)partyLoadouts[slot-1]=actorLoadout(p,slot-1);saveParty();saveExpedition()}
- return {...account,weapons:WEAPON_KEYS.filter(k=>p.weaponsOwned.includes(k)).map(k=>({key:k,name:window.FishmanArmory?.names[k]||WEAPON_LABEL[k],rank:p.weaponLevels[k]||1}))};
+ return {...account,best:times[land]||0,weapons:WEAPON_KEYS.filter(k=>p.weaponsOwned.includes(k)).map(k=>({key:k,name:window.FishmanArmory?.names[k]||WEAPON_LABEL[k],rank:p.weaponLevels[k]||1}))};
 }
 window.FishmanWorkshopBridge={riderReward,equip:shopEquip,install:installCraft,toggleCraft,state:shopState,open:openWorkshop,close:closeWorkshop,buy:shopBuy,hero:shopHero,dungeon:openDungeon,return:returnFromDungeon,resume:resumeExpedition,save:saveExpedition};
 
@@ -6049,6 +6050,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?45"><script src="rider.js?45"></script><script src="bay.js?45"></script><script src="jukebox.js?build=20270101-r48"></script>
+<link rel="stylesheet" href="bay.css?49"><script src="rider.js?49"></script><script src="bay.js?49"></script><script src="jukebox.js?build=20270101-r49"></script>
 </body>
 </html>

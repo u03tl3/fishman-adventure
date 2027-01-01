@@ -8,7 +8,7 @@
 </style>
 </head>
 <body>
-<main id="launch" aria-label="Fishman loading screen"><div class="card"><span class="badge">V35 · 1–4 PLAYERS</span><h1 id="launch-title">Loading Fishman</h1><p id="launch-status" role="status">Preparing your futuristic adventure…</p><div class="pulse" aria-hidden="true"></div><div class="actions"><button id="retry" type="button">Reload game</button><button id="compatibility" type="button">Compatibility mode</button><a id="direct" href="game.html?build=20270101-r48">Open game directly</a></div><p class="note">Your saved checkpoints stay on this device.</p><noscript><p>JavaScript needs to be enabled to play.</p></noscript></div></main>
+<main id="launch" aria-label="Fishman loading screen"><div class="card"><span class="badge">V35 · 1–4 PLAYERS</span><h1 id="launch-title">Loading Fishman</h1><p id="launch-status" role="status">Preparing your futuristic adventure…</p><div class="pulse" aria-hidden="true"></div><div class="actions"><button id="retry" type="button">Reload game</button><button id="compatibility" type="button">Compatibility mode</button><a id="direct" href="game.html?build=20270101-r49">Open game directly</a></div><p class="note">Your saved checkpoints stay on this device.</p><noscript><p>JavaScript needs to be enabled to play.</p></noscript></div></main>
 <iframe id="game-frame" title="Fishman V35 game" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
 <script>
 (function(){
@@ -16,7 +16,7 @@
  var frame=document.getElementById('game-frame'),launch=document.getElementById('launch'),heading=document.getElementById('launch-title'),status=document.getElementById('launch-status'),timer,attempt=0;
  function start(classic){
   clearTimeout(timer);launch.hidden=false;launch.className='';heading.textContent='Loading Fishman';status.textContent='Preparing your futuristic adventure…';
-  var url=new URL('game.html',location.href);url.searchParams.set('build','20270101-r48');if(classic)url.searchParams.set('view','classic');if(attempt++)url.searchParams.set('retry',String(attempt));
+  var url=new URL('game.html',location.href);url.searchParams.set('build','20270101-r49');if(classic)url.searchParams.set('view','classic');if(attempt++)url.searchParams.set('retry',String(attempt));
   document.getElementById('direct').href=url.href;frame.src=url.href;
   timer=setTimeout(function(){heading.textContent='Still loading…';status.textContent='The first visit downloads the artwork. If it stays here, choose Reload game or Compatibility mode.';},16000);
  }

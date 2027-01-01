@@ -2022,9 +2022,10 @@ function startRider(slot){
  });
  shop.savePlan();
  shop.raceEdit=false;
- rider=window.launchRider({slot,tech,builds,race,machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(edit){
+ rider=window.launchRider({slot,tech,builds,race,machines:modules.machines.machines,Raster:modules.raster.BayRasterizer,api,exit(edit,reselect){
   rider=null;
   if(!shop)return;
+  if(reselect){shop.raceEdit=true;return startRider(slot)}
   shop.raceEdit=!!edit;
   if(edit)shop.select('seat'+(edit-1));
   shop.refresh(edit?'Build P'+edit+'’s kart, then choose Back to race.':'Pick a player to customise their kart.')

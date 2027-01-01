@@ -366,3 +366,20 @@
 #rider .rwRow button{color:#7dfff8;padding:6px 9px}
 #rider button:disabled{opacity:.42}
 @media(max-width:500px){#rider .rwRow b{display:block}#rider .rwRow select{max-width:31vw;margin:0 2px}#rider .rwRow button{font-size:12px;padding:6px}}
+#rider .rwLands{display:flex;gap:4px;justify-content:center}
+#rider .rwLands button{flex:1;min-height:48px;color:white;background:linear-gradient(120deg,#94377b,#492990);border:2px solid #ffffff3b;padding:6px;margin:0;font-size:clamp(11px,2.7vw,15px)}
+#rider .rwLands button:nth-child(2){background:linear-gradient(135deg,#008a91,#10409b)}
+#rider .rwLands button:nth-child(3){background:linear-gradient(135deg,#275cc3,#803484)}
+#rider .rwLands button[aria-pressed=true]{border-color:#ffdf65;box-shadow:inset 0 -4px #ffdf65;color:#fff4ab}
+#rider .rwPower{position:absolute;left:2%;top:32%;padding:6px;min-height:34px;font-size:clamp(11px,3cqw,17px);border:2px solid #82fbff;touch-action:none}
+#rider .rwPower.loaded{background:linear-gradient(110deg,#5c26cf,#b81a78);color:#fff7b2;border-color:#ffe679;box-shadow:0 0 15px #8e46f7}
+#rider:not(.flying) .rwPower{display:none}
+#rider .rwCard h2{font-size:clamp(21px,4vw,36px);margin:7px auto}
+#rider .rwCard p{margin:6px auto}
+#rider .rwLands{flex-wrap:wrap}
+#rider .rwLands button{flex:1 0 22%;min-height:39px}
+#rider .rwLands button:nth-child(4){background:linear-gradient(130deg,#b73519,#611332)}
+#rider .rwLands button:nth-child(5){background:linear-gradient(130deg,#19719e,#27449e)}
+#rider .rwLands button:nth-child(6){background:linear-gradient(130deg,#251386,#a0188d)}
+#rider .rwLands button:nth-child(7){background:linear-gradient(130deg,#007958,#134125)}
+@media(max-width:500px){#rider .rwLands button{flex-basis:30%}}
