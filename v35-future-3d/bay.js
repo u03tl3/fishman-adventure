@@ -490,7 +490,7 @@ class BayRasterizer{
  setSize(w,h){
   const budget=this.rider?8294400:[606000,1580000,288000][this.quality||0];
   const k=min(sqrt(budget/(w*h)),max(.58,min(this.ratio,this.quality===1?1.32:1)));
-  this.w=this.domElement.width=this.rider?Math.max(6,Math.round(w*k/6)*6):Math.round(w*k/2)*2;this.h=this.domElement.height=Math.round(h*k);
+  this.w=this.domElement.width=Math.max(2,Math.round(w*k/2)*2);this.h=this.domElement.height=Math.round(h*k);
   this.bytes=this.ctx.createImageData(this.w,this.h);this.pix=new Uint32Array(this.bytes.data.buffer);
   this.depth=new Float32Array(this.pix.length)
  }
@@ -500,15 +500,15 @@ class BayRasterizer{
   const time=env.t.value*.94,night=env.festival.value!==0||region===0,fy=camera.projectionMatrix.elements[5];
   const north=m[14]< -245,shoal=env.northShore?.value.image.data;
   const cameraY=m[13],{x:ice,y:fire,z:storm}=env.climate.value;
-  const step=this.rider?3:this.quality===1?1:2;
+  const step=this.rider?(w%3?2:3):this.quality===1?1:2;
   for(let y=0;y<h;y++){
    if(y%step){pix.copyWithin(y*w,(y-1)*w,y*w);depth.copyWithin(y*w,(y-1)*w,y*w);continue}
    const sy=(1-2*(y+.5)/h)/fy,dy=sy*m[5]-m[9],d=-cameraY/dy,row=y*w;
    if(region===1){
     const l=max(0,min(1,.56+dy*.933));depth.fill(0,row,row+w);
-    for(let x=0;x<w;x+=this.rider?3:1){
+    for(let x=0;x<w;x+=this.rider?step:1){
      const v=x/w+.143*dy+.103*m[8],beam=(.5+.5*sin(v*51+cos(v*19+.123*time)+.47*sin(v*98)))**3*(8+13*l);
-     pix[row+x]=rgba(5+32*l+beam,52+144*l+beam*1.6,117+94*l+beam);if(this.rider)pix[row+x+1]=pix[row+x+2]=pix[row+x]
+     pix[row+x]=rgba(5+32*l+beam,52+144*l+beam*1.6,117+94*l+beam);if(this.rider)pix[row+x+1]=pix[row+x+step-1]=pix[row+x]
     }
     continue
    }
@@ -2065,5 +2065,5 @@ dialog.lastChild.onclick=()=>{end();old.open()};
 dialog.oncancel=e=>{e.preventDefault();api.close()};
 panel.onclick=e=>{const code=e.target.closest('button')?.dataset.do;if(code?.startsWith('wk-'))shop?.select(code.slice(3))};
 window.addEventListener('keydown',e=>{if(rider||!shop||e.target.matches('input,textarea,select')||e.key==='Tab')return;e.stopImmediatePropagation();e.preventDefault();shop.key(e.code)},true);
-window.FishmanWorkshop={...old,open,close(){if(shop)end();else old.close()},poll(){if(rider)return;if(!shop)return old.poll();const v=window.FishmanGamepad.poll(),hit=[];['a','b','x','y','lb','rb','lt','rt','back','menu','ls','rs','up','down','left','right'].forEach((n,i)=>hit[i]=v.pressed?.includes(n));if(hit.some(Boolean))shop.input({hit,dir:hit[12]||hit[14]?-1:hit[13]||hit[15]?1:0})}};
+window.FishmanWorkshop={...old,open,enterRider(){shop?.select('rider')},close(){if(shop)end();else old.close()},poll(){if(rider)return;if(!shop)return old.poll();const v=window.FishmanGamepad.poll(),hit=[];['a','b','x','y','lb','rb','lt','rt','back','menu','ls','rs','up','down','left','right'].forEach((n,i)=>hit[i]=v.pressed?.includes(n));if(hit.some(Boolean))shop.input({hit,dir:hit[12]||hit[14]?-1:hit[13]||hit[15]?1:0})}};
 })();

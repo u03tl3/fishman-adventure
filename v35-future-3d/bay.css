@@ -384,3 +384,16 @@
 #rider .rwLands button:nth-child(7){background:linear-gradient(130deg,#007958,#134125)}
 @media(max-width:500px){#rider .rwLands button{flex-basis:30%}}
 #rider .rwLands button:nth-child(8){background:linear-gradient(130deg,#a95600,#a20d63);color:white}
+#rider.trial :is(.rwPower,button[data-key="5"]){display:none}
+#rider .rwModes{display:flex;gap:6px;max-width:390px;margin:9px auto 5px;padding:4px;background:#030f27;border:1px solid #347396;border-radius:16px}
+#rider .rwModes button{margin:0;flex:1;background:none;color:#b9daf7;border-color:transparent}
+#rider .rwModes button[aria-pressed=true]{background:linear-gradient(120deg,#65f6f7,#6effb9);color:#082044;font-weight:900}
+#rider .rwCard .rwTasks{color:#ffdc6b;font-size:clamp(12px,2.1vmin,15px)}
+#rider .rwCard .rwTips{font-size:clamp(12px,2vmin,14px);color:#a7e8fc}
+#rider .rwActions{position:sticky;bottom:-2px;background:#061834f5;padding:4px;border-radius:14px;box-shadow:0 -4px 12px #06183488}
+#rider .rwActions button[data-act=fly]{min-width:min(36vw,170px);font-size:16px}
+#rider .rwCard summary{cursor:pointer;color:#88e6ef;margin-top:8px;font-size:13px}
+#rider .rwCard{scroll-padding-bottom:72px}
+#rider .rwPane :is(header,aside){max-width:96%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+@media(max-height:520px){#rider .rwActions{padding:1px}#rider .rwCard button{padding-block:5px}}
+@media(max-width:530px){#rider .rwPane header{font-size:clamp(9px,3.8cqw,14px)}#rider .rwCard .rwLands button{flex-basis:22%;overflow-wrap:anywhere;padding:4px;font-size:12px}}
