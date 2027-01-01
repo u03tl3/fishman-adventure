@@ -1714,7 +1714,7 @@ class Workshop{
    '<div class="wkHolo"><canvas aria-label="Drag to turn your creation"></canvas><span>Drag to turn</span></div>'+
    '<div class="wkData"></div><div class="wkNote" role="status"></div></section></div>'+
    '<div class="wkSketch"><b>Designs</b>'+templates.map(([name],n)=>button('plan'+n,name)).join('')+button('mine','My build')+'</div>'+
-   '<footer class="wkEnd"><span class="wkHint"></span><div>'+button('save','Save kart','blue')+button('wear','Wear pack','blue')+button('ride','Ride now','gold')+button('rider','Rider World','gold')+'</div></footer>'+
+   '<footer class="wkEnd"><span class="wkHint"></span><div>'+button('controllers','Controllers','blue')+button('save','Save kart','blue')+button('wear','Wear pack','blue')+button('ride','Ride now','gold')+button('rider','Rider World','gold')+'</div></footer>'+
    '<section id="wkLab" aria-labelledby="labHeading" hidden></section><section id="wkPlans" hidden></section><section id="wkTests" hidden><h3>Science Lab</h3><p>Choose Science Lab, press L or use Xbox View. Try any experiment, pin the readings and change one thing. Show the maths explains how it works. Predict with a hero to test a change. Experiments never cost stars. Your draft stays the same unless you choose Fit to build.</p><p>In Code, make a sensor rule and test it. Fit it to your pilot to run it on rides. Unplug turns it off. Xbox LB and RB change experiments, X pins, Y shows the maths and B returns. On a keyboard use Q and E to change experiments and Esc to return.</p><h3>Field tests</h3><span>Earn two stars for every hero each time you pass a new test.</span>'+
    '<div class="wkTrials">'+tech.trials.map((n,j)=>'<div>'+partImage([1,2,4,8][j])+'<b>'+n+'</b><em>'+((this.g.s.tech.badges&(1<<j))?'Passed':'★ 2')+'</em></div>').join('')+
    '</div><h3>Building on two levels</h3><p>Chassis holds the wheels, tracks, springs, floats and water jets. Use Upper to fit more parts. Join decks with at least one vertical pair. The ghosted icons show the other deck. Tap Mirror to flip the whole design. Save up to three blueprints per pilot.</p>'+
@@ -1862,6 +1862,7 @@ class Workshop{
  }
  select(id){
   if(this.skip&&performance.now()<this.skip&&id===this.skipId){this.skip=0;return}
+  if(id==='controllers'){this.reset();window.FishmanGamepad?.open({player:this.seat+1});return}
   if(this.help==='lab')return this.lab.select(id.slice(4));
   if(id==='lab'||id.startsWith('learn'))return this.lab.enter(id==='lab'?undefined:+id.at(-1));
   if(id==='close')return this.finish('close');
@@ -2065,5 +2066,5 @@ dialog.lastChild.onclick=()=>{end();old.open()};
 dialog.oncancel=e=>{e.preventDefault();api.close()};
 panel.onclick=e=>{const code=e.target.closest('button')?.dataset.do;if(code?.startsWith('wk-'))shop?.select(code.slice(3))};
 window.addEventListener('keydown',e=>{if(rider||!shop||e.target.matches('input,textarea,select')||e.key==='Tab')return;e.stopImmediatePropagation();e.preventDefault();shop.key(e.code)},true);
-window.FishmanWorkshop={...old,open,enterRider(){shop?.select('rider')},close(){if(shop)end();else old.close()},poll(){if(rider)return;if(!shop)return old.poll();const v=window.FishmanGamepad.poll(),hit=[];['a','b','x','y','lb','rb','lt','rt','back','menu','ls','rs','up','down','left','right'].forEach((n,i)=>hit[i]=v.pressed?.includes(n));if(hit.some(Boolean))shop.input({hit,dir:hit[12]||hit[14]?-1:hit[13]||hit[15]?1:0})}};
+window.FishmanWorkshop={...old,open,enterRider(){shop?.select('rider')},close(){if(shop)end();else old.close()},poll(){if(rider)return;if(!shop)return old.poll();const v=window.FishmanGamepad?.poll();if(!v)return;const hit=[];['a','b','x','y','lb','rb','lt','rt','back','menu','ls','rs','up','down','left','right'].forEach((n,i)=>hit[i]=v.pressed?.includes(n));if(hit.some(Boolean))shop.input({hit,dir:hit[12]||hit[14]?-1:hit[13]||hit[15]?1:0})}};
 })();

@@ -1669,7 +1669,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const starsHint='<p class="rwTasks">★ Finish in the top 3 &nbsp; ★ Hit 5 pads &nbsp; ★ Take 2 shortcuts</p>';
   const switcher='<div class="rwModes">'+button('battle','Battle Race')+button('trial','Time Trial')+'</div>';
   const grid='<div class="rwLands">'+lands.map((name,i)=>button('land-'+i,name)).join('')+'</div>';
-  const detail=button('quality','Resolution · '+['Eco','HD','1080p','4K UHD','Auto','1440p QHD'][quality]+' ↻');
+  const detail=button('controllers','Controllers')+button('quality','Resolution · '+['Eco','HD','1080p','4K UHD','Auto','1440p QHD'][quality]+' ↻');
   const actual=pause&&riders.length?'<p class="rwTips">'+riders.map(r=>'P'+r.id+' · '+(r.renderer.gpu?.domElement||r.canvas).width+' × '+(r.renderer.gpu?.domElement||r.canvas).height).join(' &nbsp; ')+'</p>':'';
   const actions=button('fly',pause?'Resume':ready?(free?'Free drive':trial?'Start trial':'Launch'):'Race again')+(pause&&!free?button('restart','Restart'):'')+button(ready?'exit':'lobby',ready?'Workshop':'Riders & lands');
   card.innerHTML='<small>'+lands[land].toUpperCase()+' · '+heading+'</small><h2>'+(ready?'Rider World':pause?(free?'Test paused':'Race paused'):trial?'Trial complete!':'Circuit complete!')+'</h2>'+
@@ -1701,11 +1701,12 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   if(!launch.disabled)launch.focus({preventScroll:true})
  }
  function close(edit,reselect=false){
-  if(closed)return;closed=true;cancelAnimationFrame(frame);clear();events.abort();
+  if(closed)return;closed=true;cancelAnimationFrame(frame);clear();events.abort();window.FishmanGamepad?.release();
   skies.forEach(s=>s?.texture?.dispose());gpuPool.forEach(g=>{g?.dispose();g?.forceContextLoss()});riders.forEach(r=>machines.dispose(r.ship));shapes.forEach(a=>a.dispose());paint.forEach(a=>a.dispose());ui.close();ui.remove();Object.assign(race,{choices,count,quality,difficulty});exit(edit,reselect)
  }
  function action(act){
   if(!act)return;
+  if(act==='controllers')return controllerSetup();
   if(act==='exit')return close();
   if(act.startsWith('land-')&&mode==='ready'){
    const next=+act.slice(-1);if(next===land)return;
@@ -1747,23 +1748,46 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  });
  on(window,'blur',e=>{if(e.target===window)clear()});
  on(document,'visibilitychange',()=>{if(document.hidden&&mode==='fly')menu('pause')});
+ // Native controller indices can be sparse and can change on reconnect.
+ // Map by the chosen player, independently of the order of the race views.
  let prev=[];
+ function controllerSetup(player=seats()[0],notice=''){
+  if(mode==='fly')menu('pause');
+  clear();prev=[];
+  window.FishmanGamepad?.open({player,notice,onDone(){
+   prev=[];clear();last=performance.now();
+   if(!closed)card.querySelector('[data-act=fly]')?.focus({preventScroll:true})
+  }})
+ }
  function loop(now){
-  const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
-  pads.forEach((pad,n)=>{
-   const tap=k=>pad.buttons[k]?.pressed&&!prev[n]?.[k];
-   if(prev[n]){
-    if(mode==='fly'){if(tap(9)||tap(1))menu('pause')}
-    else if(!n){
-     const buttons=Array.from(card.querySelectorAll('button')),i=buttons.indexOf(document.activeElement);
-     if(tap(1))close();
-     else if(tap(0))buttons[i]?.click();
+  const input=window.FishmanGamepad;
+  if(input?.isOpen()){last=now;frame=requestAnimationFrame(loop);return}
+  const all=input?.playSeats()||[],ids=seats(),pads=ids.map(id=>all[id-1]||null);
+  const old=prev;
+  prev=pads.map(p=>p&&({index:p.index,id:p.id,down:p.buttons.map(b=>b.pressed)}));
+  const lost=pads.findIndex((p,n)=>old[n]&&(!p||old[n].index!==p.index||old[n].id!==p.id));
+  if(mode==='fly'&&lost>=0){
+   controllerSetup(ids[lost],'P'+ids[lost]+' lost a controller. Your run is paused. Reconnect or choose another controller.')
+  }else{
+   const first=pads.findIndex(Boolean);
+   for(const [n,pad] of pads.entries()){
+    if(!pad||!old[n]||pad.index!==old[n].index||pad.id!==old[n].id)continue;
+    const tap=k=>pad.buttons[k]?.pressed&&!old[n].down[k];
+    if(tap(8)){controllerSetup(ids[n]);break}
+    if(mode==='fly'){
+     if(tap(9)||tap(1)){menu('pause');break}
+    }else if(n===first){
+     if(tap(1)){if(mode==='pause')menu('fly');else close();break}
+     if(tap(9)&&mode==='pause'){menu('fly');break}
+     if(![0,12,13,14,15].some(tap))continue;
+     const buttons=Array.from(card.querySelectorAll('button:not(:disabled)')),i=buttons.indexOf(document.activeElement);
+     if(tap(0))buttons[i]?.click();
      else if(tap(12)||tap(14))buttons[(i+buttons.length-1)%buttons.length]?.focus();
-     else if(tap(13)||tap(15))buttons[(i+1)%buttons.length]?.focus()
+     else if(tap(13)||tap(15))buttons[(i+1)%buttons.length]?.focus();
+     break
     }
    }
-   prev[n]=pad.buttons.map(b=>b.pressed)
-  });
+  }
   if(closed)return;
   const dt=clamp((now-last)/1000,0,.24);last=now;
   if(mode==='fly'){

@@ -1,0 +1,44 @@
+/* Fishman input settings sit above the active game or Workshop dialog. */
+#padSetup{
+ color-scheme:dark;box-sizing:border-box;width:min(560px,95vw);max-width:96vw;
+ max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ touch-action:pan-y;padding:clamp(14px,3vw,24px);margin:auto;
+ background:radial-gradient(ellipse at 92% 0%,#10456a,transparent 58%),linear-gradient(145deg,#0b274b,#060f28);
+ border:1px solid #60e7ff;border-radius:22px;box-shadow:0 12px 64px #010519aa;
+ font:550 14px/1.42 system-ui,sans-serif;color:#d9edff;text-align:left;
+ --aqua:#63ffe1;--gold:#ffdf71
+}
+#padSetup::backdrop{background:#010a22ba}
+#padSetup *{box-sizing:border-box}
+#padSetup .padTop,#padSetup .padActions,#padSetup #padList div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#padSetup h2{color:#fff;font:900 clamp(21px,5vw,30px)/1.2 system-ui;letter-spacing:-.03em;margin:0}
+#padSetup h3{margin:0 0 5px;text-transform:uppercase;letter-spacing:.13em;font-size:12px;color:var(--aqua)}
+#padSetup #padTotal{color:var(--aqua);padding:4px 10px;background:#05182dbf;border-radius:16px;font-size:13px}
+#padSetup p{margin:10px 0;color:#d7eaff}
+#padSetup b,#padSetup #padStatus{color:var(--gold)}
+#padSetup .padRow{display:grid;grid-template-columns:30px minmax(0,1fr) 76px;align-items:center;gap:8px;border:1px solid #4774aa55;background:#123455c9;border-radius:14px;padding:8px 10px;margin-bottom:6px;scroll-margin:8px}
+#padSetup .padRow b{font-size:17px;color:#8ceaff}
+#padSetup :is(button,select){border-radius:9px;font:700 14px/1.25 system-ui;border:1px solid #508baf;background:#0b1c3c;color:white;min-height:36px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+#padSetup .padRow select{width:100%;text-overflow:ellipsis}
+#padSetup :is(button,select):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#padSetup .padRow small,#padSetup #padList span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#padSetup .padRow small{font-size:12px;color:#b5cbe4;line-height:1.55;padding-left:4px}
+#padSetup .linked small,#padSetup .padRow button{color:var(--aqua)}
+#padSetup .linked small:before{content:'● ';font-size:11px}
+#padSetup .listening{border-color:var(--gold);background:#274c62}
+#padSetup .listening button{color:var(--gold)}
+#padSetup #padTest{padding:10px 14px;background:#020e24ab;border-radius:12px;font-size:13px}
+#padSetup #padList div{padding:3px 0}
+#padSetup #padList strong{flex:none;color:#89acd3}
+#padSetup #padList .testing strong{color:#071e2f;background:var(--aqua);padding:1px 9px;border-radius:12px}
+#padSetup .padHint{font-size:12px;color:#a8d1f6}
+#padSetup .padActions{position:sticky;bottom:-2px;background:#081734;border-radius:12px;padding:4px}
+#padSetup .padActions button{min-height:40px}
+#padSetup #padDone{margin-left:auto;background:var(--gold);color:#082248;border-color:#ffe990;min-width:24%}
+@media(max-width:440px),(max-height:540px){
+ #padSetup{font-size:13px;padding:12px}
+ #padSetup .padRow{grid-template-columns:24px minmax(0,1fr) 62px;padding:5px 7px;gap:6px}
+ #padSetup :is(button,select){font-size:13px;padding:5px;min-height:33px}
+ #padSetup #padTotal{padding:4px 7px;font-size:12px}
+ #padSetup .padActions{gap:4px}
+}

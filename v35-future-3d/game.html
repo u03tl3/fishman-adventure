@@ -2221,9 +2221,9 @@ function renderWorkshop(s,dt){
 }
 
 function jump(slot=0){if(!active||!bridge)return false;const s=bridge.state(),p=s.players[slot];if(s.scene!=='playing'||!p||s.online)return false;let j=jumps.get(p);if(!j){j={h:0,v:0,ground:0,x:p.x,y:p.y};jumps.set(p,j);}if(j.h>j.ground+.04||j.v>0)return false;const a=p.craftActive&&p.craft?window.FishmanCraft.stats(p.craft):null;p.craftBoost=a?.rotors?1.5:0;j.v=a?Math.min(16,10+a.springs*1.3):(p.hero==='humpty'?11:10);j.h+=.015;return true;}
-function physics(s,dt){if(s.scene!=='playing')return;let pads=[];try{pads=navigator.getGamepads?.()||[];}catch{}
+function physics(s,dt){if(s.scene!=='playing')return;
  for(let i=0;i<s.players.length;i++){const p=s.players[i];if(!p)continue;let j=jumps.get(p);if(!j){j={h:0,v:0,ground:0,x:p.x,y:p.y};jumps.set(p,j);}
-  const pad=window.FishmanGamepad?.seat(i),down=!!pad?.buttons?.[6]?.pressed;if(down&&!gamepadJump[i])jump(i);gamepadJump[i]=down;
+  const down=!!window.FishmanGamepad?.isDown(i,6);if(down&&!gamepadJump[i])jump(i);gamepadJump[i]=down;
   if(s.online){j.h=0;j.v=0;p.jumpHeight=0;continue;}
   if(Math.hypot(p.x-j.x,p.y-j.y)>350){j.h=0;j.v=0;}
   const a=p.craftActive&&p.craft?window.FishmanCraft.stats(p.craft):null;const oldH=j.h;if(a&&p.craftBoost>0&&p.craftEnergy>0&&a.lift>=a.m*.8)j.v=Math.min(5,j.v+28*dt);j.v-=(a&&j.v<0?22/(1+a.wings*.25):22)*dt;j.h+=j.v*dt;let floor=0;
@@ -2428,26 +2428,8 @@ function render(dt){if(!active||!bridge)return false;if(window.FishmanPicturePat
 window.Fishman3D={screenMove(x,y){return {x:Math.cos(orbit)*x+Math.sin(orbit)*y,y:-Math.sin(orbit)*x+Math.cos(orbit)*y};},attach(b){bridge=b;stage=$('.stage-wrap');if(new URLSearchParams(location.search).get('view')==='classic'){showOriginal();graphicsStatus('Compatibility graphics');return false;}if(!init())return false;setActive(true);return true;},render(dt){try{return render(dt);}catch(e){console.error('Fishman 3D rendering error:',e);setActive(false);graphicsStatus('Compatibility graphics · 3D recovered safely');bridge?.notify('Original view restored after a 3D graphics error.',5);return false;}},jump,setActive,isPickupRendered(pickup){return active&&entities.get(pickup)?.visible===true;},get active(){return active&&!window.FishmanPicturePaths?.enabled(bridge?.state());},walls(){return platforms.map(p=>({x1:(p.x-p.w/2)*32/worldScale,x2:(p.x+p.w/2)*32/worldScale,y1:(p.z-p.d/2)*24/worldScale+350,y2:(p.z+p.d/2)*24/worldScale+350}));},inspect(){return{worldScale,active,platforms:platforms.map(p=>({...p})),gems:skyGems.map(p=>({...p})),entities:entities.size,drawCalls:renderer?.info.render.calls,triangles:renderer?.info.render.triangles,geometries:renderer?.info.memory.geometries,textures:renderer?.info.memory.textures,players:bridge?.state().players.map(p=>({x:p.x,y:p.y,height:p.jumpHeight||0})),camera:camera?.position.toArray()};}};
 })();
 </script>
-<script>/* Stable, independent local seats. Browser indices may be sparse; disconnecting P1 never steals P2. */
-(()=>{'use strict';
-const names=['a','b','x','y','lb','rb','lt','rt','view','menu','ls','rs','up','down','left','right'];
-const seats=[null,null,null,null],previous=[[],[],[],[]],ids=['','','',''],states=[],axes=[0,0,0,0];
-function all(){try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected);}catch{return [];}}
-function assign(){const pads=all();for(let i=0;i<4;i++){if(seats[i]!==null&&!pads.some(p=>p.index===seats[i])){seats[i]=null;previous[i]=[];}}
- for(const p of pads){if(seats.includes(p.index))continue;let i=ids.findIndex((id,j)=>id===p.id&&seats[j]===null);if(i<0)i=seats.indexOf(null);if(i>=0){seats[i]=p.index;ids[i]=p.id;previous[i]=[];}}
- return pads;
-}
-function seat(i){const pads=assign();return pads.find(p=>p.index===seats[i])||null;}
-function axis(x=0,y=0){const d=Math.hypot(x,y);if(d<.19)return{x:0,y:0};const n=Math.min(1,(d-.19)/.81);return{x:x/d*n,y:y/d*n};}
-function pollSeat(i){const pad=seat(i);if(!pad){states[i]={connected:false,left:{x:0,y:0},right:{x:0,y:0},down:{},pressed:[],fire:false,nav:0};return states[i];}
- const down={},pressed=[];names.forEach((name,b)=>{down[name]=!!pad.buttons[b]?.pressed||(pad.buttons[b]?.value||0)>(b===6||b===7?.22:.5);if(down[name]&&!previous[i][b])pressed.push(name);previous[i][b]=down[name];});
- const left=axis(pad.axes[0],pad.axes[1]),right=axis(pad.axes[2],pad.axes[3]);if(Math.hypot(left.x,left.y)<.05){left.x=+down.right-+down.left;left.y=+down.down-+down.up;const l=Math.max(1,Math.hypot(left.x,left.y));left.x/=l;left.y/=l;}
- const a=left.y>.6?1:left.y<-.6?-1:0,nav=a!==axes[i]?a:0;axes[i]=a;
- return states[i]={connected:true,index:pad.index,id:pad.id,left,right,down,pressed,fire:down.rt,nav};
-}
-window.FishmanGamepad={poll:()=>pollSeat(0),pollSeat,seat,axis,current:()=>states[0]||{},rumble(kind){try{seat(0)?.vibrationActuator?.playEffect('dual-rumble',{duration:kind==='hit'?180:65,strongMagnitude:.2,weakMagnitude:.25})?.catch(()=>{});}catch{}},inspect:()=>{assign();return [...seats];},version:'v35-four-seats'};
-})();
-</script>
+<link rel="stylesheet" href="controllers.css?55">
+<script src="controllers.js?55"></script>
 <script>/* Automatic score. A jukebox choice overrides all scene and phase changes. */
 (()=>{'use strict';
 const original=window.FishmanMusic;if(!original)return;
@@ -2810,7 +2792,7 @@ function menu(){scene='menu';g=null;cameraX=0;particles=[];toastLife=0;switchEl.
  const picks=chapters.map((ch,i)=>`<button class="chapterpick" data-start="${i}" ${i>=unlock?'disabled':''}><b>${i<unlock?'CHAPTER '+(i+1):'🔒 LOCKED'}</b><span>${ch.icon} ${ch.short}</span></button>`).join('');
  const rule=difficulty==='nightmare'?'☠ NIGHTMARE · 3 hearts in stages, 5 boss hearts, frantic volleys, extra trackers, fastest attacks and limited time.':difficulty==='expert'?'⚔ HERO · 6 items per zone, chasers, tighter dodge timing, 7 boss hearts and timed objectives.':'🌟 EASY · 4 items per zone, longer warnings, extra hearts, forgiving attacks and no boss timer.';
  const diffButtons=[['classic','🌟 EASY','Gentle · learn'],['expert','⚔ HERO','Tough · tactical'],['nightmare','☠ NIGHTMARE','Brutal · intense']].map(([key,name,desc])=>`<button class="diff-card ${difficulty===key?'active':''}" data-diff="${key}" aria-pressed="${difficulty===key}"><strong>${name}</strong><small>${desc}</small></button>`).join('');
- showScreen(`<span class="tag">${extraMode?'EXTRA MODE':'NORMAL MODE'} · ${clearCount()}/10 CLEARED · 1–4 PLAYERS</span><h1><span>FISHMAN</span></h1><div class="buttonrow"><button class="primary" data-do="home">◆ Fishman Base · Open World</button><button class="secondary" data-do="trials">⚡ Three Trials · Boss</button><button class="secondary" data-do="gauntlet">⚡ Boss Gauntlet · 9 bosses</button><button class="secondary" data-do="rider">Rider World</button><button class="secondary" data-do="bay">Workshop · Science Lab</button><button class="secondary" data-do="jukebox">♫ Jukebox</button></div><div class="buttonrow"><button data-do="mode" class="secondary" ${normalClears===fullSet?'':'disabled'}>${extraMode?'Return to Normal Mode':normalClears===fullSet?'★ Enter Extra Mode':'🔒 Extra Mode · '+clearCount()+'/10'}</button></div><p>${extraMode?'Overdrive · 3× patrols · Bosses have 15% more health and deal 2 hearts per hit.':normalClears===fullSet?'Extra Mode unlocked!':'Clear all ten chapters to unlock Extra Mode. Look for ✓ on completed chapters.'}</p><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}<button class="primary" data-picture="0">Start connected adventure</button></div><div class="picture-level-select" aria-label="Choose a chapter scene">${window.FishmanPicturePaths.levels.map((def,i)=>`<button class="picture-level-card" data-picture="${i}"><span class="picture-level-art" style="background-image:url('assets/${def.atlas?'pathway-chapters.png':'pathway-pictures.webp'}');background-size:200% ${def.rows*100}%;background-position:${(def.cell%2)*100}% ${Math.floor(def.cell/2)/(def.rows-1)*100}%"></span><strong>${clearedMask()&(1<<i)?'✓ ':''}${i+1} · ${i===3?'City Rescue':def.name}</strong></button>`).join('')}</div><details><summary>Explore 3D halls · Part 2</summary><div class="buttonrow">${[0,1,2,3,5,6,7,8].map(i=>'<button class="secondary" data-hall="'+i+'">'+window.FishmanPicturePaths.levels[i].name+'</button>').join('')}</div></details><details><summary>Story introductions and difficulty</summary><p>${rule}</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p></details>`);
+ showScreen(`<span class="tag">${extraMode?'EXTRA MODE':'NORMAL MODE'} · ${clearCount()}/10 CLEARED · 1–4 PLAYERS</span><h1><span>FISHMAN</span></h1><div class="buttonrow"><button class="primary" data-do="home">◆ Fishman Base · Open World</button><button class="secondary" data-do="trials">⚡ Three Trials · Boss</button><button class="secondary" data-do="gauntlet">⚡ Boss Gauntlet · 9 bosses</button><button class="secondary" data-do="rider">Rider World</button><button class="secondary" data-do="bay">Workshop · Science Lab</button><button class="secondary" data-do="controllers">Controllers</button><button class="secondary" data-do="jukebox">♫ Jukebox</button></div><div class="buttonrow"><button data-do="mode" class="secondary" ${normalClears===fullSet?'':'disabled'}>${extraMode?'Return to Normal Mode':normalClears===fullSet?'★ Enter Extra Mode':'🔒 Extra Mode · '+clearCount()+'/10'}</button></div><p>${extraMode?'Overdrive · 3× patrols · Bosses have 15% more health and deal 2 hearts per hit.':normalClears===fullSet?'Extra Mode unlocked!':'Clear all ten chapters to unlock Extra Mode. Look for ✓ on completed chapters.'}</p><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}<button class="primary" data-picture="0">Start connected adventure</button></div><div class="picture-level-select" aria-label="Choose a chapter scene">${window.FishmanPicturePaths.levels.map((def,i)=>`<button class="picture-level-card" data-picture="${i}"><span class="picture-level-art" style="background-image:url('assets/${def.atlas?'pathway-chapters.png':'pathway-pictures.webp'}');background-size:200% ${def.rows*100}%;background-position:${(def.cell%2)*100}% ${Math.floor(def.cell/2)/(def.rows-1)*100}%"></span><strong>${clearedMask()&(1<<i)?'✓ ':''}${i+1} · ${i===3?'City Rescue':def.name}</strong></button>`).join('')}</div><details><summary>Explore 3D halls · Part 2</summary><div class="buttonrow">${[0,1,2,3,5,6,7,8].map(i=>'<button class="secondary" data-hall="'+i+'">'+window.FishmanPicturePaths.levels[i].name+'</button>').join('')}</div></details><details><summary>Story introductions and difficulty</summary><p>${rule}</p><div class="difficulty-picks" aria-label="Choose one of three difficulty levels">${diffButtons}</div><div class="buttonrow">${hasExpedition()?button('Resume Checkpoint','saved'):''}${button(unlock>1?'Continue Story':'Start Adventure','continue')}${button('⚡ Boss Practice','boss','secondary')}${button('🚤 Submarine Practice','submarine','secondary')}</div><div class="chaptergrid">${picks}</div><p class="tip">XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE · X SKILL · Y HERO · MENU PAUSE. TOUCH: RIGHT STICK AIMS + FIRES.</p></details>`);
 }
 function intro(n){level=n;scene='intro';g=null;cameraX=0;particles=[];toastLife=0;keys={};held={};resetStick();const d=chapters[n];switchEl.style.display='none';
  const xboxTip=window.FishmanGamepad?.current?.().connected?'<br><strong style="color:#aff6ff">🎮 XBOX: LEFT MOVE · RIGHT AIM · RT FIRE · A/B USE/DODGE · X SKILL · Y HERO · MENU PAUSE</strong>':'';
@@ -2831,7 +2813,7 @@ function die(why='Watch out for moving obstacles!'){
  const retry=g.lives>0,hearts='♥'.repeat(g.lives)+'♡'.repeat(g.maxLives-g.lives);
  showScreen(`<span class="tag">${retry?'One life lost':'Out of lives'}</span><div class="portrait">${retry?'💫':'💔'}</div><h1>${retry?'READY TO':'GAME'} <span>${retry?'REVIVE!':'OVER'}</span></h1><p>${why}<br>${retry?(g.challenge?'This boss round will restart with FULL health.':'Your checkpoint is saved. You will return with a FULL health bar.'):'No lives remain. Restart the chapter for a fresh set of lives.'}</p><div class="goals"><strong>${retry?'LIVES REMAINING':'CHAPTER RESTART'}</strong><div style="font-size:20px;color:#ff9aaa">${hearts} · ${g.lives}/${g.maxLives}</div></div><div class="buttonrow">${button(retry?'♥ Revive — Full Health':'↻ Restart Chapter — Full Lives','retry')}${button('Chapter Select','menu','secondary')}</div>`);
 }
-function pause(){if(scene==='playing'){resetStick();held={};keys={};scene='paused';showScreen(`<span class="tag">GAME PAUSED</span><div class="portrait">⏸️</div><h1>PAUSED</h1><p>Ready for the next move?</p><div class="buttonrow">${button('Resume','resume')}${button('Fishman Base','home','secondary')}${button('Restart Chapter','play','secondary')}${button('Main Menu','menu','secondary')}</div>`);}else if(scene==='paused'){scene='playing';hideScreen();}}
+function pause(){if(scene==='playing'){resetStick();held={};keys={};scene='paused';showScreen(`<span class="tag">GAME PAUSED</span><div class="portrait">⏸️</div><h1>PAUSED</h1><p>Ready for the next move?</p><div class="buttonrow">${button('Resume','resume')}${button('Controllers','controllers','secondary')}${button('Fishman Base','home','secondary')}${button('Restart Chapter','play','secondary')}${button('Main Menu','menu','secondary')}</div>`);}else if(scene==='paused'){scene='playing';hideScreen();}}
 function item(x,y,type){return {x,y,type,got:false};}
 function hazard(x,y,ax,ay,rate,phase,type='root',hunter=false){
  const maxHp=nightmare()?10:hardMode?8:6;
@@ -4953,6 +4935,7 @@ function gamepadRelease(){
  gamepadOwnsMove=false;gamepadOwnsAim=false;
 }
 function pollXboxController(){
+ if(window.FishmanGamepad?.isOpen()||document.getElementById('jukebox')?.open){gamepadRelease();return;}
  if(scene==='workshop'){window.FishmanWorkshop?.poll();return;}
  const pad=window.FishmanGamepad?.poll?.();
  if(!pad?.connected){
@@ -4967,6 +4950,7 @@ function pollXboxController(){
  if(scene!=='playing'){
   gamepadRelease();
   if(pad.nav)gamepadNavigateMenu(pad.nav);
+  if(pad.pressed.includes('view')){command('controllers');return;}
   if(pad.pressed.includes('a'))gamepadActivateMenu();
   if(pad.pressed.includes('b')){
    if(scene==='paused')pause();
@@ -5051,7 +5035,7 @@ function localTick(dt){
  if(localCount<2||!g||scene!=='playing'||(net()?.connected&&net()?.role!=='local'))return;
  localPrepare();
  for(let slot=1;slot<localCount;slot++){
-  const p=localTeam[slot],map=localControls[slot-1],pad=window.FishmanGamepad?.seat(slot);
+  const p=localTeam[slot],map=localControls[slot-1];
   const padState=window.FishmanGamepad?.pollSeat(slot);
   if(padState?.pressed.includes('rb'))localWith(p,()=>cycleWeapon());
   if(padState?.pressed.includes('a')||padState?.pressed.includes('b'))localWith(p,()=>interact());
@@ -5079,10 +5063,10 @@ function localTick(dt){
   p.speedBoost=Math.max(0,(p.speedBoost||0)-dt);
   p.freezeTime=Math.max(0,(p.freezeTime||0)-dt);
   p.sonarTime=Math.max(0,(p.sonarTime||0)-dt);
-  const fire=localHeld[map.fire]||touch.fire||pad?.buttons?.[7]?.pressed;
+  const fire=localHeld[map.fire]||touch.fire||padState?.fire;
   if(touch.fireQueued){p.attackQueued=true;touch.fireQueued=false;}
   if((fire||p.attackQueued)&&p.cool<=0)localWith(p,()=>weaponFire());
-  const skill=localHeld[map.skill]||touch.skill||pad?.buttons?.[2]?.pressed;
+  const skill=localHeld[map.skill]||touch.skill||padState?.down.x;
   if(skill&&p.skillCooldown<=0)localWith(p,()=>useSpecialSkill());if(touch.skill)touch.skill=false;
   if(touch.weapon){touch.weapon=false;localWith(p,()=>cycleWeapon());}
   if(touch.interact){touch.interact=false;localWith(p,()=>interact());}
@@ -5285,7 +5269,13 @@ function unlockMusic(e){
 }
 document.addEventListener?.('pointerup',unlockMusic,true);
 document.addEventListener?.('keydown',unlockMusic,true);
-function command(doit){if(net()?.role==='guest')return;frameFaulted=false;if(doit==='saved'){resumeExpedition();musicStart();return;}switch(doit){
+function command(doit){
+ if(doit==='controllers'){
+  if(scene==='playing'&&net()?.role!=='guest')pause();
+  clearAllInput();gamepadRelease();gamepadConnected=false;
+  window.FishmanGamepad?.open();return;
+ }
+ if(net()?.role==='guest')return;frameFaulted=false;if(doit==='saved'){resumeExpedition();musicStart();return;}switch(doit){
  case 'mode':changeMode();break;
  case 'trials':clearAllInput();level=4;start(0);localPrepare();musicStart();break;
  case 'jukebox':{
@@ -6052,6 +6042,6 @@ refreshStatus();
 })();
 </script>
 <script src="future-fit.js?build=20261229-r5"></script>
-<link rel="stylesheet" href="bay.css?54"><script src="rider.js?54"></script><script src="bay.js?54"></script><script src="jukebox.js?build=20270101-r49"></script>
+<link rel="stylesheet" href="bay.css?54"><script src="rider.js?55"></script><script src="bay.js?55"></script><script src="jukebox.js?build=20270101-r49"></script>
 </body>
 </html>
