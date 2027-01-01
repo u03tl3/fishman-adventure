@@ -58,12 +58,12 @@ const equipment=['Free swim','Jetboard','Reef sub','Paddle ring','Manta jets'];
 const templates=[
  ['Rover',{6:1,7:8,8:1,11:6,13:7,16:1,17:3,18:1}],
  ['Skiff',{6:2,7:9,8:2,11:2,13:2,16:3,17:6,18:3}],
- ['Flyer',{6:4,7:7,8:4,11:3,13:3,16:4,17:6,18:4}],
+ ['Flyer',{5:48,9:48,6:4,7:7,8:4,11:3,13:3,16:4,17:6,18:4}],
  ['Amphibian',{6:1,7:7,8:1,11:2,13:2,16:1,17:3,18:1}],
  ['Jetpack',{7:6,11:4,13:4,17:3}],
  ['Wavejet',{6:2,7:7,8:2,11:2,13:2,16:44,17:6,18:44,41:52,43:52}],
  ['Climber',{6:40,7:8,8:40,11:5,13:5,16:40,17:6,18:40,41:3,42:60,43:3}],
- ['Skywing',{5:48,6:4,7:6,8:4,9:48,10:48,11:6,13:6,14:48,16:4,17:60,18:4,32:52,36:56,38:56,42:52}]
+ ['Skywing',{16:3,18:3,5:48,6:4,7:6,8:4,9:48,10:48,11:6,13:6,14:48,17:60,32:52,36:56,38:56,42:52}]
 ];
 const pattern=n=>Array.from({length:n>=5?50:25},(_,j)=>templates[n]?.[1][j]||0);
 const kind=n=>n>=40?10+Math.floor((n-40)/4):n%10;
@@ -113,6 +113,7 @@ function stats(grid){
  const [,tyres,floats,fans,rotors,springs,cells,magnets,rams,guns,tracks,jets,wings,,rockets,gyros]=count;
  const wheels=tyres+tracks;
  return {grid,count,arms,roof,solar,shaded,misplaced,tracks,jets,wings,rockets,gyros,jx,jz,jm,ex,ez,em,m,mx,mz,inertia,span,fx,fz,moment,wx,wz,wheelMoment,rx,rz,bx,bz,wheels,floats,fans,rotors,springs,cells,magnets,rams,guns,
+  climb:fans&&wings?(6+fans*5+wings*1.6+rotors*1.3)/(1+(m-7*fans)*.002):0,
   lift:physics.rotor*rotors,buoy:physics.displacement*floats,capacity:100+cells*65,
   pull:magnets?Math.min(16,6+3*magnets):0,connected:linked(grid).size===arms.length+1}
 }
@@ -487,7 +488,7 @@ class BayRasterizer{
  }
  setPixelRatio(r){this.ratio=r}
  setSize(w,h){
-  const budget=this.rider?2200000:[606000,1580000,288000][this.quality||0];
+  const budget=this.rider?8294400:[606000,1580000,288000][this.quality||0];
   const k=min(sqrt(budget/(w*h)),max(.58,min(this.ratio,this.quality===1?1.32:1)));
   this.w=this.domElement.width=this.rider?Math.max(6,Math.round(w*k/6)*6):Math.round(w*k/2)*2;this.h=this.domElement.height=Math.round(h*k);
   this.bytes=this.ctx.createImageData(this.w,this.h);this.pix=new Uint32Array(this.bytes.data.buffer);
@@ -1753,11 +1754,11 @@ class Workshop{
   const info=parts[marker]||parts[3];
   const activity=[0,5,1,0,2,3,6,7,0,7,5,1,2,6,0,4][marker]||0;
   const topic=['Push','Float','Flight','Springs','Balance','Gears','Power','Code'][activity];
-  this.find('.wkInfo').innerHTML='<b>'+info[0]+' · '+info[1]+' kg '+button('learn'+activity,flask+topic,'wkExplore')+'</b> '+info[3];
+  this.find('.wkInfo').innerHTML='<b>'+info[0]+' · '+info[1]+' kg '+button('learn'+activity,flask+topic,'wkExplore')+'</b> '+info[3]+' Rider World · '+['','More grip','Faster on water','More lift with wings','Extra lift with fan and wing','Higher jumps and quicker trap recovery','Longer boosts','Wider pickup range','Trap protection','Faster firing','More grip and trap resistance','Water speed','Flight with fans and slower descent','Boost recharge when exposed','Extra boost thrust','Steadier handling'][marker||3]+'.';
   const rule=this.g.s.tech.slots[this.seat].rule;
   this.by('lab').classList.toggle('hasRule',!!rule);
   const yes=ok=>ok?'good':'';
-  this.find('.wkData').innerHTML=stat('Mass',a.m+' kg')+stat('Float max',a.buoy+' kg',yes(a.buoy>=a.m))+stat('Rotor max',a.lift+' kg',yes(a.lift>a.m))+stat('Charge',a.capacity)+stat('Solar','+'+(a.solar*tech.physics.solarRate(this.g.s.tech.seals))+'/s',yes(a.solar))+stat('Tracks',a.tracks,yes(a.tracks>=2));
+  this.find('.wkData').innerHTML=stat('Mass',a.m+' kg')+stat('Float max',a.buoy+' kg',yes(a.buoy>=a.m))+stat('Rotor max',a.lift+' kg',yes(a.lift>a.m))+stat('Charge',a.capacity)+stat('Solar','+'+(a.solar*tech.physics.solarRate(this.g.s.tech.seals))+'/s',yes(a.solar))+stat('Rider flight',a.climb?a.climb.toFixed(1)+' m/s':'Fan + wing',yes(a.climb));
   const warn=!valid||a.rotors&&a.lift<=a.m||a.floats&&a.buoy<a.m;
   const text=a.misplaced?'Move tracks, wheels, springs, jets and floats to the chassis.':!connected?'Join the red parts to the cockpit.':!a.arms.length?'Start next to the cockpit.':
    a.shaded?'A covered solar panel cannot charge.':a.rotors&&a.lift<=a.m&&!a.wings?'Too heavy to fly. Add rotors or take parts off.':
