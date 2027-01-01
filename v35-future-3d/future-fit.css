@@ -379,3 +379,33 @@ html.pads-hidden #rider .rwPane aside[data-item]:not([data-item=""])::after{cont
 @media (display-mode:standalone),(display-mode:fullscreen){
  #displayBar button[data-fullscreen]:not([aria-pressed=true]),#rider button[data-fullscreen]:not([aria-pressed=true]){display:none}
 }
+
+/* Rider item prompts are scoped to each driver's pane, including split screen. */
+#rider .rwCard .rwItemHelp{font-size:clamp(12px,2.1vmin,15px);line-height:1.55;color:#e3fbff}
+#rider .rwItemHelp b{color:#ffe27b;white-space:nowrap}
+#rider .rwItemHelp kbd{
+ display:inline-block;min-width:1.8em;padding:1px 5px;
+ border:1px solid #98e9ff82;border-bottom-width:2px;border-radius:6px;
+ background:#173952;color:#a6fff6;font:800 .95em/1.2 system-ui
+}
+#rider .rwPane .rwPower{font-variant-numeric:tabular-nums;white-space:nowrap}
+#rider .rwPane .rwPower.loaded{
+ padding:6px 10px;line-height:1.15;background:linear-gradient(125deg,#442297ed,#7e247adc);
+ border:2px solid #ffe272;box-shadow:0 2px 6px #04132766,inset 0 0 12px #fb88ff33
+}
+#rider .rwPane .rwPower.loaded:active{background:#ffdf75;color:#071633;text-shadow:none}
+#rider .rwPane .rwPower.loaded::after{
+ display:block;content:attr(data-keys);font-size:max(10px,.77em);font-weight:750;
+ margin-top:3px;color:white;pointer-events:none
+}
+#rider .rwPane .rwPower.loaded:active::after{color:inherit}
+html.pads-hidden #rider .rwPane aside[data-item]:not([data-item=""])::after{
+ display:block;content:attr(data-item);font-size:.95em;color:#9bffef
+}
+@container (max-height:246px) or (max-width:290px){
+ #rider .rwPane .rwPower.loaded{font-size:11px;padding:3px 6px}
+ #rider .rwPane .rwPower.loaded::after{font-size:9px;margin-top:1px}
+}
+@container (max-height:210px){
+ #rider .rwPane .rwPower{top:46%}
+}

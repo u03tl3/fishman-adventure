@@ -54,8 +54,8 @@ const SCALE=1000/768,TOP=(620-432*SCALE)/2;
 function project(x,y,h=0,s=bridge?.state()){if(!s?.g)return {x,y,z:1};const p=raw(x,y,s);return {x:p.x*SCALE,y:TOP+p.y*SCALE-h*17*p.scale,z:p.scale*SCALE};}
 function jacobian(x,y,s){const e=.0001,a=raw(x-e,y,s),b=raw(x+e,y,s),c=raw(x,y-e,s),d=raw(x,y+e,s);return {a:(b.x-a.x)/(2*e),b:(d.x-c.x)/(2*e),c:(b.y-a.y)/(2*e),d:(d.y-c.y)/(2*e)};}
 function solve(j,x,y){const det=j.a*j.d-j.b*j.c;if(Math.abs(det)<1e-10)return {x:0,y:0};return {x:(j.d*x-j.b*y)/det,y:(-j.c*x+j.a*y)/det};}
-function screenMove(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.direction(x,y);if(s?.g?.sea)return {x,y};if(!enabled(s)||!actor)return {x,y};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
-function aimAt(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.aim(x,y)||actor;if(s?.g?.sea)return window.Tideport.aim(x,y);return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
+function screenMove(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.direction(x,y);if(s?.g?.sea)return {x,y};if(!enabled(s)||!actor)return {x,y};if(window.FishmanPromenade)return {x:-y,y:x};const v=solve(jacobian(actor.x,actor.y,s),x,y),len=Math.hypot(v.x,v.y),mag=Math.min(1,Math.hypot(x,y));return len?{x:v.x/len*mag,y:v.y/len*mag}:{x:0,y:0};}
+function aimAt(x,y,actor,s=bridge?.state()){if(window.Atrium?.active(s?.g))return window.Atrium.aim(x,y)||actor;if(s?.g?.sea)return window.Tideport.aim(x,y);if(window.FishmanPromenade)return window.FishmanPromenade.aim(x,y)||actor;return inverse((x-camera.x)/camera.k,(y-camera.y)/camera.k,actor,s)}
 function inverse(x,y,actor,s=bridge?.state()){
  if(indoor(s))return {x:x/SCALE/.512,y:350+((y-TOP)/SCALE-270)/.53};
  if(!s?.g)return {x,y};const target={x:x/SCALE,y:(y-TOP)/SCALE},def=level(s),length=s.g.runLength||6000;
@@ -72,6 +72,7 @@ function focus(x,z,room){return room?1.32:Math.min(10,(2.3+1.95*clamp(x/6000,0,1
 function touches(p,it,r,s){
  if(window.Atrium?.active(s.g)||s.g?.sea)return Math.hypot(p.x-it.x,p.y-it.y)<=Math.max(83,r);
  if(!enabled(s))return Math.hypot(p.x-it.x,p.y-it.y)<=r;
+ if(window.FishmanPromenade&&!indoor(s))return Math.hypot((p.x-it.x)*.74,p.y-it.y)<=Math.max(55,r*1.03);
  const room=indoor(s),dx=Math.abs(p.x-it.x);
  if(dx>(room?130:Math.max(260,r*3)))return false;
  const a=project(p.x,p.y,0,s),b=project(it.x,it.y,0,s);
@@ -81,6 +82,7 @@ function touches(p,it,r,s){
 function move(p,dx,dy,dt,speed,s,bounds){
  if(s.g.sea)return window.Tideport.move(p,dx,dy,dt,s,speed);
  if(indoor(s)&&window.Atrium)return window.Atrium.walk(p,dx,dy,dt,speed);
+ if(window.FishmanPromenade)return window.FishmanPromenade.move(p,dx,dy,dt,speed,s,bounds);
  speed*=p.hero==="fish"?2.65:1.95;
  const magnitude=Math.min(1,Math.hypot(dx,dy)),from={x:p.x,y:p.y};
  if(magnitude<.001){p.motionVX=0;p.motionVY=0;p.moveIntensity=0;return;}
@@ -104,7 +106,7 @@ function move(p,dx,dy,dt,speed,s,bounds){
  }
  p.motionVX=(p.x-from.x)/Math.max(dt,.001);p.motionVY=(p.y-from.y)/Math.max(dt,.001);p.motionHero=p.hero;p.moveIntensity=magnitude;p.motionCharge=clamp((p.motionCharge||0)+dt*.5,0,1);p.motionTrail||=[];
 }
-function spawn(p,slot,leader,s){if(indoor(s)&&!s.g.sea&&window.Atrium){p.x=leader.x+(leader.x>5400?-1:1)*slot*145;p.y=leader.y;window.Atrium.constrain(p);return;}if(s.g.sea){p.x=leader.x+slot*100;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*650,150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
+function spawn(p,slot,leader,s){if(indoor(s)&&!s.g.sea&&window.Atrium){p.x=leader.x+(leader.x>5400?-1:1)*slot*145;p.y=leader.y;window.Atrium.constrain(p);return;}if(s.g.sea){p.x=leader.x+slot*100;p.y=leader.y+65;return;}const length=s.g.runLength||6000,direction=leader.x<length-2200?1:-1;p.x=clamp(leader.x+direction*slot*(window.FishmanPromenade?124:650),150,length-250);p.y=[350,220,470,290][slot]||350;p.motionVX=0;p.motionVY=0;}
 function constrain(p,s){if(s.g.sea)return;if(indoor(s)&&window.Atrium){window.Atrium.constrain(p);return;}p.x=clamp(p.x,75,(s.g.runLength||6000)-75);p.y=clamp(p.y,170,535);}
 function label(c,value,x,y,size=12,color='#fff'){c.font=`800 ${size}px system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#073447';c.strokeText(value,x,y);c.fillStyle=color;c.fillText(value,x,y);}
 // Prepare only the current tile. Filtering once avoids a full-screen filter
@@ -135,6 +137,9 @@ function landscape(c,art,def){
 function render(c,dt,b=bridge){const s=b?.state();if(!enabled(s))return false;bridge=b;clock+=s.scene==='playing'?dt:0;
  if(window.Atrium?.active(s.g))return window.Atrium.render(c,s,b,clock,dt);
  if(s.g.sea)return window.Tideport.render(c,s,b,clock);
+ if(window.FishmanPromenade&&!indoor(s)){
+  const def=level(s);return window.FishmanPromenade.paint(c,s,b,clock,dt,def,images[def.atlas]);
+ }
  const g=s.g,def=level(s),art=images[def.atlas],length=g.runLength||6000,ps=s.players;c.save();c.clearRect(0,0,1000,620);c.fillStyle='#061d32';c.fillRect(0,0,1000,620);
  const room=indoor(s),points=ps.map(p=>project(p.x,p.y,0,s)),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
@@ -225,7 +230,7 @@ function spaceLoot(s){
  const room=g.wave===1;
  const occupied=[...g.items,...g.hazards].map(o=>({x:o.x,y:o.y}));
  for(let i=0;i<4;i++)occupied.push({x:i*1500+85,y:350});
- const map=o=>room?o:raw(o.x,o.y,s);
+ const map=o=>room?o:window.FishmanPromenade?{x:o.x*.67,y:o.y}:raw(o.x,o.y,s);
  const used=occupied.map(map);
  for(const key of ['weaponPickups','skillCrystals','awards','stars']){
   for(const it of g[key]||[]){

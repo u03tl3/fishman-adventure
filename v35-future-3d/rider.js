@@ -935,7 +935,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
     r.message=p.jump?'Super jump!':'Speed pad!';r.until=time+1;break
    }
    if(!r.power)for(const b of boxes)if(b.back<=time&&(b.x-r.x)**2+(b.z-r.z)**2+(r.air-b.base)**2<(r.magnet>time?32:4.7+r.rig.reach)**2){
-    r.power=powers[Math.floor(Math.random()*6)];b.back=time+5;r.message=r.power+' ready!';r.until=time+1;break
+    givePower(r);b.back=time+5;break
    }
    r.cool-=dt;
    if((key(5)||pad?.buttons[2]?.pressed||pad?.buttons[7]?.pressed||r.blitz>time)&&r.cool<=0){
@@ -1021,8 +1021,6 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    ctx.translate(r.x*scale,r.z*scale);ctx.rotate(r.yaw);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.fillStyle='white';ctx.fill();ctx.restore();
    r.hud.textContent='P'+r.id+'  •  '+Math.round(Math.abs(r.speed)*3.6)+' km/h  ⚡'+Math.round(r.boost)+'  ◆ '+r.crystals+'  •  Hits '+r.score;
    r.guide.textContent=r.until>time?r.message:r.cooling?'Recharging boost':r.zone+' · '+Math.round(r.air)+' m';
-   r.powerButton.classList.toggle('loaded',!!r.power);
-   r.powerButton.textContent=r.power?'▶ '+r.power:([['Rocket',r.warp],['Blitz',r.blitz],['Shield',r.shield],['Magnet',r.magnet],['Infinity',r.infinity]].find(a=>a[1]>time)?.[0]||'? Box');
    setAbilityLabel(r)
   }
  }
@@ -1033,6 +1031,10 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    b.lane=(k%5-2)*12+Math.random()*9-4.5;
    const spot=pose(b.s,b.lane);b.g.position.copy(spot.p);b.a=spot.a
   })
+ }
+ function givePower(r){
+  r.power=powers[Math.floor(Math.random()*powers.length)];
+  r.message=r.cpu?'':r.power+' ready!';r.until=time+1.6
  }
  function usePower(r){
   if(!r.power||r.done||r.recover>0)return;
@@ -1067,8 +1069,10 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  }
  const held=new Set(),pointers=new Map(),events=new AbortController(),on=(el,name,fn)=>el.addEventListener(name,fn,{capture:true,signal:events.signal});
  const controls=[['KeyA','KeyD','KeyW','KeyS','Space','KeyF'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Enter'],['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO'],['Numpad4','Numpad6','Numpad8','Numpad5','Numpad0','NumpadEnter']];
- const hints=['WASD · Space · F · G','Arrows · R Shift · Enter · /','IJKL · U · O · H','Num 8456 · 0 · Enter · 9'];
+ const hints=['WASD · Space · F','Arrows · R Shift · Enter','IJKL · U · O','Num 8456 · 0 · Enter'];
  const powerKeys=['KeyG','Slash','KeyH','Numpad9'];
+ const powerLabels=['G','/','H','Num 9'];
+ const powerHint=n=>'Xbox Y · '+powerLabels[n];
  const fmt=n=>{
   const k=Math.round(n*100);
   return Math.floor(k/6000)+':'+(k%6000/100).toFixed(2).padStart(5,'0')
@@ -1153,16 +1157,33 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    renderer.overlay=layer;renderer.labels=layer.getContext('2d')
   }
   for(const b of pane.querySelectorAll('button')){
-   b.onpointerdown=e=>{e.preventDefault();if(b.dataset.key==='8'&&mode==='fly')riders[n].wantDive=true;if(b.dataset.key==='6'){if(mode==='fly')usePower(riders[n]);return}b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,n*10+Number(b.dataset.key));b.classList.add('pressed')};
+   if(b.dataset.key==='6'){
+    const activate=()=>{if(mode==='fly'&&!trial&&riders[n])usePower(riders[n])};
+    b.onpointerdown=e=>{e.preventDefault();activate()};
+    // Support assistive activation without replaying the click after a touch.
+    b.onclick=e=>{if(e.detail===0)activate()};
+    continue
+   }
+   b.onpointerdown=e=>{e.preventDefault();if(b.dataset.key==='8'&&mode==='fly')riders[n].wantDive=true;b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,n*10+Number(b.dataset.key));b.classList.add('pressed')};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{pointers.delete(e.pointerId);b.classList.remove('pressed')}
   }
   const tuning=rig(stats),pace=tuning.pace;
   return {id,n,rig:tuning,powerButton:pane.querySelector('.rwPower'),body,ship,jets,stats,pane,canvas,camera,renderer,pace,hud:pane.querySelector('header'),guide:pane.querySelector('aside'),s:0,idx:0,lane:(n-(count-1)/2)*4,lift:0,bank:0,hp:6,boost:100,cool:0,hit:0,elapsed:0,score:0,done:false}
  }
  function setAbilityLabel(r){
-  // Keep the item visible to gamepad users who hide the touch buttons.
-  const label=r.powerButton.textContent==='? Box'?'':r.powerButton.textContent;
-  if(r.guide.dataset.item!==label)r.guide.dataset.item=label
+  if(trial)return;
+  const b=r.powerButton,loaded=!!r.power&&!r.done;
+  const active=!loaded&&!r.done&&[['Rocket',r.warp],['Infinity',r.infinity],['Slowed',r.shield>time?0:r.slow],['Blitz',r.blitz],['Magnet',r.magnet],['Shield',r.shield]].find(v=>v[1]>time);
+  const text=loaded?'▶ '+r.power:active?active[0]+' '+Math.ceil(active[1]-time)+'s':'? Box';
+  if(r.shownPower===text)return;
+  r.shownPower=text;
+  b.classList.toggle('loaded',loaded);
+  b.textContent=text;
+  b.dataset.keys=loaded?powerHint(r.n):'';
+  b.setAttribute('aria-label','P'+r.id+' '+(loaded?'Use '+r.power+'. Tap, press Xbox Y or '+powerLabels[r.n]:active?text:'Collect a question box for an ability'));
+  b.setAttribute('aria-disabled',String(!loaded));
+  // Keep the item and its shortcut visible even with the touch controls hidden.
+  r.guide.dataset.item=loaded?r.power+' · '+powerHint(r.n):active?text:''
  }
  function removeShot(i){world.remove(shots[i].g);shots.splice(i,1)}
  function start(){
@@ -1307,8 +1328,8 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    if(!trial&&!r.power&&r.lastBox!==r.idx){
     const box=boxes.find(b=>b.i===r.idx&&prev<b.s&&r.s>=b.s&&hypot(r.lane-b.lane,r.lift)<(r.magnet>time?24:4.7+(r.rig?.reach||0)));
     if(box){
-     r.lastBox=r.idx;r.power=powers[Math.floor(Math.random()*powers.length)];
-     r.useAt=time+.6;r.message=r.power+' ready!';r.until=time+1.3;r.score+=75
+     r.lastBox=r.idx;givePower(r);
+     r.useAt=time+.6;r.score+=75
     }
    }
    if(prev<gem.s&&r.s>=gem.s&&hypot(r.lane-gem.lane,r.lift)<(r.magnet>time?26:2.9+(r.rig?.reach||0))){
@@ -1657,9 +1678,6 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    drawRaceMap(ctx,w,h,r);
    ctx.restore();
    const foe=r.target?.hp>0?r.target:null;
-   const active=[['Rocket',r.warp],['Infinity',r.infinity],['Slowed',r.shield>time?0:r.slow],['Blitz',r.blitz],['Magnet',r.magnet],['Shield',r.shield]].find(v=>v[1]>time);
-   r.powerButton.classList.toggle('loaded',!!r.power);
-   r.powerButton.textContent=r.power?'▶ '+r.power:active?active[0]+' '+Math.ceil(active[1]-time):'? Box';
    setAbilityLabel(r);
    const compact=r.pane.clientWidth<490;
    const zone=compact?'':regions[Math.min(8,Math.floor(idx/5))]+'  ·  ';
@@ -1678,7 +1696,9 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const heading=free?'3.2 KM²  /  FREE DRIVE':(end/1000).toFixed(1)+' KM  /  45 RINGS  /  '+(trial?'TIME TRIAL':'9 GUARDIANS');
   const help=free?'West · peaks / South · forest / East · reef. Tap Dive or LB in deep water to dive or surface.':
     trial?'Set a time, then chase your ghost. Each ring shows time gained or lost. No enemies, CPU rivals or item boxes.':
-    (8-count)+' CPU rivals · Hold Fire to beat guardians. Collect ? boxes and tap your ability to use it.';
+    (8-count)+' CPU rivals · Hold Fire to beat guardians.';
+  const itemHelp='<p class="rwItemHelp">Collect a <b>? Box</b>, then tap the item on the left or press <b>Xbox Y</b>.<br>Keyboard · '+
+   seats().map((id,n)=>'P'+id+' <kbd>'+powerLabels[n]+'</kbd>').join(' &nbsp; ')+'</p>';
   const starsHint='<p class="rwTasks">★ Finish in the top 3 &nbsp; ★ Hit 5 pads &nbsp; ★ Take 2 shortcuts</p>';
   const switcher='<div class="rwModes">'+button('battle','Battle Race')+button('trial','Time Trial')+'</div>';
   const grid='<div class="rwLands">'+lands.map((name,i)=>button('land-'+i,name)).join('')+'</div>';
@@ -1687,6 +1707,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const actions=button('fly',pause?'Resume':ready?(free?'Free drive':trial?'Start trial':'Launch'):'Race again')+(pause&&!free?button('restart','Restart'):'')+button(ready?'exit':'lobby',ready?'Workshop':'Riders & lands');
   card.innerHTML='<small>'+lands[land].toUpperCase()+' · '+heading+'</small><h2>'+(ready?'Rider World':pause?(free?'Test paused':'Race paused'):trial?'Trial complete!':'Circuit complete!')+'</h2>'+
    (ready?grid+'<p>'+courses[land]+'</p>'+(free?'':switcher)+'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>'+help+'</p>':'')+
+   (!trial&&(ready||pause)?itemHelp:'')+
    (!free&&!trial?starsHint:'')+
    seats().map((id,n)=>{
     const a=api.riderReward(id,null,null,land),r=riders[n],best=trial?trialBest(id):a.best;
