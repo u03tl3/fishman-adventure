@@ -575,7 +575,20 @@ class BayRasterizer{
    if(!this.frustum.intersectsObject(o))return;
    (o.material.transparent?transparent:opaque).push(o)
   });
-  if(scene.userData.vault){
+  if(scene.userData.vault&&scene.userData.parkSky){
+   const {x,y,w,h,W,H,pixels,wet}=scene.userData.parkSky;
+   this.night=0;this.tint={x:0,w:0};this.region=-1;this.depth.fill(0);
+   if(!this.skyX||this.skyX.length!==this.w)this.skyX=new Uint16Array(this.w);
+   const skyX=this.skyX;
+   for(let j=0;j<this.w;j++)skyX[j]=(x+w*j/this.w)%W;
+   let lastRow=-1;
+   for(let i=0;i<this.h;i++){
+    const row=(y+h*i/this.h|0)*W,start=i*this.w;
+    if(row===lastRow)this.pix.copyWithin(start,start-this.w,start);
+    else for(let j=0;j<this.w;j++)this.pix[start+j]=pixels[row+skyX[j]];
+    lastRow=row
+   }
+  }else if(scene.userData.vault){
    this.night=0;this.tint={x:0,w:0};this.region=-1;this.depth.fill(0);
    const c=scene.background;
    for(let j=0;j<this.h;j++){
@@ -608,7 +621,7 @@ class BayRasterizer{
   if(count*6>this.pos.length)this.pos=new Float32Array(count*6);
   const v=this.pos;
   const r=mat.color.r,g=mat.color.g,b=mat.color.b;
-  const hold=count>1460&&!raw,soft=mat.userData.soft,hero=o.userData.hero;
+  const hold=count>1460&&(!raw||this.rider&&!!col),soft=mat.userData.soft,hero=o.userData.hero;
   let cached=hold?this.staticShade.get(o):null;
   const fresh=!cached||cached.angle!==world[0]||cached.roll!==world[2]||cached.up!==world[5];
   if(hold&&fresh){
