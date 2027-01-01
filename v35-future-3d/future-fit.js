@@ -53,7 +53,12 @@ function notify(msg){
  notice.textContent=msg;notice.hidden=false;
  noticeTimer=setTimeout(()=>{notice.hidden=true},5000);
 }
-const isFull=()=>!!(doc.fullscreenElement||doc.webkitFullscreenElement||doc.webkitIsFullScreen);
+// The launcher owns the same-origin frame. Promoting it keeps the Rider and
+// Workshop dialogs above the game on browsers with a separate fullscreen layer.
+const frame=window.frameElement;
+const surface=frame?.id==='game-frame'?frame:root;
+const owner=surface.ownerDocument;
+const isFull=()=>!!(owner.fullscreenElement||owner.webkitFullscreenElement||owner.webkitIsFullScreen);
 function updateButton(b){
  const active=isFull(),label=active?'Exit full screen':'Full screen';
  b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',label);b.title=label;
@@ -63,7 +68,13 @@ function syncFull(){
  doc.querySelectorAll('[data-fullscreen]').forEach(updateButton);
  reset();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
 }
-doc.addEventListener('fullscreenchange',syncFull);doc.addEventListener('webkitfullscreenchange',syncFull);
+owner.addEventListener('fullscreenchange',syncFull);owner.addEventListener('webkitfullscreenchange',syncFull);
+window.addEventListener('pagehide',()=>{
+ owner.removeEventListener('fullscreenchange',syncFull);owner.removeEventListener('webkitfullscreenchange',syncFull);
+});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted){owner.addEventListener('fullscreenchange',syncFull);owner.addEventListener('webkitfullscreenchange',syncFull);syncFull()}
+});
 doc.querySelectorAll('[data-fullscreen]').forEach(updateButton);
 // Rider recreates its card on pause and between races. Only observe those containers.
 function watchRider(rider){
@@ -77,10 +88,15 @@ new MutationObserver(changes=>{
 async function fullscreen(){
  showTools(false);notice.hidden=true;
  try{
-  if(isFull())await (doc.exitFullscreen||doc.webkitExitFullscreen||doc.webkitCancelFullScreen).call(doc);
-  else await (root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen).call(root);
- }catch{
-  notify(isFull()?'Use your browser’s exit full screen control.':'The game fills this window. For full screen, use your browser’s full-screen option or open from the Home Screen.');
+  if(isFull())await (owner.exitFullscreen||owner.webkitExitFullscreen||owner.webkitCancelFullScreen).call(owner);
+  else if(surface.requestFullscreen)await surface.requestFullscreen({navigationUI:'hide'});
+  else await (surface.webkitRequestFullscreen||surface.webkitRequestFullScreen).call(surface);
+ }catch(err){
+  console.warn('Fullscreen unavailable',err?.name,err?.message,owner.fullscreenEnabled);
+  const mac=/Mac/.test(navigator.platform),touch=matchMedia('(pointer:coarse)').matches;
+  const tip=touch?'Use Add to Home Screen, then open Fishman there for a larger view.':
+    mac?'Try Control + Command + F to hide the browser toolbar.':'Try F11 to hide the browser toolbar.';
+  notify(isFull()?'Use your browser’s exit full screen control.':'The game already fills this window. '+tip);
  }
 }
 const prefs=doc.createElement('dialog');prefs.id='touchPrefs';prefs.setAttribute('aria-labelledby','touchTitle');
@@ -109,13 +125,33 @@ apply(false);
 slider.oninput=()=>apply(true);show.onchange=()=>apply(true);
 byId('padReset').onclick=()=>{show.checked=true;slider.value=70;apply(true)};
 byId('padDone').onclick=()=>prefs.close();
-prefs.addEventListener('close',reset);
+// The Rider lobby can open this dialog with a physical controller.
+const hint=doc.createElement('small');hint.textContent='A · Show or hide    ← → · Opacity    B · Done';
+hint.style.cssText='display:block;color:#a6e3f7;text-align:center;margin:0 0 12px;white-space:pre-wrap';
+prefs.querySelector('footer').before(hint);
+let poll=0;
+function tuneWithPad(){
+ if(!prefs.open)return;
+ const slot=window.FishmanGamepad?.playSeats?.().findIndex(Boolean)??-1;
+ hint.hidden=slot<0;
+ if(slot>=0){
+  const k=window.FishmanGamepad.pollSeat(slot).pressed;
+  if(k.includes('b')||k.includes('menu')){prefs.close();return}
+  if(k.includes('a')){show.checked=!show.checked;apply(true)}
+  if(k.includes('left')||k.includes('right')){
+   slider.value=Number(slider.value)+(k.includes('left')?-5:5);
+   show.checked=true;apply(true);
+  }
+ }
+ poll=requestAnimationFrame(tuneWithPad);
+}
+prefs.addEventListener('close',()=>{cancelAnimationFrame(poll);reset()});
 doc.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-fullscreen],[data-pad-options]');
  if(!button)return;
  e.preventDefault();e.stopPropagation();
  if(button.hasAttribute('data-fullscreen')){fullscreen();return}
- showTools(false);reset();if(!prefs.open)prefs.showModal();
+ showTools(false);reset();if(!prefs.open){prefs.showModal();tuneWithPad()}
 },true);
 for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
  if(prefs.open){e.stopImmediatePropagation();return}

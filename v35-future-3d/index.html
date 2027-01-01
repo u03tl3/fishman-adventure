@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#072a56">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="fishman-icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Fishman • V35 Future 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#072a56;color:#ecffff;font-family:system-ui,-apple-system,Arial,sans-serif}html,body{overflow:hidden;overscroll-behavior:none}#game-frame{display:block;position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}#launch{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 30%,#174b75,#07172f 75%)}#launch[hidden]{display:none}.card{width:min(560px,100%);text-align:center;border:1px solid #65d8ee88;border-radius:26px;padding:34px 24px;background:#082441;box-shadow:0 12px 70px #00132b}.badge{display:inline-block;padding:6px 12px;border:1px solid #71f6ea;color:#9cfff0;border-radius:30px;font-size:12px;letter-spacing:2px}h1{font-size:clamp(28px,6vw,45px);margin:18px 0 12px}p{line-height:1.55;color:#b8d9ee}.pulse{width:48px;height:48px;margin:22px auto;border:3px solid #274d70;border-top-color:#6bf5e8;border-radius:50%;animation:spin 1s linear infinite}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}button,a{font:700 14px system-ui;border:1px solid #82c9de;border-radius:12px;padding:11px 15px;background:#123f60;color:#eeffff;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}#retry{background:#ffcf77;color:#1b2b40;border-color:#ffe8b6}.note{font-size:12px;margin-bottom:0}.error .pulse{animation:none;border-color:#ffd17e}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </head>
 <body>
-<main id="launch" aria-label="Fishman loading screen"><div class="card"><span class="badge">V35 · 1–4 PLAYERS</span><h1 id="launch-title">Loading Fishman</h1><p id="launch-status" role="status">Preparing your futuristic adventure…</p><div class="pulse" aria-hidden="true"></div><div class="actions"><button id="retry" type="button">Reload game</button><button id="compatibility" type="button">Compatibility mode</button><a id="direct" href="game.html?build=20270101-r56">Open game directly</a></div><p class="note">Your saved checkpoints stay on this device.</p><noscript><p>JavaScript needs to be enabled to play.</p></noscript></div></main>
+<main id="launch" aria-label="Fishman loading screen"><div class="card"><span class="badge">V35 · 1–4 PLAYERS</span><h1 id="launch-title">Loading Fishman</h1><p id="launch-status" role="status">Preparing your futuristic adventure…</p><div class="pulse" aria-hidden="true"></div><div class="actions"><button id="retry" type="button">Reload game</button><button id="compatibility" type="button">Compatibility mode</button><a id="direct" href="game.html?build=20270101-r56b">Open game directly</a></div><p class="note">Your saved checkpoints stay on this device.</p><noscript><p>JavaScript needs to be enabled to play.</p></noscript></div></main>
 <iframe id="game-frame" title="Fishman V35 game" allow="autoplay; gamepad; fullscreen" allowfullscreen></iframe>
 <script>
 (function(){
@@ -16,7 +21,7 @@
  var frame=document.getElementById('game-frame'),launch=document.getElementById('launch'),heading=document.getElementById('launch-title'),status=document.getElementById('launch-status'),timer,attempt=0;
  function start(classic){
   clearTimeout(timer);launch.hidden=false;launch.className='';heading.textContent='Loading Fishman';status.textContent='Preparing your futuristic adventure…';
-  var url=new URL('game.html',location.href);url.searchParams.set('build','20270101-r56');if(classic)url.searchParams.set('view','classic');if(attempt++)url.searchParams.set('retry',String(attempt));
+  var url=new URL('game.html',location.href);url.searchParams.set('build','20270101-r56b');if(classic)url.searchParams.set('view','classic');if(attempt++)url.searchParams.set('retry',String(attempt));
   document.getElementById('direct').href=url.href;frame.src=url.href;
   timer=setTimeout(function(){heading.textContent='Still loading…';status.textContent='The first visit downloads the artwork. If it stays here, choose Reload game or Compatibility mode.';},16000);
  }

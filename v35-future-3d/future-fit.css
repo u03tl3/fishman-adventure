@@ -374,3 +374,8 @@ html.pads-hidden #rider .rwPane aside[data-item]:not([data-item=""])::after{cont
 @media(max-height:500px){
  #rider.flying nav button{border-radius:10px;font-size:12px;padding:0 9px}
 }
+#touchPrefs small[hidden]{display:none!important}
+#displayNotice{top:auto;bottom:calc(var(--edge-b) + 10px);transform:translateX(-50%);padding:10px 15px;font-size:13px;width:max-content;max-width:90vw}
+@media (display-mode:standalone),(display-mode:fullscreen){
+ #displayBar button[data-fullscreen]:not([aria-pressed=true]),#rider button[data-fullscreen]:not([aria-pressed=true]){display:none}
+}

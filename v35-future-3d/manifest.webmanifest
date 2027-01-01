@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Fishman • V35 Future 3D",
+  "short_name": "Fishman",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#072a56",
+  "theme_color": "#072a56",
+  "icons": [{"src":"fishman-icon.svg","sizes":"any","type":"image/svg+xml"}]
+}
