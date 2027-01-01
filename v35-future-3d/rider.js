@@ -45,7 +45,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  }
  const shapes=new Map(),paint=new Map();
  function obj(parent,kind,color,x,y,z,w,h,d,lit=false){
-  if(!shapes.has(kind))shapes.set(kind,kind==='ring'?new T.TorusGeometry(1,.052,6,56):kind==='cone'?new T.CylinderGeometry(.02,1,1,9):kind==='rock'?new T.IcosahedronGeometry(1,0):kind==='post'?new T.CylinderGeometry(1,1,1,12):new T.BoxGeometry());
+  if(!shapes.has(kind))shapes.set(kind,kind==='ring'?new T.TorusGeometry(1,.052,free?4:6,free?24:56):kind==='cone'?new T.CylinderGeometry(.02,1,1,9):kind==='rock'?new T.IcosahedronGeometry(1,0):kind==='post'?new T.CylinderGeometry(1,1,1,12):new T.BoxGeometry());
   const id=color+':'+lit;
   if(!paint.has(id))paint.set(id,lit?new T.MeshBasicMaterial({color}):new T.MeshLambertMaterial({color}));
   const o=new T.Mesh(shapes.get(kind),paint.get(id));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o
@@ -271,62 +271,182 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   }
  }
  // Free driving uses world coordinates instead of a distance along a spline.
+ const isles=[],relics=[],tiles=[],gpuPool=[],parkStatic=new T.Group();
+ const tide=-5,downKeys=['KeyQ','ControlRight','KeyT','Numpad1'];
+ const bend=z=>54*sin(z/128)*(1-Math.exp(-z*z/17000));
+ const path=(x,z)=>Math.min(Math.abs(x-bend(z)),Math.abs(z),Math.abs(x+470-bend(z)));
+ const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+ function ground(x,z){
+  const coast=320+55*sin(z/120);
+  if(x>coast-110)return -smooth((x-coast+110)/210)*(51+6*sin(x/54)*cos(z/42));
+  const ridge=Math.exp(-(((x+528)/251)**2));
+  return (ridge*(78+34*cos((z+185)/104)+12*sin(x/61+z/62))+6*sin(x/96)*cos(z/107))*smooth((hypot(x,z)-90)/174)
+ }
+ const floorAt=(x,z)=>Math.max(tide,ground(x,z));
+ function landscape(){
+  const turf=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  paint.set('turf',turf);
+  // Smooth grid warped to follow the two north-south roads.
+  for(let i=-960;i<960;i+=120)for(let j=-960;j<960;j+=120){
+   const pts=[],rgb=[],ix=[],geo=new T.BufferGeometry();
+   // Split the terrain at lane edges. Roads and hills share vertices.
+   const cuts=(start,centres)=>{
+    const list=Array.from({length:13},(_,k)=>start+k*10);
+    for(const c of centres)for(const d of [-14,-13,-.36,.36,13,14]){
+     const v=c+d;if(v>start&&v<start+120)list.push(v)
+    }
+    return list.sort((a,b)=>a-b)
+   };
+   const xs=cuts(i,[0,-470]),zs=cuts(j,[0]);
+   for(let v=1;v<zs.length;v++)for(let u=1;u<xs.length;u++){
+    const X=(xs[u]+xs[u-1])/2,Z=(zs[v]+zs[v-1])/2;
+    const d=Math.min(Math.abs(X),Math.abs(X+470),X<200?Math.abs(Z):999);
+    const base=pts.length/3,roadColor=d>13?0x58f6ff:d<.36&&Math.floor((Math.abs(X)<14||Math.abs(X+470)<14?Z:X)/10)%2===0?0xffd469:0x354765;
+    for(const [a,b] of [[u-1,v-1],[u-1,v],[u,v],[u,v-1]]){
+     const z=zs[b],x=xs[a]+bend(z),h=ground(x,z);
+     const color=new T.Color(d<14?roadColor:h< -10?0x147e9b:h< -2?0xf9cd82:h>97?0xcff4ff:h>61?0x7176a8:z>140?0x139565:0x50bd83);
+     if(d>=14)color.multiplyScalar(.88+.12*sin(x/39+z/28)+.1*(ground(x+4,z)-h));
+     pts.push(x,h,z);rgb.push(color.r,color.g,color.b)
+    }
+    ix.push(base,base+1,base+2,base,base+2,base+3)
+   }
+   geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(ix);
+   const patch=new T.Mesh(geo,turf);shapes.set('terrain'+i+','+j,geo);world.add(patch);patch.matrixAutoUpdate=false;
+   tiles.push({g:patch,x:i+60+bend(j+60),z:j+60})
+  }
+  for(let j=0;j<1250;j++){
+   const x=-860+rand()*1050,z=-870+rand()*1740,h=ground(x,z);
+   if(path(x,z)<25||hypot(x,z)<65||h>83||z<90&&rand()<.58||hypot(x-150*Math.round(x/150),z-150*Math.round(z/150))<19)continue;
+   const a=6+rand()*11;
+   obj(parkStatic,'post',0x563554,x,h+a*.27,z,1,a*.64,1);
+   obj(parkStatic,'cone',j%3?0x006e65:0x187564,x,h+a*.85,z,5,a,5);
+   obj(parkStatic,'cone',j%4?0x27cb86:0xd068db,x,h+a*1.17,z,3.8,a*.88,3.8)
+  }
+  for(let j=0;j<350;j++){
+   const x=400+rand()*485,z=rand()*1740-870,h=ground(x,z);
+   for(let k=-1;k<=1;k++)obj(parkStatic,'rock',[0xff607f,0xfdac34,0x9367ff][j%3],x+k*2,h+3,z,1.3,4+rand()*6,1.8,true).rotation.z=-k*.4
+  }
+  for(let j=0;j<25;j++){
+   const z=j*67-804,x=612+90*sin(j*.5);
+   obj(parkStatic,'ring',j%2?0xffba39:0x68ffff,x,-29,z,13,13,8,true);
+   for(const sign of [-1,1])obj(parkStatic,'post',0x2d5691,x+sign*16,-38,z,2.4,32,2.4)
+  }
+  const water=new T.Mesh(new T.PlaneGeometry(840,1960,42,98),new T.MeshBasicMaterial({color:0x0faada,side:T.DoubleSide}));
+  water.rotation.x=-PI/2;water.position.set(604,tide,0);world.add(water);shapes.set('water',water.geometry);
+  water.name='lagoon';paint.set('lagoon',water.material);
+  water.material.transparent=true;water.material.opacity=.77;
+  for(let j=0;j<12;j++){
+   const a=j*2.4,d=[210,480,733][j%3],x=sin(a)*d,z=-cos(a)*d;
+   const y=Math.max(ground(x,z)+36,58+j%4*21),radius=62;
+   isles.push({x,y,z,radius});
+   obj(parkStatic,'cone',0x514593,x,y-16,z,radius,30,radius).rotation.x=PI;
+   obj(parkStatic,'post',0x35bb82,x,y-1.6,z,radius,3.2,radius);
+   obj(parkStatic,'ring',0xffd453,x,y-1.5,z,radius,radius,14,true).rotation.x=PI/2;
+   obj(parkStatic,'post',0x263967,x,y+.08,z,16,.16,16);
+   for(const s of [9,15])obj(parkStatic,'ring',0x66ffff,x,y+.28,z,s,s,3,true).rotation.x=PI/2;
+   for(let k=0;k<8;k++){
+    const X=x+43*cos(k*PI/4),Z=z+43*sin(k*PI/4);
+    if(k%2===0){
+     const g=obj(world,'rock',0xffda27,X,y+3,Z,1.6,3,1.6,true);
+     relics.push({x:X,z:Z,y,g,id:j,back:0})
+    }else{
+     obj(parkStatic,'post',0xfff0d2,X,y+6,Z,3,12,3);
+     obj(parkStatic,'cone',colors[j%6],X,y+17,Z,5,12,5,true)
+    }
+   }
+  }
+ }
+ // Batch scenery into local chunks so distant objects do not cost a draw call each.
+ function bake(){
+  const batches=new Map(),v=new T.Vector3(),normal=new T.Matrix3(),sun=new T.Vector3(-.5,.8,.33).normalize();
+  for(const m of parkStatic.children){
+   const x=Math.floor(m.position.x/120)*120+60,z=Math.floor(m.position.z/120)*120+60,key=x+','+z;
+   if(!batches.has(key))batches.set(key,{x,z,p:[],c:[],idx:[]});
+   const b=batches.get(key),base=b.p.length/3,geo=m.geometry,{position,normal:n}=geo.attributes,col=m.material.color;
+   m.updateMatrix();normal.getNormalMatrix(m.matrix);
+   for(let k=0;k<position.count;k++){
+    v.fromBufferAttribute(position,k).applyMatrix4(m.matrix);b.p.push(v.x,v.y,v.z);
+    const f=m.material.isMeshBasicMaterial?1:.54+.56*Math.max(0,v.fromBufferAttribute(n,k).applyNormalMatrix(normal).dot(sun));
+    b.c.push(col.r*f,col.g*f,col.b*f)
+   }
+   if(geo.index)for(const k of geo.index.array)b.idx.push(k+base);
+   else for(let k=0;k<position.count;k++)b.idx.push(k+base)
+  }
+  for(const [key,b] of batches){
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3));geo.setAttribute('color',new T.Float32BufferAttribute(b.c,3));geo.setIndex(b.idx);
+   shapes.set('chunk'+key,geo);const g=new T.Mesh(geo,paint.get('turf'));world.add(g);tiles.push({x:b.x,z:b.z,g})
+  }
+  parkStatic.clear()
+ }
+ function parkRenderer(canvas,pane,n){
+  if(!free||!window.WebGL2RenderingContext)return new Raster(canvas);
+  try{
+   let gpu=gpuPool[n];
+   if(!gpu){
+    const c=document.createElement('canvas'),gl=c.getContext('webgl2',{antialias:true,alpha:false});
+    if(!gl)return new Raster(canvas);
+    gpu=gpuPool[n]=new T.WebGLRenderer({canvas:c,context:gl,antialias:true});
+    gpu.setPixelRatio(1);
+    c.addEventListener('webglcontextlost',e=>{if(closed)return;e.preventDefault();gpuPool[n]=null;const r=riders[n];if(r&&r.renderer.gpu===gpu){c.remove();r.renderer=new Raster(r.canvas);r.renderer.rider=true;r.renderer.quality=1;r.renderer.setPixelRatio(1);resize()}},{signal:events.signal})
+   }
+   pane.insertBefore(gpu.domElement,canvas);
+   canvas.style.background='transparent';canvas.style.pointerEvents='none';const ctx=canvas.getContext('2d');
+   return {gpu,ctx,setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h;gpu.setSize(w,h,false)},
+    render(scene,cam){
+     const envNode=scene.children[0];envNode.visible=false;
+     try{
+      gpu.setClearColor(scene.fog.color);gpu.render(scene,cam);ctx.clearRect(0,0,canvas.width,canvas.height)
+     }finally{envNode.visible=true}
+    }}
+  }catch(e){gpuPool[n]?.domElement.remove();return new Raster(canvas)}
+ }
  const padsFree=[],targets=[],edge=400*Math.sqrt(5);
  if(free){
   for(const node of world.children)if(!node.material?.isShaderMaterial)node.visible=false;
+  for(const b of boxes){b.g.updateMatrixWorld(true);for(const child of b.g.children)child.matrixAutoUpdate=false}
   ui.querySelector('nav b').textContent='TEST LAND';
-  // Launch deck and elevated garden islands with open clearance underneath.
-  obj(world,'post',0x21406d,0,0,0,24,1,24);
-  for(const size of [13,21,24])obj(world,'ring',size===21?0xffbe24:0x4efcff,0,.58,0,size,size,3,true).rotation.x=PI/2;
-  for(let j=0;j<44;j++){
-   const a=j*2.4,d=[210,395,605,805][j%4],x=sin(a)*d,z=-cos(a)*d,y=58+j%3*13;
-   obj(world,'cone',0x3e428d,x,y-10,z,30,22,30).rotation.x=PI;
-   obj(world,'post',0x1ccb94,x,y,z,30,3,30);
-   obj(world,'ring',0xffd453,x,y-2,z,30,30,10,true).rotation.x=PI/2;
-   for(let k=-1;k<=1;k++){
-    const h=12+rand()*25;
-    obj(world,'post',0xedeaff,x+k*12,y+h/2,z,5,h,5);
-    obj(world,'cone',colors[j%6],x+k*12,y+h+6,z,6,12,6,true)
-   }
-  }
+  landscape();
+  world.add(new T.HemisphereLight(0xfffaff,0xaccaff,1.35));
+  const sun=new T.DirectionalLight(0xfff5dc,1.6);sun.position.set(-40,80,40);world.add(sun);
   for(let i=0;i<32;i++){
    const a=i*PI/16,c=colors[i%6],x=(edge+60)*sin(a),z=(edge+60)*cos(a);
-   obj(world,'cone',0x353994,x,12,z,48,100+rand()*105,48);
-   obj(world,'ring',c,x,47,z,33,33,17,true).rotation.x=PI*.5;
-   obj(world,'cone',0x91faff,x,72,z,12,53,12,true)
+   obj(parkStatic,'cone',0x353994,x,12,z,48,100+rand()*105,48);
+   obj(parkStatic,'ring',c,x,47,z,33,33,17,true).rotation.x=PI*.5;
+   obj(parkStatic,'cone',0x91faff,x,72,z,12,53,12,true)
   }
   for(const side of [-1,1])for(let i=-880;i<=880;i+=40){
-   obj(world,'box',0x58ffef,i,1,side*(edge+4),38,1.3,1,true);
-   obj(world,'box',0x58ffef,side*(edge+4),1,i,1,1.3,38,true)
+   obj(parkStatic,'box',0x58ffef,i,1,side*(edge+4),38,1.3,1,true);
+   obj(parkStatic,'box',0x58ffef,side*(edge+4),1,i,1,1.3,38,true)
   }
   for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
    const x=i*150,z=j*150;
    if(!i&&!j)continue;
    const jump=(i+j)%2===0,c=jump?0xffbb27:0x50fff1;
-   padsFree.push({x,z,jump});
-   obj(world,'post',0x132350,x,0,z,13,1,13);
-   for(const size of [5,11])obj(world,'ring',c,x,.65,z,size,size,4,true).rotation.x=PI*.5;
-   for(let k=0;k<8;k++)obj(world,'box',c,x+8*cos(k*PI/4),.65,z+8*sin(k*PI/4),3,.2,1,true).rotation.y=-k*PI/4
+   const base=floorAt(x,z);padsFree.push({x,z,jump,base});
+   obj(parkStatic,'post',0x132350,x,base+.46,z,13,1,13);
+   for(const size of [5,11])obj(parkStatic,'ring',c,x,base+1.12,z,size,size,4,true).rotation.x=PI*.5;
+   for(let k=0;k<8;k++)obj(parkStatic,'box',c,x+8*cos(k*PI/4),base+1.12,z+8*sin(k*PI/4),3,.2,1,true).rotation.y=-k*PI/4
   }
+  bake();
   for(let j=0;j<72;j++){
-   const a=j*2.4,d=[78,206,339,477,580,698,820][j%7],x=d*sin(a),z=-d*cos(a);
+   const a=j*2.15,d=[78,206,339,477,580,698,820][j%7],x=d*sin(a),z=-d*cos(a);
    const g=new T.Group();world.add(g);
    obj(g,'rock',0xc52069,0,0,0,3.8,3.8,3.8,true);
    obj(g,'ring',0xffda28,0,0,0,5,5,4,true);
    obj(g,'ring',0xffe6af,0,0,0,2.1,2.1,3,true);
    obj(g,'rock',0xfff295,0,0,3.6,.9,.9,.9,true);
-   g.position.set(x,5,z);targets.push({g,x,z,back:0,slow:0})
+   const base=ground(x,z)<-35&&j%2?-34:floorAt(x,z);g.position.set(x,base+5,z);targets.push({g,x,z,base,back:0,slow:0})
   }
  }
  function resetPark(){
-  targets.forEach(t=>{t.back=t.slow=0});
+  relics.forEach(t=>t.back=0);targets.forEach(t=>{t.back=t.slow=0});
   boxes.forEach((b,i)=>{
    b.back=0;
    b.x=i<4?(i-1.5)*4.65:(i%20-9.5)*88+Math.random()*44-22;
    b.z=i<4?-28:(Math.floor(i/20)-9.5)*88+Math.random()*44-22;
-   b.g.position.set(b.x,3,b.z)
+   b.base=ground(b.x,b.z)<-35&&i%2?-29:floorAt(b.x,b.z);b.g.position.set(b.x,b.base+3,b.z)
   });
-  riders.forEach(r=>Object.assign(r,{x:r.lane,z:0,yaw:0,speed:0,air:0,vy:0,padTime:0,slow:0}))
+  riders.forEach(r=>Object.assign(r,{x:r.lane,z:0,yaw:0,camYaw:0,cameraY:0,steer:0,crystals:0,zone:"Crossroads",speed:0,air:0,vy:0,padTime:0,slow:0}))
  }
  function drive(dt,pads){
   time+=dt;
@@ -335,37 +455,60 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    const axis=k=>Math.abs(pad?.axes[k]||0)>.16?pad.axes[k]:0;
    const y=!!pad?.buttons[3]?.pressed;if(y&&!r.wasY)usePower(r);r.wasY=y;
    const turn=key(1)-key(0)||axis(0),throttle=key(2)-key(3)||-axis(1);
-   r.yaw+=turn*r.rig.grip*dt*(2.45-Math.min(1,Math.abs(r.speed)/80));
+   r.steer+=(turn-r.steer)*(1-Math.exp(-dt*8));
+   r.yaw+=r.steer*r.rig.grip*dt*(1.85-Math.min(.94,Math.abs(r.speed)/75));
    r.turbo=key(4)||pad?.buttons[0]?.pressed;
    const gas=throttle||(r.turbo||r.warp>time?1:0);
    const flying=flyInput(r,key(7)||held.has(flyKeys[r.n])||pad?.buttons[5]?.pressed);
    r.boost=clamp(r.boost+(r.turbo?-20:14)*dt*(r.turbo?1/r.rig.recharge:r.rig.recharge),0,100);
-   const goal=gas*(gas<0?22:r.pace+(r.air?0:r.rig.water)+(r.turbo&&r.boost>0?25+r.rig.thrust:0)+(r.warp>time?56:0)+(r.burst>time?33:0))*(r.slow>time&&r.shield<=time?.55:1);
-   r.speed+=(goal-r.speed)*Math.min(1,dt*(gas?4:9));
+   const goal=gas*(gas<0?22:r.pace+(ground(r.x,r.z)<tide&&r.air<=tide? r.rig.water:0)+(r.turbo&&r.boost>0?25+r.rig.thrust:0)+(r.warp>time?56:0)+(r.burst>time?33:0))*(r.slow>time&&r.shield<=time?.55:1);
+   r.speed+=(goal-r.speed)*(1-Math.exp(-dt*(gas?3.7:7)));
    if(Math.abs(r.speed)<.04)r.speed=0;
    const dx=sin(r.yaw),dz=-cos(r.yaw);
    r.x+=dx*r.speed*dt;r.z+=dz*r.speed*dt;r.s+=Math.abs(r.speed)*dt;
    if(Math.max(Math.abs(r.x),Math.abs(r.z))>edge){
     r.x=clamp(r.x,-edge+2,edge-2);r.z=clamp(r.z,-edge+2,edge-2);
-    r.yaw+=PI;r.message='Boundary turn';r.until=time+1
+    r.yaw+=PI;r.camYaw=r.yaw;r.message='Boundary turn';r.until=time+1
    }
-   if(flying)r.vy=r.rig.climb;
-   else r.vy=Math.max(-r.rig.fall,r.vy-32*dt);
-   if(r.flying&&!flying)r.vy=0;
-   r.flying=flying;r.air=clamp(r.air+r.vy*dt,0,165);if(!r.air)r.vy=0;
+   const h=ground(r.x,r.z),water=h<tide-2;
+   const dive=key(8)||held.has(downKeys[r.n])||pad?.buttons[4]?.pressed;
+   if(dive&&!r.downHeld&&water&&r.air<tide+2)r.sub=!r.sub;
+   else if(dive&&!r.downHeld){r.message='Drive east into the lagoon';r.until=time+1.4}
+   r.downHeld=dive;
+   if(!water||flying)r.sub=false;
+   const bed=r.sub||r.air<tide-.01&&water?h:Math.max(tide,h);
+   const island=isles.find(q=>hypot(r.x-q.x,r.z-q.z)<q.radius-2&&r.air>=q.y-.08);
+   const floor=island?island.y:bed;
+   if(flying)r.vy+=(r.rig.climb-r.vy)*(1-Math.exp(-dt*8));
+   else if(water&&(r.sub||r.air<tide-.01)){
+    const depth=r.sub?Math.max(h+3,tide-24):tide;
+    r.vy+=(clamp((depth-r.air)*3,-13,15)-r.vy)*(1-Math.exp(-dt*7))
+   }else r.vy=Math.max(-r.rig.fall,r.vy-dt*(r.vy>0?44:32));
+   r.flying=flying;r.air=clamp(r.air+r.vy*dt,floor,182);
+   if(r.air<=floor+.01&&r.vy<0){r.air=floor;r.vy=0}
+   const landed=island&&r.air<=island.y+.1;
+   r.island=landed?isles.indexOf(island)+1:0;
+   r.wet=r.air<tide-1;
+   const approach=isles.find(q=>hypot(r.x-q.x,r.z-q.z)<q.radius-2&&r.air>=q.y);
+   r.zone=r.island?'Sky Isle '+r.island:approach?'Release Fly to land':water?(r.wet?'Coral Trench':'Lagoon · Dive'):h>35?'Summit Road':r.z>90?'Pine Forest':'Crossroads';
+   if(landed)for(const gem of relics)if(gem.back<=time&&gem.id===r.island-1&&hypot(gem.x-r.x,gem.z-r.z)<5){
+    gem.back=time+30;r.crystals++;r.boost=100;r.until=time+1;r.message='Sky crystal +1'
+   }
+   r.cameraY+=(r.air-r.cameraY)*(1-Math.exp(-dt*11));
+   r.camYaw+=(r.yaw-r.camYaw)*(1-Math.exp(-dt*13));
    const dist=b=>hypot(b.x-r.x,b.z-r.z);
-   if(r.padTime<=time&&!r.air&&Math.abs(r.speed)>2)for(const p of padsFree)if(dist(p)<12){
+   if(r.padTime<=time&&Math.abs(r.air-floorAt(r.x,r.z))<1.6&&Math.abs(r.speed)>2)for(const p of padsFree)if(dist(p)<12){
     r.padTime=time+2.7;
     if(p.jump)r.vy=r.rig.jump;else r.burst=time+2;
     r.message=p.jump?'Super jump!':'Speed pad!';r.until=time+1;break
    }
-   if(!r.power)for(const b of boxes)if(b.back<=time&&hypot(dist(b),r.air)<(r.magnet>time?32:4.7+r.rig.reach)){
+   if(!r.power)for(const b of boxes)if(b.back<=time&&hypot(dist(b),r.air-b.base)<(r.magnet>time?32:4.7+r.rig.reach)){
     r.power=powers[Math.floor(Math.random()*6)];b.back=time+5;r.message=r.power+' ready!';r.until=time+1;break
    }
    r.cool-=dt;
    if((key(5)||pad?.buttons[2]?.pressed||pad?.buttons[7]?.pressed||r.blitz>time)&&r.cool<=0){
     r.cool=r.blitz>time?.09:.21*r.rig.cool;
-    const target=targets.filter(t=>time>=t.back&&dist(t)<135&&(t.x-r.x)*dx+(t.z-r.z)*dz>dist(t)*.88).sort((a,b)=>dist(a)-dist(b))[0];
+    const target=targets.filter(t=>time>=t.back&&Math.abs(t.base-r.air)<28&&dist(t)<135&&(t.x-r.x)*dx+(t.z-r.z)*dz>dist(t)*.88).sort((a,b)=>dist(a)-dist(b))[0];
     const g=obj(world,'box',0xffef3a,r.x,3+r.air,r.z,.32,.32,4,true);
     const v=(target?target.g.position.clone():new T.Vector3(r.x+dx*125,3+r.air,r.z+dz*125)).sub(g.position);
     g.lookAt(g.position.clone().add(v));shots.push({r,g,target,life:v.length()/170,v:v.normalize()})
@@ -381,11 +524,11 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  }
  function parkView(){
   for(const t of targets){
-   t.g.visible=t.back<=time;t.g.position.y=t.slow>time?4:5+sin(time*2+t.x);
+   t.g.visible=t.back<=time;t.g.position.y=t.base+(t.slow>time?4:5+sin(time*2+t.x));
    t.g.rotation.y=time*.8
   }
   for(const r of riders){
-   r.body.position.set(r.x,2+r.air,r.z);r.body.rotation.y=-r.yaw;
+   r.body.position.set(r.x,2+r.air,r.z);r.body.rotation.set(clamp(r.vy*.008,-.15,.15),-r.yaw,-r.steer*.13,'YXZ');
    machines.animate(r.ship,r.s,Math.abs(r.speed),time,true);
    for(const jet of r.jets){jet.scale.y=.5+Math.abs(r.speed)*.05;jet.position.z=.53+jet.scale.y/2}
    r.guards.forEach((g,j)=>{
@@ -394,23 +537,37 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    })
   }
   for(const r of riders){
-   const {camera,renderer}=r,dx=sin(r.yaw),dz=-cos(r.yaw);
-   camera.position.set(r.x-dx*12,7+r.air,r.z-dz*12);
-   camera.lookAt(r.x+dx*15,1+r.air*.8,r.z+dz*15);
+   const {camera,renderer}=r,dx=sin(r.camYaw),dz=-cos(r.camYaw);
+   const height=r.cameraY,len=15+Math.min(4,Math.abs(r.speed)*.035);
+   const cx=r.x-dx*len,cz=r.z-dz*len;
+   camera.position.set(cx,Math.max(height+8.3,ground(cx,cz)+4.8),cz);
+   const gap=height-floorAt(r.x,r.z);
+   const slope=!r.island&&gap<3?clamp((ground(r.x+dx*10,r.z+dz*10)-ground(r.x,r.z))*.42,-2.5,2.5):0;
+   camera.lookAt(r.x+dx*12,height+.5+slope-clamp(gap*.1,0,r.island?0:5),r.z+dz*12);
+   env.realm.value=r.wet?1:-1;world.fog.color.setHex(r.wet?0x0b789f:0x9fe0ff);
+   world.fog.near=r.wet?25:130;world.fog.far=r.wet?230:640;
+   world.getObjectByName('lagoon').visible=!r.wet;
+   world.userData.vault=!renderer.gpu;
+   world.background=renderer.gpu?null:world.fog.color;
+   for(const tile of tiles)tile.g.visible=hypot(tile.x-r.x,tile.z-r.z)<(r.wet?305:renderer.gpu?690:330);
+   for(const gem of relics){gem.g.visible=gem.back<=time;gem.g.rotation.y=time*2}
+   for(const t of targets)t.g.visible=t.back<=time&&hypot(t.x-r.x,t.z-r.z)<195&&r.wet===(t.base<-15);
    for(const b of boxes){
-    b.g.visible=b.back<=time&&hypot(b.x-r.x,b.z-r.z)<210;
+    b.g.visible=b.back<=time&&r.wet===(b.base<-15)&&hypot(b.x-r.x,b.z-r.z)<155;
     if(b.g.visible)b.g.rotation.y=Math.atan2(r.x-b.x,r.z-b.z)
    }
    renderer.render(world,camera);
    const ctx=renderer.ctx,w=r.canvas.width,h=r.canvas.height,R=Math.min(w*.103,h*.135),scale=R/(edge+25);
    ctx.save();ctx.translate(w-R-9,h*.38);ctx.fillStyle='#061331cc';ctx.fillRect(-R,-R,2*R,2*R);
    const dot=(p,c,d)=>{ctx.fillStyle=c;ctx.fillRect(p.x*scale-d,p.z*scale-d,d*2,d*2)};
-   for(const p of padsFree)dot(p,p.jump?'#ffbf35':'#50ffff',1.6);
+   ctx.fillStyle='#135576';ctx.fillRect(R*.36,-R,.64*R,R*2);
+   ctx.strokeStyle='#6eb493';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-R,0);ctx.lineTo(R*.32,0);ctx.moveTo(0,-R);ctx.lineTo(0,R);ctx.moveTo(-R*.52,-R);ctx.lineTo(-R*.52,R);ctx.stroke();
+   for(const q of isles)dot(q,'#ffda57',Math.max(2,R*.045));
    for(const t of targets)if(t.g.visible)dot(t,'#ff4979',1.5);
    for(const q of riders)if(q!==r)dot(q,'#a6ff63',3);
    ctx.translate(r.x*scale,r.z*scale);ctx.rotate(r.yaw);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.fillStyle='white';ctx.fill();ctx.restore();
-   r.hud.textContent='P'+r.id+'  •  '+Math.round(Math.abs(r.speed)*3.6)+' km/h  ⚡'+Math.round(r.boost)+'  •  Hits '+r.score;
-   r.guide.textContent=r.until>time?r.message:r.air?'Air '+Math.round(r.air)+' m':'Gold jumps · Cyan boosts';
+   r.hud.textContent='P'+r.id+'  •  '+Math.round(Math.abs(r.speed)*3.6)+' km/h  ⚡'+Math.round(r.boost)+'  ◆ '+r.crystals+'  •  Hits '+r.score;
+   r.guide.textContent=r.until>time?r.message:r.zone+' · '+Math.round(r.air)+' m';
    r.powerButton.classList.toggle('loaded',!!r.power);
    r.powerButton.textContent=r.power?'▶ '+r.power:([['Rocket',r.warp],['Blitz',r.blitz],['Shield',r.shield],['Magnet',r.magnet],['Infinity',r.infinity]].find(a=>a[1]>time)?.[0]||'? Box')
   }
@@ -430,7 +587,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   if(power==='Crystal'&&free){
    const friend=riders.find(q=>q!==r);
    r.x=friend?friend.x+(friend.x>0?-7:7):r.lane;r.z=friend?friend.z:0;
-   r.speed=r.air=r.vy=r.yaw=0;r.warp=r.burst=0;r.message=friend?'Joined P'+friend.id:'Back at base'
+   r.speed=r.vy=r.camYaw=r.yaw=0;r.cameraY=r.air=friend?friend.air:0;r.sub=!!friend?.sub;r.warp=r.burst=0;r.message=friend?'Joined P'+friend.id:'Back at base'
   }else if(power==='Crystal'){
    const lead=standings()[0];
    if(lead===r){r.power=power;r.message='Already in first!';return}
@@ -525,8 +682,8 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   const fire=obj(pod,'cone',0x71ffff,0,0,1,.20,1,.2,true);fire.rotation.x=PI/2;jets.push(fire)
  }
   const pane=document.createElement('div');pane.className='rwPane';views.append(pane);
-  pane.innerHTML='<canvas></canvas><header></header><aside></aside><button class="rwPower" data-key="6" aria-label="Use ability">? Box</button><footer>'+['◀','▶','↑','↓','Boost','Fire','Fly'].map((v,i)=>'<button data-key="'+(i===6?7:i)+'">'+v+'</button>').join('')+'</footer>';
-  const canvas=pane.querySelector('canvas'),renderer=new Raster(canvas),camera=new T.PerspectiveCamera(62,1,.15,820);
+  pane.innerHTML='<canvas></canvas><header></header><aside></aside><button class="rwPower" data-key="6" aria-label="Use ability">? Box</button><footer>'+['◀','▶','↑','↓','Boost','Fire','Fly',...(free?['Dive']:[])].map((v,i)=>'<button data-key="'+(i>=6?i+1:i)+'">'+v+'</button>').join('')+'</footer>';
+  const canvas=pane.querySelector('canvas'),renderer=parkRenderer(canvas,pane,n),camera=new T.PerspectiveCamera(62,1,.15,820);
   renderer.rider=true;renderer.quality=1;renderer.setPixelRatio(1);
   for(const b of pane.querySelectorAll('button')){
    b.onpointerdown=e=>{e.preventDefault();if(b.dataset.key==='6'){if(mode==='fly')usePower(riders[n]);return}b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,n*10+Number(b.dataset.key));b.classList.add('pressed')};
@@ -775,8 +932,8 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
   if(card.hidden){resize();render();last=performance.now();return}
   const ready=mode==='ready',pause=mode==='pause';
   card.innerHTML='<small>'+lands[land].toUpperCase()+' · '+ (free?'3.2 KM²  /  FREE DRIVE':(end/1000).toFixed(1)+' KM  /  45 RINGS  /  9 GUARDIANS')+'</small><h2>'+(ready?'Rider World':pause?(free?'Test paused':'Race paused'):'Circuit complete!')+'</h2>'+
-   (ready?'<div class="rwLands">'+lands.map((name,i)=>button('land-'+i,name)).join('')+'</div><p>'+['Race over neon roads and dive into coral reefs.','Stay submerged through all nine ocean zones.','Fly through a figure eight above the clouds.','Climb past erupting volcanoes.','Carve a line between ice spires.','Thread the lights of a midnight skyline.','Dive through a twisting jungle valley.','Roam freely with your kart. No timer, rivals or finish line.'][land]+'</p>':'')+
-   (ready?'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>'+ (free?'↑ Drive · ↓ Brake / reverse · ◀ ▶ Turn · Fire at pink targets.':(8-count)+' CPU rivals · Drive through ? boxes and tap your ability to use it. Hold Fire to beat guardians.')+'</p>':'')+
+   (ready?'<div class="rwLands">'+lands.map((name,i)=>button('land-'+i,name)).join('')+'</div><p>'+['Race over neon roads and dive into coral reefs.','Stay submerged through all nine ocean zones.','Fly through a figure eight above the clouds.','Climb past erupting volcanoes.','Carve a line between ice spires.','Thread the lights of a midnight skyline.','Dive through a twisting jungle valley.','Fly above the gold islands on the map. Release Fly to land and collect sky crystals.'][land]+'</p>':'')+
+   (ready?'<div>'+[1,2,3,4].map(n=>button('number-'+n,n+'P')).join('')+'</div><p>'+ (free?'West · peaks / South · forest / East · reef. Tap Dive or LB in deep water to dive or surface.':(8-count)+' CPU rivals · Drive through ? boxes and tap your ability to use it. Hold Fire to beat guardians.')+'</p>':'')+
    seats().map((id,n)=>{
     const a=api.riderReward(id,null,null,land),r=riders[n];
     const select='<select aria-label="P'+id+' vehicle" data-id="'+id+'">'+['P'+id+' kart',...tech.templates.map(t=>t[0])].map((v,i)=>'<option value="'+(i-1)+'" '+(choices[id-1]===i-1?'selected':'')+'>'+v+'</option>').join('')+'</select>';
@@ -784,7 +941,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
      (a.credits?'<div class="rwShop">P'+id+' · '+a.credits+' upgrade credit(s) '+a.weapons.filter(w=>w.rank<5).map(w=>button('upgrade-'+id+'-'+w.key,w.name+' → Lv '+(w.rank+1))).join('')+'</div>':'')
    }).join('')+
    (ready?(free?'':button('cpu','CPU · '+['Easy','Normal','Expert'][difficulty]))+button('quality','Detail · '+['Eco','HD','Full HD','4K UHD'][quality]):free?button('home','Reset positions'):'<p>'+standings().map((q,i)=>(i+1)+' '+q.name).join(' · ')+'</p>')+
-   (ready?'<p>Hold Fly or RB to climb · Release to land · Try the Flyer kart<br>Magenta gates hide shortcuts · Dodge red mines<br>Rocket · 5s super speed / Crystal · '+(free?'join friend or go home':'jump beside first')+' / Infinity · 3 slowing guardians<br>Shield · block hits / Blitz · rapid fire / Magnet · attract pickups</p>':'')+
+   (ready?'<p>Hold Fly or RB to climb · Release to land · Try the Flyer kart<br>'+(free?'Dive keys · Q / Right Ctrl / T / Num 1':'Magenta gates hide shortcuts · Dodge red mines')+'<br>Rocket · 5s super speed / Crystal · '+(free?'join friend or go home':'jump beside first')+' / Infinity · 3 slowing guardians<br>Shield · block hits / Blitz · rapid fire / Magnet · attract pickups</p>':'')+
    button('fly',pause?'Resume':ready?(free?'Free drive':'Launch'):'Race again')+button(ready?'exit':'lobby',ready?'Workshop':'Riders & lands');
   if(ready)card.querySelector('[data-act=number-'+count+']').classList.add('selected');
   if(ready)card.querySelector('[data-act=land-'+land+']').setAttribute('aria-pressed','true');
@@ -794,7 +951,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
  }
  function close(edit,reselect=false){
   if(closed)return;closed=true;cancelAnimationFrame(frame);clear();events.abort();
-  riders.forEach(r=>machines.dispose(r.ship));shapes.forEach(a=>a.dispose());paint.forEach(a=>a.dispose());ui.close();ui.remove();Object.assign(race,{choices,count,quality,difficulty});exit(edit,reselect)
+  gpuPool.forEach(g=>{g?.dispose();g?.forceContextLoss()});riders.forEach(r=>machines.dispose(r.ship));shapes.forEach(a=>a.dispose());paint.forEach(a=>a.dispose());ui.close();ui.remove();Object.assign(race,{choices,count,quality,difficulty});exit(edit,reselect)
  }
  function action(act){
   if(!act)return;
@@ -807,7 +964,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    const id=Number(act.slice(-1));choices[id-1]=-1;return close(id)
   }
   if(act==='quality'||act==='cpu'){if(act==='quality')quality=(quality+1)%4;else difficulty=(difficulty+1)%3;menu('ready');start();return}
-  if(act==='home'&&free){for(const r of riders){r.x=r.lane;r.z=r.speed=r.yaw=r.air=r.vy=r.warp=r.burst=0}return menu('fly')}
+  if(act==='home'&&free){for(const r of riders){r.x=r.lane;r.sub=false;r.z=r.speed=r.camYaw=r.cameraY=r.steer=r.yaw=r.air=r.vy=r.warp=r.burst=0}return menu('fly')}
   if(act==='pause')return menu('pause');
   if(act==='lobby'){menu('ready');start();return}
   if(act.startsWith('number-')){count=+act.slice(-1);menu('ready');start();return}
@@ -845,7 +1002,7 @@ window.launchRider=function({slot,tech,builds,race={},machines,Raster,api,exit})
    prev[n]=pad.buttons.map(b=>b.pressed)
   });
   if(closed)return;
-  const dt=clamp((now-last)/1000,0,.15);last=now;
+  const dt=clamp((now-last)/1000,0,.1);last=now;
   if(mode==='fly'){
    for(let left=dt;left>0&&mode==='fly';left-=.016)step(Math.min(.016,left),pads);
    render()
