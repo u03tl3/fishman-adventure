@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 724 239">
+ <defs>
+  <linearGradient id="surf" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".44" stop-color="#fbffff"/><stop offset=".46" stop-color="#c1fbff"/><stop offset=".92" stop-color="#42d4ff"/><stop offset="1" stop-color="#08b6ec"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fff8b6"/><stop offset=".4" stop-color="#ffe05a"/><stop offset="1" stop-color="#ff9c18"/>
+  </linearGradient>
+  <path id="letters" fill-rule="evenodd" d="M0 0H82V30H35V44H74V72H35V112H0Z
+  M89 0H124V112H89Z
+  M212 36Q196 26 179 26Q166 26 166 32Q166 37 191 43Q224 51 223 76Q222 116 170 114Q144 113 128 99L143 74Q165 90 181 86Q192 82 182 76Q174 73 153 67Q127 58 133 29Q139 0 178 -2Q207 -3 224 11Z
+  M230 0H265V40H290V0H325V112H290V72H265V112H230Z
+  M334 112V0H371L393 41L414 0H450V112H416V56L397 90H387L368 56V112Z
+  M454 112L490 0H534L569 112H532L527 93H494L489 112ZM501 66H521L511 28Z
+  M574 112V0H607L640 52V0H674V112H642L608 58V112Z"/>
+  <path id="spark" d="M0-12Q2-2 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-12" fill="#ffffec"/>
+ </defs>
+ <g transform="translate(30 41) rotate(-3 336 60) skewX(-5)" stroke-linejoin="round">
+  <use xlink:href="#letters" transform="translate(-2 9)" fill="#003263" stroke="#003263" stroke-width="26"/>
+  <use xlink:href="#letters" stroke="#e4ffff" stroke-width="25"/>
+  <use xlink:href="#letters" stroke="#003665" stroke-width="19"/>
+  <use xlink:href="#letters" transform="translate(0 5)" stroke="#066fb5" stroke-width="4" fill="#066fb5"/>
+  <use xlink:href="#letters" fill="url(#surf)" stroke="#fff" stroke-width="2"/>
+  <use xlink:href="#spark" transform="translate(44 -6) scale(1.6)"/>
+  <use xlink:href="#spark" transform="translate(389 37) scale(1.1)"/>
+  <use xlink:href="#spark" transform="translate(614 108) scale(1.5)"/>
+  <path d="M33 140Q139 132 223 145L217 157Q121 141 33 140M614 139Q526 132 463 145L471 156Q526 143 614 139" fill="#6cf5ff" stroke="#013768" stroke-width="6"/>
+  <g transform="translate(346 175) skewX(-6)" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="1000" font-size="54" letter-spacing="3.7">
+   <text stroke="#002b51" stroke-width="15" y="4">ADVENTURE</text>
+   <text stroke="#002b51" stroke-width="14">ADVENTURE</text>
+   <text fill="url(#gold)" stroke="#ffda3b" stroke-width="1.5">ADVENTURE</text>
+  </g>
+ </g>
+</svg>
