@@ -5547,17 +5547,17 @@ window.FishmanPathways?.attach({
    try{
     g=Object.assign(Object.create(saved),{lastAim:aim,lastDx:face,lastDy:move.y,facing:face,poseFacing:face,motionVX:speed.x,motionVY:speed.y});
     ctx.translate(q.x,q.y-foot*size*z);ctx.scale(z*size,z*size);ctx.translate(-g.x,-g.y);
-    drawPlayer();
+    drawV35Hero();
    }finally{g=saved;ctx.restore()}
    // Display the equipped workshop model with the original illustrated hero.
-   if(hero!=='sub'&&(firing||g.weapon&&g.weapon!=='basic')){
+   if(hero!=='sub'){
     const angle=firing?Math.atan2(aim.y,aim.x):face===1?0:Math.PI;
-    const hand=hover?36:hero==='fish'||hero==='humpty'?17:hero==='kai'?23:28;
+    const hand=hover?46:hero==='fish'||hero==='humpty'?17:hero==='kai'?23:28;
     const reach=hero==='kai'||hero==='humpty'?24:34;
     const side=face*16+Math.cos(angle)*(reach-16);
     ctx.save();ctx.translate(q.x+side*z,q.y-hand*z+Math.sin(angle)*7*z);
     ctx.rotate(angle);if(Math.cos(angle)<0)ctx.scale(1,-1);
-    window.FishmanArmory?.drawPickup(ctx,g.weapon||'basic',0,0,t,.38*z,true);ctx.restore()
+    window.FishmanArmory?.drawPickup(ctx,g.weapon||'basic',0,0,t,(g.weapon==='basic'?.33:.38)*z,true);ctx.restore()
    }
   };
   if(p===g)paint();else localWith(p,paint);
@@ -6352,7 +6352,7 @@ refreshStatus();
 </script>
 <link rel="stylesheet" href="bay.css?54">
 <link rel="stylesheet" href="future-fit.css?build=20270101-r57">
-<link rel="stylesheet" href="menu58.css?58">
+<link rel="stylesheet" href="menu58.css?58b">
 <script src="future-fit.js?build=20270101-r56b"></script>
 <script src="rider.js?57"></script><script src="bay.js?55"></script><script src="jukebox.js?build=20270101-r49"></script>
 </body>
